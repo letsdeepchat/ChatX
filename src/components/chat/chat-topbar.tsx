@@ -2,7 +2,7 @@
 import React from "react";
 import Image from "next/image";
 import { Button } from "@/components/ui/button";
-import { Info, Phone, Search, Video, Settings, User, Lock, Mic, Paperclip } from "lucide-react";
+import { Info, Phone, Search, Video, Settings, User, Lock, Mic, Paperclip, MoreVertical } from "lucide-react";
 import type { Chat } from "@/lib/types";
 import { SummaryModal } from "../summary-modal";
 import { SidebarTrigger } from "../ui/sidebar";
@@ -39,7 +39,7 @@ export function ChatTopbar({ selectedChat }: ChatTopbarProps) {
   const details = getChatDetails(selectedChat);
 
   return (
-    <div className="flex items-center justify-between p-2 h-14 border-b bg-green-500/10 dark:bg-card">
+    <div className="flex items-center justify-between p-2 h-14 border-b bg-card">
       <div className="flex items-center gap-3">
         <div className="md:hidden">
           <SidebarTrigger />
@@ -70,7 +70,7 @@ export function ChatTopbar({ selectedChat }: ChatTopbarProps) {
          <DropdownMenu>
             <DropdownMenuTrigger asChild>
                 <Button variant="ghost" size="icon" className="h-9 w-9">
-                    <Info size={20} />
+                    <MoreVertical size={20} />
                 </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent className="w-56" align="end">

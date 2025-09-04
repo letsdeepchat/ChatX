@@ -56,32 +56,9 @@ export function ChatList({ chats, selectedChat, onSelectChat }: ChatListProps) {
       <SidebarHeader className="p-2 border-b h-14">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-3">
-             <Link href="/profile" className="flex items-center gap-3">
-              {user?.photoURL ? (
-                <Image
-                  src={user.photoURL}
-                  alt={user.displayName || "User Avatar"}
-                  width={40}
-                  height={40}
-                  className="rounded-full"
-                />
-              ) : (
-                <div className="flex items-center justify-center h-10 w-10 rounded-full bg-primary text-primary-foreground font-bold text-lg flex-shrink-0">
-                  {user?.displayName?.charAt(0) || 'U'}
-                </div>
-              )}
-            </Link>
+             <h2 className="text-xl font-bold">Chats</h2>
           </div>
           <div className="flex items-center gap-1">
-            <Button variant="ghost" size="icon" className="h-9 w-9">
-              <Users size={20} />
-            </Button>
-            <Button variant="ghost" size="icon" className="h-9 w-9">
-              <Circle size={20} />
-            </Button>
-            <Button variant="ghost" size="icon" className="h-9 w-9">
-              <MessageSquarePlus size={20} />
-            </Button>
              <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <Button variant="ghost" size="icon" className="h-9 w-9">
@@ -108,7 +85,6 @@ export function ChatList({ chats, selectedChat, onSelectChat }: ChatListProps) {
                 </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
-            <ThemeToggle />
           </div>
         </div>
         

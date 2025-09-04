@@ -1,15 +1,21 @@
 "use client";
 
-import { chats } from "@/lib/data";
-import { Chat } from "@/components/chat/chat";
 import { useAuth } from "@/context/auth-context";
 import { useRouter } from "next/navigation";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { Skeleton } from "@/components/ui/skeleton";
+import { MainSidebar } from "@/components/main-sidebar";
+import { ChatView } from "@/components/chat/chat-view";
+import { StatusView } from "@/components/status-view";
+import { TrendingView } from "@/components/trending-view";
+import { NewsView } from "@/components/news-view";
+
+type View = "chats" | "status" | "trending" | "news";
 
 export default function Home() {
   const { user, loading } = useAuth();
   const router = useRouter();
+  const [activeView, setActiveView] = useState<View>("chats");
 
   useEffect(() => {
     if (!loading && !user) {
@@ -31,9 +37,29 @@ export default function Home() {
     );
   }
 
+  const renderView = () => {
+    switch (activeView) {
+      case "chats":
+        return <ChatView />;
+      case "status":
+        return <StatusView />;
+      case "trending":
+        return <TrendingView />;
+      case "news":
+        return <NewsView />;
+      default:
+        return <ChatView />;
+    }
+  };
+
   return (
     <div className="h-dvh w-screen flex items-center justify-center p-0 m-0 overflow-hidden bg-background">
-      <Chat chats={chats} />
+       <div className="flex h-full w-full">
+        <MainSidebar activeView={activeView} setActiveView={setActiveView} />
+        <div className="flex-1 h-full">
+           {renderView()}
+        </div>
+      </div>
     </div>
   );
 }

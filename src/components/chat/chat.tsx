@@ -13,7 +13,7 @@ import { ChatList } from "./chat-list";
 import { MessageList } from "./message-list";
 import { ChatTopbar } from "./chat-topbar";
 import { ChatBottombar } from "./chat-bottombar";
-import { users } from "@/lib/data";
+import { users, chats as initialChatsData } from "@/lib/data";
 import { getAssistantResponse } from "@/app/actions";
 
 
@@ -210,17 +210,11 @@ function ChatLayout({ chats: initialChats }: ChatProps) {
   );
 }
 
-export function Chat({ chats }: ChatProps) {
-  const [fontSize, setFontSize] = React.useState(14);
-
-  React.useEffect(() => {
-    document.documentElement.style.setProperty('--font-size-base', `${fontSize}px`);
-  }, [fontSize]);
-
+export function Chat() {
   return (
     <SidebarProvider defaultOpen>
       <div className="bg-background w-full h-full flex">
-        <ChatLayout chats={chats} />
+        <ChatLayout chats={initialChatsData} />
       </div>
     </SidebarProvider>
   );
