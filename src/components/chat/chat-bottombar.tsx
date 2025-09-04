@@ -27,7 +27,7 @@ export function ChatBottombar({ onSendMessage }: ChatBottombarProps) {
   };
 
   return (
-    <div className="p-4 bg-background flex items-center gap-4">
+    <div className="p-4 bg-card flex items-center gap-4">
        <div className="flex items-center gap-2">
             <Button variant="ghost" size="icon" className="h-10 w-10 shrink-0">
                 <Plus size={24} className="text-muted-foreground" />
@@ -39,7 +39,7 @@ export function ChatBottombar({ onSendMessage }: ChatBottombarProps) {
             onChange={(e) => setMessage(e.target.value)}
             onKeyDown={handleKeyPress}
             placeholder="Type a message"
-            className="flex-1 bg-card h-12 rounded-full px-5 pr-28 text-base"
+            className="flex-1 bg-background h-12 rounded-full px-5 pr-28 text-base"
         />
          <Button variant="ghost" size="icon" className="h-10 w-10 shrink-0 absolute right-14 top-1/2 -translate-y-1/2">
             <Paperclip size={24} className="text-muted-foreground" />

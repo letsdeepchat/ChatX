@@ -154,8 +154,8 @@ function ChatLayout({ chats: initialChats }: { chats: ChatType[] }) {
   const activeChat = chats.find(chat => chat.id === selectedChat?.id);
 
   return (
-    <div className="flex h-full w-full bg-background">
-      <div className="w-[35%] border-r h-full">
+    <div className="flex h-full w-full">
+      <div className="w-[35%] border-r h-full flex flex-col">
         <ChatList
             chats={chats}
             selectedChat={selectedChat}

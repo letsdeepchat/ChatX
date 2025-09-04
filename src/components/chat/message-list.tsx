@@ -44,7 +44,7 @@ export function MessageList({ messages, selectedChat, currentUser, isAiRespondin
               initial={{ opacity: 0, y: -20 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -20 }}
-              className="p-2 bg-background/80 backdrop-blur-sm border-b"
+              className="p-2 bg-card/80 backdrop-blur-sm border-b"
             >
               <div className="flex items-center justify-between gap-2 text-sm">
                   <div className="flex items-center gap-2 text-muted-foreground truncate">
