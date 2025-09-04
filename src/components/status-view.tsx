@@ -1,7 +1,7 @@
 "use client";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { CirclePlus } from "lucide-react";
+import { CirclePlus, CircleDot } from "lucide-react";
 import Image from "next/image";
 import { useAuth } from "@/context/auth-context";
 
