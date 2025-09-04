@@ -190,6 +190,8 @@ function ChatLayout({ chats: initialChats }: { chats: ChatType[] }) {
 
 export function ChatView() {
     return (
-        <ChatLayout chats={initialChatsData} />
+        <SidebarProvider>
+            <ChatLayout chats={initialChatsData} />
+        </SidebarProvider>
     );
 }
