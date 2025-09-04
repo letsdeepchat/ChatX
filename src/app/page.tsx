@@ -53,13 +53,11 @@ export default function Home() {
   };
 
   return (
-    <div className="h-dvh w-screen flex items-center justify-center p-0 m-0 overflow-hidden bg-background">
-       <div className="flex h-full w-full">
-        <MainSidebar activeView={activeView} setActiveView={setActiveView} />
-        <div className="flex-1 h-full">
-           {renderView()}
-        </div>
+    <main className="h-dvh w-screen flex p-0 m-0 overflow-hidden bg-background">
+      <MainSidebar activeView={activeView} setActiveView={setActiveView} />
+      <div className="flex-1 h-full">
+          {renderView()}
       </div>
-    </div>
+    </main>
   );
 }
