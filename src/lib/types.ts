@@ -1,0 +1,26 @@
+import type { StaticImageData } from "next/image";
+
+export type User = {
+  id: string;
+  avatar: string;
+  name: string;
+  dataAiHint?: string;
+};
+
+export type Message = {
+  id: string;
+  sender: User;
+  text: string;
+  timestamp: string;
+  reactions?: { emoji: string; users: User[] }[];
+};
+
+export type Chat = {
+  id: string;
+  users: User[];
+  messages: Message[];
+  isGroup?: boolean;
+  groupName?: string;
+  groupAvatar?: string;
+  dataAiHint?: string;
+};
