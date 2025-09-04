@@ -49,6 +49,6 @@ const chatWithAssistantFlow = ai.defineFlow(
   },
   async input => {
     const {output} = await assistantPrompt(input);
-    return { response: output!.response };
+    return output!;
   }
 );
