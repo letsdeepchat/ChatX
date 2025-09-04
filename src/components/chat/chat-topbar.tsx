@@ -2,7 +2,7 @@
 import React from "react";
 import Image from "next/image";
 import { Button } from "@/components/ui/button";
-import { Info, Phone, Search, Video, Settings, User } from "lucide-react";
+import { Info, Phone, Search, Video, Settings, User, Lock } from "lucide-react";
 import type { Chat } from "@/lib/types";
 import { SummaryModal } from "../summary-modal";
 import { SidebarTrigger } from "../ui/sidebar";
@@ -14,7 +14,6 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { ThemeToggle } from "../theme-toggle";
 import { AppSettingsModal } from "../app-settings-modal";
 
 
@@ -38,7 +37,7 @@ export function ChatTopbar({ selectedChat }: ChatTopbarProps) {
   const details = getChatDetails(selectedChat);
 
   return (
-    <div className="flex items-center justify-between p-2 h-14 border-b bg-card">
+    <div className="flex items-center justify-between p-2 h-16 border-b bg-card">
       <div className="flex items-center gap-3">
         <div className="md:hidden">
           <SidebarTrigger />
@@ -66,6 +65,9 @@ export function ChatTopbar({ selectedChat }: ChatTopbarProps) {
          <Button variant="ghost" size="icon" className="h-9 w-9">
           <Search size={20} />
         </Button>
+        <div className="flex items-center text-muted-foreground mr-2">
+            <Lock size={16} />
+        </div>
          <DropdownMenu>
             <DropdownMenuTrigger asChild>
                 <Button variant="ghost" size="icon" className="h-9 w-9">
@@ -86,6 +88,13 @@ export function ChatTopbar({ selectedChat }: ChatTopbarProps) {
                         <span>Settings</span>
                     </DropdownMenuItem>
                  </AppSettingsModal>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem className="text-destructive">
+                    Block
+                </DropdownMenuItem>
+                 <DropdownMenuItem className="text-destructive">
+                    Report
+                </DropdownMenuItem>
             </DropdownMenuContent>
         </DropdownMenu>
       </div>

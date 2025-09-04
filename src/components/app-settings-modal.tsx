@@ -10,6 +10,8 @@ import {
 } from "@/components/ui/dialog";
 import { Label } from './ui/label';
 import { Slider } from './ui/slider';
+import { Switch } from './ui/switch';
+import { Separator } from './ui/separator';
 
 interface AppSettingsModalProps {
     open?: boolean;
@@ -23,6 +25,8 @@ export function AppSettingsModal({ children, ...props }: AppSettingsModalProps) 
     const val = getComputedStyle(document.documentElement).getPropertyValue('--font-size-base');
     return parseInt(val) || 14;
   });
+  
+  const [showOnlineStatus, setShowOnlineStatus] = useState(true);
 
   const handleFontSizeChange = (value: number[]) => {
     setFontSize(value[0]);
@@ -53,6 +57,14 @@ export function AppSettingsModal({ children, ...props }: AppSettingsModalProps) 
                         onValueChange={handleFontSizeChange}
                     />
                     <span className='text-sm text-muted-foreground w-8 text-right'>{fontSize}px</span>
+                </div>
+            </div>
+            <Separator />
+            <div className='space-y-2'>
+                <Label>Privacy</Label>
+                 <div className="flex items-center justify-between">
+                    <p className='text-sm text-muted-foreground'>Show Online Status</p>
+                    <Switch checked={showOnlineStatus} onCheckedChange={setShowOnlineStatus} />
                 </div>
             </div>
         </div>
