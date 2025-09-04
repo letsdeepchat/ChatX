@@ -21,6 +21,7 @@ import {
 import { useAuth } from "@/context/auth-context";
 import { auth } from "@/firebase";
 import { useRouter } from "next/navigation";
+import { useState } from "react";
 
 interface ChatListProps {
   chats: Chat[];
@@ -31,6 +32,8 @@ interface ChatListProps {
 export function ChatList({ chats, selectedChat, onSelectChat }: ChatListProps) {
   const { user } = useAuth();
   const router = useRouter();
+  const [activeFilter, setActiveFilter] = useState("All");
+  const filters = ["All", "Unread", "Favorites", "Groups"];
 
   const getChatDetails = (chat: Chat) => {
     const otherUser = chat.users.find((u) => u.id !== "user1"); // Assuming current user is user1
@@ -51,10 +54,10 @@ export function ChatList({ chats, selectedChat, onSelectChat }: ChatListProps) {
   };
 
   return (
-    <div className="h-full flex flex-col bg-background">
-      <SidebarHeader className="p-2 border-b h-14 flex items-center justify-between bg-card">
+    <div className="h-full flex flex-col bg-card border-r">
+      <SidebarHeader className="p-2 border-b h-14 flex items-center justify-between">
         <div className="flex items-center gap-3">
-            <h2 className="text-xl font-bold">ConnectSphere</h2>
+            <h2 className="text-xl font-bold">WhatsApp</h2>
         </div>
         <div className="flex items-center gap-1">
             <Button variant="ghost" size="icon" className="h-9 w-9" onClick={() => router.push('/new-group')}>
@@ -88,11 +91,18 @@ export function ChatList({ chats, selectedChat, onSelectChat }: ChatListProps) {
             </DropdownMenu>
         </div>
       </SidebarHeader>
-       <div className="p-2 border-b bg-card">
+       <div className="p-2 border-b">
          <div className="relative">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" size={16} />
               <SidebarInput placeholder="Search or start a new chat" className="pl-10 bg-background h-9 rounded-full" />
           </div>
+          <div className="flex items-center gap-2 mt-2">
+            {filters.map(filter => (
+                <Button key={filter} variant={activeFilter === filter ? 'secondary': 'ghost'} size="sm" className="rounded-full h-8" onClick={() => setActiveFilter(filter)}>
+                    {filter}
+                </Button>
+            ))}
+        </div>
        </div>
       <div className="flex-1 overflow-y-auto">
         <SidebarMenu>

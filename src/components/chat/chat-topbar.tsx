@@ -39,7 +39,7 @@ export function ChatTopbar({ selectedChat }: ChatTopbarProps) {
   const details = getChatDetails(selectedChat);
 
   return (
-    <div className="flex items-center justify-between p-2 h-14 border-b bg-card">
+    <div className="flex items-center justify-between p-2 h-14 border-b bg-background">
       <div className="flex items-center gap-3">
         <Image
           src={details.avatar || ""}
