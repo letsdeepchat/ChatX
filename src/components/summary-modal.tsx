@@ -1,6 +1,7 @@
 "use client";
 
-import { useFormState, useFormStatus } from "react-dom";
+import { useFormStatus } from "react-dom";
+import { useActionState, useEffect, useState } from "react";
 import {
   Dialog,
   DialogContent,
@@ -11,11 +12,9 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
-import { Textarea } from "@/components/ui/textarea";
 import { BrainCircuit } from "lucide-react";
 import type { Message } from "@/lib/types";
 import { getSummaryAction } from "@/app/actions";
-import { useEffect, useState } from "react";
 import { useToast } from "@/hooks/use-toast";
 import { ScrollArea } from "./ui/scroll-area";
 
@@ -37,7 +36,7 @@ function SubmitButton() {
 }
 
 export function SummaryModal({ chatHistory }: SummaryModalProps) {
-  const [state, formAction] = useFormState(getSummaryAction, initialState);
+  const [state, formAction] = useActionState(getSummaryAction, initialState);
   const { toast } = useToast();
   const [open, setOpen] = useState(false);
 
