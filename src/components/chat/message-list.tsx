@@ -7,6 +7,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { Button } from "../ui/button";
 import { Pin, X } from "lucide-react";
 import { Skeleton } from "../ui/skeleton";
+import Image from "next/image";
 
 interface MessageListProps {
   messages: MessageType[];
