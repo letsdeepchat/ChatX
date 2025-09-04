@@ -38,8 +38,8 @@ export function Message({ message, isCurrentUser, isGroupMessage, isNextMessageF
         className={cn(
           "max-w-xs md:max-w-md p-2 rounded-lg relative shadow",
           isCurrentUser
-            ? "bg-[#dcf8c6] text-black rounded-br-none"
-            : "bg-white text-black rounded-bl-none dark:bg-neutral-700 dark:text-white"
+            ? "bg-[#dcf8c6] text-black rounded-tr-none"
+            : "bg-white text-black rounded-tl-none dark:bg-neutral-700 dark:text-white"
         )}
       >
         {!isCurrentUser && isGroupMessage && !isNextMessageFromSameSender && (

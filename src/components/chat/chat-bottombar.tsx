@@ -27,7 +27,7 @@ export function ChatBottombar({ selectedChat }: ChatBottombarProps) {
   };
 
   return (
-    <div className="p-2 border-t bg-card">
+    <div className="p-4 border-t bg-card">
       <div className="flex items-center gap-2">
         <Button variant="ghost" size="icon" className="h-9 w-9">
           <Smile size={22} />
@@ -40,7 +40,7 @@ export function ChatBottombar({ selectedChat }: ChatBottombarProps) {
           onChange={(e) => setMessage(e.target.value)}
           onKeyDown={handleKeyPress}
           placeholder="Type a message..."
-          className="flex-1 bg-background h-9"
+          className="flex-1 bg-background h-9 rounded-full"
         />
         {message.trim() ? (
           <Button size="icon" className="h-9 w-9" onClick={handleSend}>

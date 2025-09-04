@@ -55,7 +55,7 @@ function ChatLayout({ chats }: ChatProps) {
 export function Chat({ chats }: ChatProps) {
   return (
     <SidebarProvider defaultOpen>
-      <div className="bg-card border w-full h-full">
+      <div className="bg-background w-full h-full flex">
         <ChatLayout chats={chats} />
       </div>
     </SidebarProvider>

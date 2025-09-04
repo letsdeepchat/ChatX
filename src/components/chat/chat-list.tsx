@@ -8,7 +8,7 @@ import {
   SidebarMenuButton,
 } from "@/components/ui/sidebar";
 import { Button } from "@/components/ui/button";
-import { Search, SquarePen } from "lucide-react";
+import { Search, SquarePen, Users, Circle, MoreVertical, MessageSquarePlus } from "lucide-react";
 import type { Chat } from "@/lib/types";
 import { ThemeToggle } from "../theme-toggle";
 
@@ -30,24 +30,32 @@ export function ChatList({ chats, selectedChat, onSelectChat }: ChatListProps) {
 
   return (
     <div className="flex flex-col h-full">
-      <SidebarHeader className="p-2">
+      <SidebarHeader className="p-2 border-b">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-3">
              <div className="flex items-center justify-center h-10 w-10 rounded-full bg-primary text-primary-foreground font-bold text-lg flex-shrink-0">
                 CS
             </div>
-            <h1 className="text-lg font-semibold hidden md:block group-data-[state=expanded]:block">ConnectSphere</h1>
           </div>
           <div className="flex items-center gap-1">
-            <ThemeToggle />
             <Button variant="ghost" size="icon" className="h-9 w-9">
-              <SquarePen size={20} />
+              <Users size={20} />
             </Button>
+            <Button variant="ghost" size="icon" className="h-9 w-9">
+              <Circle size={20} />
+            </Button>
+            <Button variant="ghost" size="icon" className="h-9 w-9">
+              <MessageSquarePlus size={20} />
+            </Button>
+             <Button variant="ghost" size="icon" className="h-9 w-9">
+              <MoreVertical size={20} />
+            </Button>
+            <ThemeToggle />
           </div>
         </div>
         <div className="relative mt-2">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" size={16} />
-            <SidebarInput placeholder="Search chats..." className="pl-10 bg-background h-9" />
+            <SidebarInput placeholder="Search or start a new chat" className="pl-10 bg-background h-9 rounded-full" />
         </div>
       </SidebarHeader>
       <div className="flex-1 overflow-y-auto">
@@ -64,14 +72,14 @@ export function ChatList({ chats, selectedChat, onSelectChat }: ChatListProps) {
                   <Image
                     src={details.avatar || ""}
                     alt={details.name || "avatar"}
-                    width={40}
-                    height={40}
+                    width={48}
+                    height={48}
                     className="rounded-full"
                     data-ai-hint={details.aiHint}
                   />
                   <div className="flex-1 text-left overflow-hidden">
-                    <p className="font-semibold truncate text-sm">{details.name}</p>
-                    <p className="text-xs text-muted-foreground truncate">
+                    <p className="font-semibold truncate text-base">{details.name}</p>
+                    <p className="text-sm text-muted-foreground truncate">
                       {chat.messages[chat.messages.length - 1].text}
                     </p>
                   </div>
