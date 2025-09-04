@@ -35,8 +35,8 @@ const assistantPrompt = ai.definePrompt({
   prompt: `You are a helpful and friendly AI assistant for the ConnectSphere chat app. Respond to the user's message in a conversational manner.
 
 {{#each history}}
-{{#if (eq role 'user')}}User: {{content}}{{/if}}
-{{#if (eq role 'model')}}You: {{content}}{{/if}}
+{{#if (this.role == 'user')}}User: {{this.content}}{{/if}}
+{{#if (this.role == 'model')}}You: {{this.content}}{{/if}}
 {{/each}}
 You:`,
 });
