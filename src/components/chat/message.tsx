@@ -1,7 +1,7 @@
 import Image from "next/image";
 import { cn } from "@/lib/utils";
 import type { Message as MessageType, User } from "@/lib/types";
-import { Lock, Pin, Trash2 } from "lucide-react";
+import { Pin } from "lucide-react";
 import { EmojiPicker } from "./emoji-picker";
 import { AnimatePresence, motion } from "framer-motion";
 import {
@@ -56,7 +56,7 @@ export function Message({
         },
       }}
       className={cn(
-        "flex items-start gap-2 group",
+        "flex items-start gap-3 group",
         { "justify-end": isCurrentUser },
         isNextMessageFromSameSender ? "mb-0.5" : "mb-2"
       )}
@@ -79,16 +79,16 @@ export function Message({
         className={cn(
           "max-w-[65%] p-2 rounded-lg relative shadow-sm",
           isCurrentUser
-            ? "bg-primary text-primary-foreground rounded-tr-none"
-            : "bg-card text-card-foreground rounded-tl-none"
+            ? "bg-primary text-primary-foreground"
+            : "bg-card text-card-foreground"
         )}
       >
         <div
           className={cn(
             "absolute top-0 w-3 h-3",
             isCurrentUser
-              ? "-right-2 bg-primary"
-              : "-left-2 bg-card",
+              ? "-right-2.5 bg-primary"
+              : "-left-2.5 bg-card",
             {
               "hidden": isNextMessageFromSameSender
             }
@@ -141,7 +141,7 @@ export function Message({
         <div
           className={cn(
             "absolute top-1/2 -translate-y-1/2 opacity-0 group-hover:opacity-100 transition-opacity flex items-center",
-            isCurrentUser ? "-left-16" : "-right-16"
+            isCurrentUser ? "-left-20" : "-right-20"
           )}
         >
           <EmojiPicker onSelect={handleReaction} />
@@ -160,6 +160,6 @@ export function Message({
             </DropdownMenu>
         </div>
       </div>
-    </div>
+    </motion.div>
   );
 }
