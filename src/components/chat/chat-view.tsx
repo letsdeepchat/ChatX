@@ -8,6 +8,7 @@ import { ChatTopbar } from "./chat-topbar";
 import { ChatBottombar } from "./chat-bottombar";
 import { users, chats as initialChatsData } from "@/lib/data";
 import { getAssistantResponse } from "@/app/actions";
+import { SidebarProvider } from "@/components/ui/sidebar";
 
 function ChatLayout({ chats: initialChats }: { chats: ChatType[] }) {
   const [chats, setChats] = React.useState<ChatType[]>(initialChats);
@@ -184,5 +185,9 @@ function ChatLayout({ chats: initialChats }: { chats: ChatType[] }) {
 }
 
 export function ChatView() {
-    return <ChatLayout chats={initialChatsData} />;
+    return (
+      <SidebarProvider>
+        <ChatLayout chats={initialChatsData} />
+      </SidebarProvider>
+    );
 }
