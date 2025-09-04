@@ -52,7 +52,7 @@ export function ChatList({ chats, selectedChat, onSelectChat }: ChatListProps) {
 
   return (
     <div className="h-full flex flex-col bg-background">
-      <SidebarHeader className="p-2 border-b h-14 flex items-center justify-between">
+      <SidebarHeader className="p-2 border-b h-14 flex items-center justify-between bg-card">
         <div className="flex items-center gap-3">
             <h2 className="text-xl font-bold">ConnectSphere</h2>
         </div>
@@ -88,7 +88,7 @@ export function ChatList({ chats, selectedChat, onSelectChat }: ChatListProps) {
             </DropdownMenu>
         </div>
       </SidebarHeader>
-       <div className="p-2 border-b">
+       <div className="p-2 border-b bg-card">
          <div className="relative">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" size={16} />
               <SidebarInput placeholder="Search or start a new chat" className="pl-10 bg-background h-9 rounded-full" />
