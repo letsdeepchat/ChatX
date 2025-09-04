@@ -170,8 +170,7 @@ function ChatLayout({ chats: initialChats }: { chats: ChatType[] }) {
             />
             </SidebarContent>
         </Sidebar>
-        <SidebarInset>
-            <div className="flex flex-col h-full w-full">
+        <SidebarInset className="flex flex-col h-full w-full">
             {selectedChat ? (
                 <>
                 <ChatTopbar selectedChat={selectedChat} />
@@ -190,7 +189,6 @@ function ChatLayout({ chats: initialChats }: { chats: ChatType[] }) {
                 Select a chat to start messaging
                 </div>
             )}
-            </div>
         </SidebarInset>
     </div>
   );
