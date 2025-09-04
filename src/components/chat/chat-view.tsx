@@ -164,7 +164,7 @@ function ChatLayout({ chats: initialChats }: { chats: ChatType[] }) {
       </div>
       <div className="flex flex-col flex-1 h-full">
         {selectedChat ? (
-            <>
+            <div className="flex flex-col h-full">
             <ChatTopbar selectedChat={selectedChat} />
             <MessageList
                 messages={activeChat?.messages || []}
@@ -175,7 +175,7 @@ function ChatLayout({ chats: initialChats }: { chats: ChatType[] }) {
                 onPinMessage={handlePinMessage}
             />
             <ChatBottombar onSendMessage={handleSendMessage} />
-            </>
+            </div>
         ) : (
             <div className="flex flex-1 items-center justify-center text-muted-foreground">
             Select a chat to start messaging
