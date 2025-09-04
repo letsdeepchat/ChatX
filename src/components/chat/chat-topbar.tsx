@@ -31,7 +31,7 @@ export function ChatTopbar({ selectedChat }: ChatTopbarProps) {
     return {
       name: chat.isGroup ? chat.groupName : otherUser?.name,
       avatar: chat.isGroup ? chat.groupAvatar : otherUser?.avatar,
-      description: chat.isGroup ? `${chat.users.length} members` : "Online",
+      description: chat.isGroup ? `${chat.users.length} members` : "click here for contact info",
       aiHint: chat.isGroup ? chat.dataAiHint : otherUser?.dataAiHint,
     };
   };

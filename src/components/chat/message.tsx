@@ -27,7 +27,7 @@ export function Message({
   message,
   isCurrentUser,
   currentUser,
-  isGroupMessage,
+isGroupMessage,
   isNextMessageFromSameSender,
   onUpdateReaction,
   onPinMessage,

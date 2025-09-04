@@ -32,9 +32,6 @@ export function ChatBottombar({ onSendMessage }: ChatBottombarProps) {
             <Button variant="ghost" size="icon" className="h-10 w-10 shrink-0">
                 <Plus size={24} className="text-muted-foreground" />
             </Button>
-             <Button variant="ghost" size="icon" className="h-10 w-10 shrink-0">
-                <Smile size={24} className="text-muted-foreground" />
-            </Button>
        </div>
       <div className="relative w-full">
          <Input
@@ -42,11 +39,16 @@ export function ChatBottombar({ onSendMessage }: ChatBottombarProps) {
             onChange={(e) => setMessage(e.target.value)}
             onKeyDown={handleKeyPress}
             placeholder="Type a message"
-            className="flex-1 bg-card h-12 rounded-full px-5 pr-12 text-base"
+            className="flex-1 bg-card h-12 rounded-full px-5 pr-24 text-base"
         />
-        <Button variant="ghost" size="icon" className="h-10 w-10 shrink-0 absolute right-2 top-1/2 -translate-y-1/2">
-            <Paperclip size={24} className="text-muted-foreground" />
-        </Button>
+        <div className="absolute right-2 top-1/2 -translate-y-1/2 flex items-center gap-1">
+          <Button variant="ghost" size="icon" className="h-10 w-10 shrink-0">
+              <Smile size={24} className="text-muted-foreground" />
+          </Button>
+          <Button variant="ghost" size="icon" className="h-10 w-10 shrink-0">
+              <Paperclip size={24} className="text-muted-foreground" />
+          </Button>
+        </div>
       </div>
         {message.trim() ? (
           <Button size="icon" className="h-12 w-12 bg-primary text-primary-foreground rounded-full shrink-0" onClick={handleSend}>
