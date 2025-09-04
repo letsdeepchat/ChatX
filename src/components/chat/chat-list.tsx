@@ -54,7 +54,7 @@ export function ChatList({ chats, selectedChat, onSelectChat }: ChatListProps) {
   };
 
   return (
-    <div className="h-full flex flex-col bg-card border-r">
+    <div className="h-full flex flex-col bg-background border-r">
       <SidebarHeader className="p-2 border-b h-14 flex items-center justify-between">
         <div className="flex items-center gap-3">
             <h2 className="text-xl font-bold">WhatsApp</h2>
@@ -94,7 +94,7 @@ export function ChatList({ chats, selectedChat, onSelectChat }: ChatListProps) {
        <div className="p-2 border-b">
          <div className="relative">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" size={16} />
-              <SidebarInput placeholder="Search or start a new chat" className="pl-10 bg-background h-9 rounded-full" />
+              <SidebarInput placeholder="Search or start a new chat" className="pl-10 bg-card h-9 rounded-full" />
           </div>
           <div className="flex items-center gap-2 mt-2">
             {filters.map(filter => (
