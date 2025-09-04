@@ -1,3 +1,4 @@
+
 "use client";
 import Image from "next/image";
 import {
@@ -8,9 +9,8 @@ import {
   SidebarMenuButton,
 } from "@/components/ui/sidebar";
 import { Button } from "@/components/ui/button";
-import { Search, Users, Circle, MoreVertical, MessageSquarePlus, Pin, Star, CheckSquare, LogOut } from "lucide-react";
+import { Search, Users, MoreVertical, Star, CheckSquare, LogOut } from "lucide-react";
 import type { Chat } from "@/lib/types";
-import { ThemeToggle } from "../theme-toggle";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -21,7 +21,6 @@ import {
 import { useAuth } from "@/context/auth-context";
 import { auth } from "@/firebase";
 import { useRouter } from "next/navigation";
-import Link from "next/link";
 
 interface ChatListProps {
   chats: Chat[];
@@ -52,42 +51,39 @@ export function ChatList({ chats, selectedChat, onSelectChat }: ChatListProps) {
   };
 
   return (
-    <div className="flex flex-col h-full bg-card">
-      <SidebarHeader className="p-2 border-b h-14">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-3">
-             <h2 className="text-xl font-bold">Chats</h2>
-          </div>
-          <div className="flex items-center gap-1">
-             <DropdownMenu>
-              <DropdownMenuTrigger asChild>
+    <>
+      <SidebarHeader className="p-2 border-b h-14 flex items-center justify-between">
+        <div className="flex items-center gap-3">
+            <h2 className="text-xl font-bold">Chats</h2>
+        </div>
+        <div className="flex items-center gap-1">
+            <DropdownMenu>
+            <DropdownMenuTrigger asChild>
                 <Button variant="ghost" size="icon" className="h-9 w-9">
-                  <MoreVertical size={20} />
+                <MoreVertical size={20} />
                 </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent className="w-56" align="end">
-                 <DropdownMenuItem onClick={() => router.push('/new-group')}>
-                  <Users className="mr-2 h-4 w-4" />
-                  <span>New group</span>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent className="w-56" align="end">
+                <DropdownMenuItem onClick={() => router.push('/new-group')}>
+                <Users className="mr-2 h-4 w-4" />
+                <span>New group</span>
                 </DropdownMenuItem>
                 <DropdownMenuItem onClick={() => router.push('/starred')}>
-                  <Star className="mr-2 h-4 w-4" />
-                  <span>Starred messages</span>
+                <Star className="mr-2 h-4 w-4" />
+                <span>Starred messages</span>
                 </DropdownMenuItem>
                 <DropdownMenuItem onClick={() => router.push('/select-chats')}>
-                  <CheckSquare className="mr-2 h-4 w-4" />
-                  <span>Select chats</span>
+                <CheckSquare className="mr-2 h-4 w-4" />
+                <span>Select chats</span>
                 </DropdownMenuItem>
                 <DropdownMenuSeparator />
                 <DropdownMenuItem onClick={handleLogout}>
-                  <LogOut className="mr-2 h-4 w-4" />
-                  <span>Log out</span>
+                <LogOut className="mr-2 h-4 w-4" />
+                <span>Log out</span>
                 </DropdownMenuItem>
-              </DropdownMenuContent>
+            </DropdownMenuContent>
             </DropdownMenu>
-          </div>
         </div>
-        
       </SidebarHeader>
        <div className="p-2 border-b">
          <div className="relative">
@@ -99,6 +95,7 @@ export function ChatList({ chats, selectedChat, onSelectChat }: ChatListProps) {
         <SidebarMenu>
           {chats.map((chat) => {
             const details = getChatDetails(chat);
+            const lastMessage = chat.messages[chat.messages.length - 1];
             return (
               <SidebarMenuItem key={chat.id}>
                 <SidebarMenuButton
@@ -117,12 +114,11 @@ export function ChatList({ chats, selectedChat, onSelectChat }: ChatListProps) {
                   <div className="flex-1 text-left overflow-hidden">
                     <p className="font-semibold truncate text-sm">{details.name}</p>
                     <p className="text-xs text-muted-foreground truncate flex items-center">
-                      {chat.messages[chat.messages.length - 1].text}
+                      {lastMessage.text}
                     </p>
                   </div>
                   <div className="flex flex-col items-end text-xs text-muted-foreground self-start mt-0.5 space-y-1.5">
-                     <span>{chat.messages[chat.messages.length - 1].timestamp}</span>
-                     {chat.pinnedMessage && <Pin size={14} className="text-primary" />}
+                     <span>{lastMessage.timestamp}</span>
                   </div>
                 </SidebarMenuButton>
               </SidebarMenuItem>
@@ -130,6 +126,6 @@ export function ChatList({ chats, selectedChat, onSelectChat }: ChatListProps) {
           })}
         </SidebarMenu>
       </div>
-    </div>
+    </>
   );
 }

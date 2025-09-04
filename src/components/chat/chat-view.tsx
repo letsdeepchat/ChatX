@@ -1,3 +1,4 @@
+
 "use client";
 
 import * as React from "react";
@@ -35,6 +36,7 @@ function ChatLayout({ chats: initialChats }: { chats: ChatType[] }) {
         return c;
       });
       const updatedChatIndex = newChats.findIndex(c => c.id === chatId);
+      if (updatedChatIndex === -1) return newChats;
       const updatedChat = newChats.splice(updatedChatIndex, 1)[0];
       return [updatedChat, ...newChats];
     });
@@ -153,7 +155,7 @@ function ChatLayout({ chats: initialChats }: { chats: ChatType[] }) {
 
   return (
     <div className="flex h-full w-full bg-background">
-      <div className="w-[30%] border-r h-full flex flex-col">
+      <div className="w-[30%] border-r h-full flex flex-col bg-card">
         <ChatList
             chats={chats}
             selectedChat={selectedChat}
