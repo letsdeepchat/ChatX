@@ -1,3 +1,4 @@
+
 "use client";
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
@@ -35,10 +36,15 @@ export default function LoginPage() {
   const handleGoogleSignIn = async () => {
     const provider = new GoogleAuthProvider();
     try {
+      setError("");
       await signInWithPopup(auth, provider, browserPopupRedirectResolver);
       router.push("/");
     } catch (error: any) {
-      setError(error.message);
+       if (error.code === 'auth/popup-closed-by-user') {
+        setError("Sign-in process was cancelled. Please try again.");
+      } else {
+        setError(error.message);
+      }
       console.error("Error signing in with Google: ", error);
     }
   };
