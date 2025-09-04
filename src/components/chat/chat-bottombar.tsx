@@ -56,18 +56,23 @@ export function ChatBottombar({ onSendMessage }: ChatBottombarProps) {
             <SendHorizonal size={20} />
           </Button>
         ) : (
-          <TooltipProvider>
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <Button variant="ghost" size="icon" className="h-9 w-9" onClick={handleThumbsUp}>
-                  <ThumbsUp size={22} className="text-muted-foreground" />
-                </Button>
-              </TooltipTrigger>
-              <TooltipContent>
-                <p>Send a thumbs up</p>
-              </TooltipContent>
-            </Tooltip>
-          </TooltipProvider>
+          <div className="flex items-center">
+            <Button variant="ghost" size="icon" className="h-9 w-9">
+              <Mic size={22} className="text-muted-foreground" />
+            </Button>
+            <TooltipProvider>
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <Button variant="ghost" size="icon" className="h-9 w-9" onClick={handleThumbsUp}>
+                    <ThumbsUp size={22} className="text-muted-foreground" />
+                  </Button>
+                </TooltipTrigger>
+                <TooltipContent>
+                  <p>Send a thumbs up</p>
+                </TooltipContent>
+              </Tooltip>
+            </TooltipProvider>
+          </div>
         )}
       </div>
     </div>

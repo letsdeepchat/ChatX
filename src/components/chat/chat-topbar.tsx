@@ -1,4 +1,5 @@
 "use client";
+
 import React from "react";
 import Image from "next/image";
 import { Button } from "@/components/ui/button";
@@ -37,7 +38,7 @@ export function ChatTopbar({ selectedChat }: ChatTopbarProps) {
   const details = getChatDetails(selectedChat);
 
   return (
-    <div className="flex items-center justify-between p-2 h-16 border-b bg-card">
+    <div className="flex items-center justify-between p-2 h-14 border-b bg-card">
       <div className="flex items-center gap-3">
         <div className="md:hidden">
           <SidebarTrigger />
