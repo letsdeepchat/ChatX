@@ -53,7 +53,7 @@ export async function getAssistantResponse(formData: FormData) {
     const result = await chatWithAssistant({ history });
     return { response: result.response };
   } catch (error) {
-    console.error(error);
+    console.error('Error in getAssistantResponse:', error);
     return { response: "Sorry, I couldn't generate a response. Please try again." };
   }
 }

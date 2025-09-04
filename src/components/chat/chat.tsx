@@ -23,7 +23,7 @@ interface ChatProps {
 
 function ChatLayout({ chats: initialChats }: ChatProps) {
   const [chats, setChats] = React.useState<ChatType[]>(initialChats);
-  const [selectedChat, setSelectedChat] = React.useState<ChatType>(chats[0]);
+  const [selectedChat, setSelectedChat] = React.useState<ChatType>(chats.find(c => c.id === 'ai-chat') || chats[0]);
   const { setOpenMobile } = useSidebar();
   const currentUser = users.find(u => u.id === 'user1')!;
   const aiUser = users.find(u => u.id === 'ai')!;
@@ -36,7 +36,7 @@ function ChatLayout({ chats: initialChats }: ChatProps) {
 
   const addMessageToChat = (chatId: string, message: Message) => {
     setChats(prevChats => {
-      return prevChats.map(c => {
+      const newChats = prevChats.map(c => {
         if (c.id === chatId) {
           const newMessages = [...c.messages, message];
           const updatedChat = { ...c, messages: newMessages };
@@ -48,10 +48,16 @@ function ChatLayout({ chats: initialChats }: ChatProps) {
         }
         return c;
       });
+       // Move the updated chat to the top of the list
+      const updatedChatIndex = newChats.findIndex(c => c.id === chatId);
+      const updatedChat = newChats.splice(updatedChatIndex, 1)[0];
+      return [updatedChat, ...newChats];
     });
   }
 
   const handleSendMessage = async (newMessageText: string) => {
+    if (!selectedChat) return;
+
     const newMessage: Message = {
       id: `msg${Date.now()}`,
       sender: currentUser,
@@ -65,8 +71,12 @@ function ChatLayout({ chats: initialChats }: ChatProps) {
     const isAiChat = selectedChat.users.some(u => u.id === 'ai');
     if (isAiChat) {
       setIsAiResponding(true);
+      
       const currentChat = chats.find(c => c.id === selectedChat.id)!;
-      const history = [...currentChat.messages, newMessage].map(m => ({
+      // We need to get the latest messages, including the one we just added
+      const updatedMessages = [...currentChat.messages, newMessage];
+
+      const history = updatedMessages.map(m => ({
         role: m.sender.id === 'ai' ? 'model' : 'user',
         content: m.text,
       }));
@@ -74,17 +84,29 @@ function ChatLayout({ chats: initialChats }: ChatProps) {
       const formData = new FormData();
       formData.append('history', JSON.stringify(history));
       
-      const result = await getAssistantResponse(formData);
-      setIsAiResponding(false);
-      
-      if (result.response) {
-        const aiResponse: Message = {
-          id: `msg${Date.now() + 1}`,
-          sender: aiUser,
-          text: result.response,
-          timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-        };
-        addMessageToChat(selectedChat.id, aiResponse);
+      try {
+        const result = await getAssistantResponse(formData);
+        
+        if (result.response) {
+          const aiResponse: Message = {
+            id: `msg${Date.now() + 1}`,
+            sender: aiUser,
+            text: result.response,
+            timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+          };
+          addMessageToChat(selectedChat.id, aiResponse);
+        }
+      } catch (error) {
+        console.error("Failed to get AI response", error);
+         const errorResponse: Message = {
+            id: `msg${Date.now() + 1}`,
+            sender: aiUser,
+            text: "I'm having trouble connecting right now. Please try again in a moment.",
+            timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+          };
+        addMessageToChat(selectedChat.id, errorResponse);
+      } finally {
+        setIsAiResponding(false);
       }
     }
   };
@@ -149,7 +171,7 @@ function ChatLayout({ chats: initialChats }: ChatProps) {
   };
 
 
-  const activeChat = chats.find(chat => chat.id === selectedChat.id);
+  const activeChat = chats.find(chat => chat.id === selectedChat?.id);
 
   return (
     <>
@@ -164,20 +186,24 @@ function ChatLayout({ chats: initialChats }: ChatProps) {
       </Sidebar>
       <SidebarInset>
         <div className="flex flex-col h-full w-full">
-          <ChatTopbar selectedChat={selectedChat} />
-          {activeChat ? (
-            <MessageList
-              messages={activeChat.messages}
-              selectedChat={activeChat}
-              currentUser={currentUser}
-              isAiResponding={isAiResponding}
-              onUpdateReaction={handleUpdateReaction}
-              onPinMessage={handlePinMessage}
-            />
+          {selectedChat ? (
+            <>
+              <ChatTopbar selectedChat={selectedChat} />
+              <MessageList
+                messages={activeChat?.messages || []}
+                selectedChat={activeChat!}
+                currentUser={currentUser}
+                isAiResponding={isAiResponding}
+                onUpdateReaction={handleUpdateReaction}
+                onPinMessage={handlePinMessage}
+              />
+              <ChatBottombar onSendMessage={handleSendMessage} />
+            </>
           ) : (
-             <div className="flex-1" />
+            <div className="flex flex-1 items-center justify-center text-muted-foreground">
+              Select a chat to start messaging
+            </div>
           )}
-          <ChatBottombar onSendMessage={handleSendMessage} />
         </div>
       </SidebarInset>
     </>
@@ -193,7 +219,7 @@ export function Chat({ chats }: ChatProps) {
 
   return (
     <SidebarProvider defaultOpen>
-      <div className="bg-green-100 dark:bg-background w-full h-full flex">
+      <div className="bg-background w-full h-full flex">
         <ChatLayout chats={chats} />
       </div>
     </SidebarProvider>
