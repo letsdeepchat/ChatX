@@ -9,7 +9,7 @@ import {
   SidebarMenuButton,
 } from "@/components/ui/sidebar";
 import { Button } from "@/components/ui/button";
-import { Search, Users, MoreVertical, Star, CheckSquare, LogOut } from "lucide-react";
+import { Search, Users, MoreVertical, Star, CheckSquare, LogOut, MessageSquarePlus } from "lucide-react";
 import type { Chat } from "@/lib/types";
 import {
   DropdownMenu,
@@ -51,12 +51,15 @@ export function ChatList({ chats, selectedChat, onSelectChat }: ChatListProps) {
   };
 
   return (
-    <>
+    <div className="h-full flex flex-col bg-card">
       <SidebarHeader className="p-2 border-b h-14 flex items-center justify-between">
         <div className="flex items-center gap-3">
-            <h2 className="text-xl font-bold">Chats</h2>
+            <h2 className="text-xl font-bold">ConnectSphere</h2>
         </div>
         <div className="flex items-center gap-1">
+            <Button variant="ghost" size="icon" className="h-9 w-9" onClick={() => router.push('/new-group')}>
+                <MessageSquarePlus size={20} />
+            </Button>
             <DropdownMenu>
             <DropdownMenuTrigger asChild>
                 <Button variant="ghost" size="icon" className="h-9 w-9">
@@ -126,6 +129,6 @@ export function ChatList({ chats, selectedChat, onSelectChat }: ChatListProps) {
           })}
         </SidebarMenu>
       </div>
-    </>
+    </div>
   );
 }
