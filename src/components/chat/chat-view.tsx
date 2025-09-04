@@ -160,44 +160,46 @@ function ChatLayout({ chats: initialChats }: { chats: ChatType[] }) {
   const activeChat = chats.find(chat => chat.id === selectedChat?.id);
 
   return (
-    <SidebarProvider defaultOpen>
-        <div className="bg-background w-full h-full flex">
-            <Sidebar>
-                <SidebarContent>
-                <ChatList
-                    chats={chats}
-                    selectedChat={selectedChat}
-                    onSelectChat={handleSelectChat}
+    <div className="bg-background w-full h-full flex">
+        <Sidebar>
+            <SidebarContent>
+            <ChatList
+                chats={chats}
+                selectedChat={selectedChat}
+                onSelectChat={handleSelectChat}
+            />
+            </SidebarContent>
+        </Sidebar>
+        <SidebarInset>
+            <div className="flex flex-col h-full w-full">
+            {selectedChat ? (
+                <>
+                <ChatTopbar selectedChat={selectedChat} />
+                <MessageList
+                    messages={activeChat?.messages || []}
+                    selectedChat={activeChat!}
+                    currentUser={currentUser}
+                    isAiResponding={isAiResponding}
+                    onUpdateReaction={handleUpdateReaction}
+                    onPinMessage={handlePinMessage}
                 />
-                </SidebarContent>
-            </Sidebar>
-            <SidebarInset>
-                <div className="flex flex-col h-full w-full">
-                {selectedChat ? (
-                    <>
-                    <ChatTopbar selectedChat={selectedChat} />
-                    <MessageList
-                        messages={activeChat?.messages || []}
-                        selectedChat={activeChat!}
-                        currentUser={currentUser}
-                        isAiResponding={isAiResponding}
-                        onUpdateReaction={handleUpdateReaction}
-                        onPinMessage={handlePinMessage}
-                    />
-                    <ChatBottombar onSendMessage={handleSendMessage} />
-                    </>
-                ) : (
-                    <div className="flex flex-1 items-center justify-center text-muted-foreground">
-                    Select a chat to start messaging
-                    </div>
-                )}
+                <ChatBottombar onSendMessage={handleSendMessage} />
+                </>
+            ) : (
+                <div className="flex flex-1 items-center justify-center text-muted-foreground">
+                Select a chat to start messaging
                 </div>
-            </SidebarInset>
-        </div>
-    </SidebarProvider>
+            )}
+            </div>
+        </SidebarInset>
+    </div>
   );
 }
 
 export function ChatView() {
-  return <ChatLayout chats={initialChatsData} />;
+  return (
+    <SidebarProvider defaultOpen>
+      <ChatLayout chats={initialChatsData} />
+    </SidebarProvider>
+  );
 }
