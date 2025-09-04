@@ -170,7 +170,7 @@ function ChatLayout({ chats: initialChats }: { chats: ChatType[] }) {
             />
             </SidebarContent>
         </Sidebar>
-        <SidebarInset className="flex flex-col h-full w-full">
+        <SidebarInset className="flex flex-col h-full w-full flex-1">
             {selectedChat ? (
                 <>
                 <ChatTopbar selectedChat={selectedChat} />
