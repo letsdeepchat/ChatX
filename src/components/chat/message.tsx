@@ -1,19 +1,60 @@
 import Image from "next/image";
 import { cn } from "@/lib/utils";
 import type { Message as MessageType, User } from "@/lib/types";
-import { Lock } from "lucide-react";
+import { Lock, Pin, Trash2 } from "lucide-react";
 import { EmojiPicker } from "./emoji-picker";
+import { AnimatePresence, motion } from "framer-motion";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { Button } from "../ui/button";
+import ReactMarkdown from "react-markdown";
 
 interface MessageProps {
   message: MessageType;
+  currentUser: User;
   isCurrentUser: boolean;
   isGroupMessage: boolean;
   isNextMessageFromSameSender: boolean;
+  onUpdateReaction: (messageId: string, emoji: string) => void;
+  onPinMessage: (message: MessageType) => void;
 }
 
-export function Message({ message, isCurrentUser, isGroupMessage, isNextMessageFromSameSender }: MessageProps) {
+export function Message({
+  message,
+  isCurrentUser,
+  currentUser,
+  isGroupMessage,
+  isNextMessageFromSameSender,
+  onUpdateReaction,
+  onPinMessage,
+}: MessageProps) {
+
+  const handleReaction = (emoji: string) => {
+    onUpdateReaction(message.id, emoji);
+  };
+
+  const handlePin = () => {
+    onPinMessage(message);
+  }
+
   return (
-    <div
+    <motion.div
+      layout
+      initial={{ opacity: 0, scale: 0.8, y: 50 }}
+      animate={{ opacity: 1, scale: 1, y: 0 }}
+      exit={{ opacity: 0, scale: 0.8, y: 50 }}
+      transition={{
+        opacity: { duration: 0.1 },
+        layout: {
+          type: "spring",
+          bounce: 0.4,
+          duration: 0.3,
+        },
+      }}
       className={cn(
         "flex items-start gap-2 group",
         { "justify-end": isCurrentUser },
@@ -36,42 +77,87 @@ export function Message({ message, isCurrentUser, isGroupMessage, isNextMessageF
       )}
       <div
         className={cn(
-          "max-w-xs md:max-w-md p-2 rounded-lg relative shadow",
+          "max-w-[65%] p-2 rounded-lg relative shadow-sm",
           isCurrentUser
-            ? "bg-[#dcf8c6] text-black rounded-tr-none"
-            : "bg-white text-black rounded-tl-none dark:bg-neutral-700 dark:text-white"
+            ? "bg-primary text-primary-foreground rounded-tr-none"
+            : "bg-card text-card-foreground rounded-tl-none"
         )}
       >
+        <div
+          className={cn(
+            "absolute top-0 w-3 h-3",
+            isCurrentUser
+              ? "-right-2 bg-primary"
+              : "-left-2 bg-card",
+            {
+              "hidden": isNextMessageFromSameSender
+            }
+          )}
+          style={{
+            clipPath: isCurrentUser
+              ? "polygon(0 0, 100% 0, 100% 100%)"
+              : "polygon(0 0, 100% 0, 0 100%)",
+          }}
+        />
+
         {!isCurrentUser && isGroupMessage && !isNextMessageFromSameSender && (
           <p className="text-xs font-semibold text-accent mb-1">
             {message.sender.name}
           </p>
         )}
-        <p className="text-sm">{message.text}</p>
-        <div className="flex items-center gap-1 mt-1 text-xs opacity-70 justify-end">
-          <Lock size={10} className="flex-shrink-0"/>
+        <div className="text-sm prose prose-sm dark:prose-invert prose-p:before:content-none prose-p:after:content-none">
+          <ReactMarkdown>{message.text}</ReactMarkdown>
+        </div>
+        <div className="flex items-center gap-1.5 mt-1 text-xs opacity-70 justify-end">
+          {message.isPinned && <Pin size={10} className="flex-shrink-0"/>}
           <span>{message.timestamp}</span>
         </div>
-        {message.reactions && message.reactions.length > 0 && (
-          <div className="absolute -bottom-3 right-2 flex items-center gap-1">
-            {message.reactions.map((r, i) => (
-              <div
-                key={i}
-                className="bg-card border rounded-full px-1.5 py-0.5 text-xs shadow-sm"
-              >
-                {r.emoji} {r.users.length > 1 ? r.users.length : ''}
-              </div>
-            ))}
-          </div>
-        )}
+       
+        <AnimatePresence>
+          {message.reactions && message.reactions.length > 0 && (
+            <motion.div
+              layout
+              initial={{ opacity: 0, scale: 0.5 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={{ opacity: 0, scale: 0.5 }}
+              transition={{ duration: 0.2 }}
+              className="absolute -bottom-4 right-1 flex items-center gap-0.5"
+            >
+              {message.reactions.map((r) => (
+                <div
+                  key={r.emoji}
+                  className="bg-card border rounded-full px-1.5 py-0.5 text-xs shadow-sm flex items-center"
+                >
+                  <span>{r.emoji}</span>
+                  {r.users.length > 1 && (
+                    <span className="text-xs ml-1">{r.users.length}</span>
+                  )}
+                </div>
+              ))}
+            </motion.div>
+          )}
+        </AnimatePresence>
 
         <div
           className={cn(
-            "absolute top-1/2 -translate-y-1/2 opacity-0 group-hover:opacity-100 transition-opacity",
-            isCurrentUser ? "-left-10" : "-right-10"
+            "absolute top-1/2 -translate-y-1/2 opacity-0 group-hover:opacity-100 transition-opacity flex items-center",
+            isCurrentUser ? "-left-16" : "-right-16"
           )}
         >
-          <EmojiPicker onSelect={(emoji) => console.log(emoji)} />
+          <EmojiPicker onSelect={handleReaction} />
+           <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                    <Button variant="ghost" size="icon" className="h-8 w-8">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="lucide lucide-chevron-down"><path d="m6 9 6 6 6-6"/></svg>
+                    </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent>
+                    <DropdownMenuItem onClick={handlePin}>
+                        <Pin className="mr-2 h-4 w-4" />
+                        <span>{message.isPinned ? 'Unpin' : 'Pin'}</span>
+                    </DropdownMenuItem>
+                </DropdownMenuContent>
+            </DropdownMenu>
         </div>
       </div>
     </div>

@@ -1,7 +1,6 @@
 "use client";
 
-import { useFormStatus } from "react-dom";
-import { useActionState, useEffect, useState } from "react";
+import { useFormStatus, useActionState, useEffect, useState, forwardRef } from "react";
 import {
   Dialog,
   DialogContent,
@@ -17,6 +16,7 @@ import type { Message } from "@/lib/types";
 import { getSummaryAction } from "@/app/actions";
 import { useToast } from "@/hooks/use-toast";
 import { ScrollArea } from "./ui/scroll-area";
+import { DropdownMenuItem } from "./ui/dropdown-menu";
 
 interface SummaryModalProps {
   chatHistory: Message[];
@@ -58,14 +58,22 @@ export function SummaryModal({ chatHistory }: SummaryModalProps) {
       }
     }
   }, [state, toast]);
+  
+  const TriggerItem = forwardRef<HTMLDivElement, {children: React.ReactNode}>(({children}, ref) => (
+      <div ref={ref} onClick={() => setOpen(true)}>{children}</div>
+    ))
+  TriggerItem.displayName = 'TriggerItem';
+
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        <Button variant="ghost" size="icon">
-          <BrainCircuit size={20} />
-          <span className="sr-only">Summarize Chat</span>
-        </Button>
+         <TriggerItem>
+            <DropdownMenuItem onSelect={(e) => e.preventDefault()}>
+                <BrainCircuit className="mr-2 h-4 w-4" />
+                <span>Summarize</span>
+            </DropdownMenuItem>
+         </TriggerItem>
       </DialogTrigger>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>

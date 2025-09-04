@@ -2,16 +2,29 @@
 
 import Image from "next/image";
 import { Button } from "@/components/ui/button";
-import { Info, Phone, Video } from "lucide-react";
+import { Info, Phone, Search, Video, Settings, User } from "lucide-react";
 import type { Chat } from "@/lib/types";
 import { SummaryModal } from "../summary-modal";
 import { SidebarTrigger } from "../ui/sidebar";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { ThemeToggle } from "../theme-toggle";
+import { AppSettingsModal } from "../app-settings-modal";
+
 
 interface ChatTopbarProps {
   selectedChat: Chat;
 }
 
 export function ChatTopbar({ selectedChat }: ChatTopbarProps) {
+  const [open, setOpen] = React.useState(false);
+
   const getChatDetails = (chat: Chat) => {
     const otherUser = chat.users.find((u) => u.id !== "user1");
     return {
@@ -25,7 +38,7 @@ export function ChatTopbar({ selectedChat }: ChatTopbarProps) {
   const details = getChatDetails(selectedChat);
 
   return (
-    <div className="flex items-center justify-between p-2 border-b bg-card">
+    <div className="flex items-center justify-between p-2 h-14 border-b bg-card">
       <div className="flex items-center gap-3">
         <div className="md:hidden">
           <SidebarTrigger />
@@ -44,16 +57,37 @@ export function ChatTopbar({ selectedChat }: ChatTopbarProps) {
         </div>
       </div>
       <div className="flex items-center">
-        <SummaryModal chatHistory={selectedChat.messages} />
-        <Button variant="ghost" size="icon" className="h-9 w-9">
-          <Phone size={20} />
-        </Button>
         <Button variant="ghost" size="icon" className="h-9 w-9">
           <Video size={20} />
         </Button>
         <Button variant="ghost" size="icon" className="h-9 w-9">
-          <Info size={20} />
+          <Phone size={20} />
         </Button>
+         <Button variant="ghost" size="icon" className="h-9 w-9">
+          <Search size={20} />
+        </Button>
+         <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+                <Button variant="ghost" size="icon" className="h-9 w-9">
+                    <Info size={20} />
+                </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent className="w-56" align="end">
+                <DropdownMenuLabel>Chat Info</DropdownMenuLabel>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem>
+                    <User className="mr-2 h-4 w-4" />
+                    <span>View Contact</span>
+                </DropdownMenuItem>
+                 <SummaryModal chatHistory={selectedChat.messages} />
+                 <AppSettingsModal open={open} onOpenChange={setOpen}>
+                    <DropdownMenuItem onSelect={(e) => e.preventDefault()}>
+                        <Settings className="mr-2 h-4 w-4" />
+                        <span>Settings</span>
+                    </DropdownMenuItem>
+                 </AppSettingsModal>
+            </DropdownMenuContent>
+        </DropdownMenu>
       </div>
     </div>
   );

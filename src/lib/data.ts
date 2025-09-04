@@ -16,7 +16,7 @@ export const chats: Chat[] = [
     users: [user1, user2],
     messages: [
       { id: "msg1", sender: user1, text: "Hey Bob, how's it going?", timestamp: "5m ago" },
-      { id: "msg2", sender: user2, text: "Hey! I'm good, just working on the ConnectSphere project. You?", timestamp: "4m ago", reactions: [{emoji: "👍", users: [user1]}] },
+      { id: "msg2", sender: user2, text: "Hey! I'm good, just working on the ConnectSphere project. You?", timestamp: "4m ago", reactions: [{emoji: "👍", users: [{id: 'user1', name: 'You'}]}] },
       { id: "msg3", sender: user1, text: "Same here! The new UI is looking great. Love the purple.", timestamp: "3m ago" },
     ],
   },

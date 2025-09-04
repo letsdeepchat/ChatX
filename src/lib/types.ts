@@ -12,15 +12,17 @@ export type Message = {
   sender: User;
   text: string;
   timestamp: string;
-  reactions?: { emoji: string; users: User[] }[];
+  reactions?: { emoji: string; users: Pick<User, 'id' | 'name'>[] }[];
+  isPinned?: boolean;
 };
 
 export type Chat = {
-  id: string;
+  id:string;
   users: User[];
   messages: Message[];
   isGroup?: boolean;
   groupName?: string;
   groupAvatar?: string;
   dataAiHint?: string;
+  pinnedMessage?: Message;
 };
