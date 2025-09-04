@@ -15,7 +15,7 @@ export function Message({ message, isCurrentUser, isGroupMessage, isNextMessageF
   return (
     <div
       className={cn(
-        "flex items-end gap-2 group",
+        "flex items-start gap-2 group",
         { "justify-end": isCurrentUser },
         isNextMessageFromSameSender ? "mb-0.5" : "mb-2"
       )}
@@ -38,8 +38,8 @@ export function Message({ message, isCurrentUser, isGroupMessage, isNextMessageF
         className={cn(
           "max-w-xs md:max-w-md p-2 rounded-lg relative shadow",
           isCurrentUser
-            ? "bg-primary text-primary-foreground rounded-br-none"
-            : "bg-card border rounded-bl-none"
+            ? "bg-[#dcf8c6] text-black rounded-br-none"
+            : "bg-white text-black rounded-bl-none dark:bg-neutral-700 dark:text-white"
         )}
       >
         {!isCurrentUser && isGroupMessage && !isNextMessageFromSameSender && (

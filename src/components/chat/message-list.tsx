@@ -19,18 +19,20 @@ export function MessageList({ messages, selectedChat }: MessageListProps) {
   }, [messages]);
 
   return (
-    <ScrollArea className="flex-1" viewportRef={scrollAreaViewportRef}>
-      <div className="p-4 space-y-4">
-        {messages.map((message, index) => (
-          <Message
-            key={message.id}
-            message={message}
-            isCurrentUser={message.sender.id === "user1"} // Hardcoded current user
-            isGroupMessage={selectedChat.isGroup || false}
-            isNextMessageFromSameSender={messages[index+1]?.sender.id === message.sender.id}
-          />
-        ))}
-      </div>
-    </ScrollArea>
+    <div className="flex-1 bg-background" style={{ backgroundImage: "url(/background.png)", backgroundSize: "cover", backgroundPosition: "center" }}>
+      <ScrollArea className="flex-1" viewportRef={scrollAreaViewportRef}>
+        <div className="p-4 space-y-2">
+          {messages.map((message, index) => (
+            <Message
+              key={message.id}
+              message={message}
+              isCurrentUser={message.sender.id === "user1"} // Hardcoded current user
+              isGroupMessage={selectedChat.isGroup || false}
+              isNextMessageFromSameSender={messages[index+1]?.sender.id === message.sender.id}
+            />
+          ))}
+        </div>
+      </ScrollArea>
+    </div>
   );
 }
