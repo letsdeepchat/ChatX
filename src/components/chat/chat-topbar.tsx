@@ -1,9 +1,8 @@
 "use client";
-
 import React from "react";
 import Image from "next/image";
 import { Button } from "@/components/ui/button";
-import { Info, Phone, Search, Video, Settings, User, Lock } from "lucide-react";
+import { Info, Phone, Search, Video, Settings, User, Lock, Mic, Paperclip } from "lucide-react";
 import type { Chat } from "@/lib/types";
 import { SummaryModal } from "../summary-modal";
 import { SidebarTrigger } from "../ui/sidebar";
@@ -27,6 +26,8 @@ export function ChatTopbar({ selectedChat }: ChatTopbarProps) {
 
   const getChatDetails = (chat: Chat) => {
     const otherUser = chat.users.find((u) => u.id !== "user1");
+    const onlineStatus = chat.users.length === 2 && !otherUser?.isTyping ? "Online" : `${chat.users.length} members`;
+    
     return {
       name: chat.isGroup ? chat.groupName : otherUser?.name,
       avatar: chat.isGroup ? chat.groupAvatar : otherUser?.avatar,
@@ -38,7 +39,7 @@ export function ChatTopbar({ selectedChat }: ChatTopbarProps) {
   const details = getChatDetails(selectedChat);
 
   return (
-    <div className="flex items-center justify-between p-2 h-14 border-b bg-card">
+    <div className="flex items-center justify-between p-2 h-14 border-b bg-green-500/10 dark:bg-card">
       <div className="flex items-center gap-3">
         <div className="md:hidden">
           <SidebarTrigger />
@@ -66,9 +67,6 @@ export function ChatTopbar({ selectedChat }: ChatTopbarProps) {
          <Button variant="ghost" size="icon" className="h-9 w-9">
           <Search size={20} />
         </Button>
-        <div className="flex items-center text-muted-foreground mr-2">
-            <Lock size={16} />
-        </div>
          <DropdownMenu>
             <DropdownMenuTrigger asChild>
                 <Button variant="ghost" size="icon" className="h-9 w-9">
@@ -90,8 +88,9 @@ export function ChatTopbar({ selectedChat }: ChatTopbarProps) {
                     </DropdownMenuItem>
                  </AppSettingsModal>
                 <DropdownMenuSeparator />
-                <DropdownMenuItem className="text-destructive">
-                    Block
+                 <DropdownMenuItem className="text-destructive">
+                    <Lock className="mr-2 h-4 w-4" />
+                    <span>Block</span>
                 </DropdownMenuItem>
                  <DropdownMenuItem className="text-destructive">
                     Report

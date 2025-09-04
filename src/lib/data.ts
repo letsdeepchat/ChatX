@@ -6,11 +6,20 @@ export const users: User[] = [
   { id: "user3", name: "Charlie", avatar: "https://picsum.photos/seed/charlie/40/40", dataAiHint: 'person face' },
   { id: "user4", name: "David", avatar: "https://picsum.photos/seed/david/40/40", dataAiHint: 'man portrait' },
   { id: "user5", name: "Eve", avatar: "https://picsum.photos/seed/eve/40/40", dataAiHint: 'woman portrait' },
+  { id: "ai", name: "AI Assistant", avatar: "https://picsum.photos/seed/ai/40/40", dataAiHint: 'robot face' },
 ];
 
-const [user1, user2, user3, user4] = users;
+const [user1, user2, user3, user4, eve, ai] = users;
 
 export const chats: Chat[] = [
+  {
+    id: "ai-chat",
+    users: [user1, ai],
+    isGroup: false,
+    messages: [
+      { id: "msg-ai-1", sender: ai, text: "Hello! I'm your AI Assistant. How can I help you today?", timestamp: "now" },
+    ],
+  },
   {
     id: "chat1",
     users: [user1, user2],

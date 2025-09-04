@@ -1,10 +1,10 @@
 "use server";
 
 import { summarizeChatHistory } from "@/ai/flows/summarize-chat-history";
+import { chatWithAssistant } from "@/ai/flows/assistant-chat";
 import { z } from "zod";
-import type { Message } from "@/lib/types";
 
-const schema = z.object({
+const summarySchema = z.object({
   chatHistory: z.string(),
 });
 
@@ -12,7 +12,7 @@ export async function getSummaryAction(
   prevState: any,
   formData: FormData
 ) {
-  const validatedFields = schema.safeParse({
+  const validatedFields = summarySchema.safeParse({
     chatHistory: formData.get("chatHistory"),
   });
 
@@ -30,5 +30,30 @@ export async function getSummaryAction(
   } catch (error) {
     console.error(error);
     return { message: "Failed to generate summary. Please try again." };
+  }
+}
+
+const assistantSchema = z.object({
+  history: z.string(),
+});
+
+export async function getAssistantResponse(formData: FormData) {
+  const validatedFields = assistantSchema.safeParse({
+    history: formData.get("history"),
+  });
+
+  if (!validatedFields.success) {
+    return {
+      response: "Invalid input.",
+    };
+  }
+  
+  try {
+    const history = JSON.parse(validatedFields.data.history);
+    const result = await chatWithAssistant({ history });
+    return { response: result.response };
+  } catch (error) {
+    console.error(error);
+    return { response: "Sorry, I couldn't generate a response. Please try again." };
   }
 }
