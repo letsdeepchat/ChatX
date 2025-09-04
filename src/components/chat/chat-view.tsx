@@ -153,14 +153,14 @@ function ChatLayout({ chats: initialChats }: { chats: ChatType[] }) {
 
   return (
     <div className="flex h-full w-full bg-background">
-      <div className="w-1/3 border-r h-full">
+      <div className="w-[450px] border-r h-full flex flex-col">
         <ChatList
             chats={chats}
             selectedChat={selectedChat}
             onSelectChat={handleSelectChat}
         />
       </div>
-      <div className="flex flex-col w-2/3 h-full">
+      <div className="flex flex-col flex-1 h-full">
         {selectedChat ? (
             <>
             <ChatTopbar selectedChat={selectedChat} />

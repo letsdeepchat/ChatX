@@ -79,8 +79,8 @@ export function Message({
         className={cn(
           "max-w-[65%] p-2 rounded-lg relative shadow-sm",
           isCurrentUser
-            ? "bg-primary text-primary-foreground"
-            : "bg-card text-card-foreground"
+            ? "bg-primary text-primary-foreground rounded-br-none"
+            : "bg-card text-card-foreground rounded-bl-none"
         )}
       >
         <div

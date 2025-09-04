@@ -36,39 +36,56 @@ export function ChatBottombar({ onSendMessage }: ChatBottombarProps) {
   };
 
   return (
-    <div className="p-2 border-t bg-card h-16 flex items-center">
-      <div className="flex items-center gap-1 w-full">
-        <Button variant="ghost" size="icon" className="h-9 w-9">
-          <Smile size={22} className="text-muted-foreground" />
-        </Button>
-        <Button variant="ghost" size="icon" className="h-9 w-9">
-          <Paperclip size={22} className="text-muted-foreground" />
-        </Button>
+    <div className="p-4 border-t bg-card h-20 flex items-center">
+      <div className="flex items-center gap-2 w-full">
+        <TooltipProvider>
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <Button variant="ghost" size="icon" className="h-10 w-10">
+                <Smile size={24} className="text-muted-foreground" />
+              </Button>
+            </TooltipTrigger>
+            <TooltipContent>
+              <p>Emoji</p>
+            </TooltipContent>
+          </Tooltip>
+        </TooltipProvider>
+
+        <TooltipProvider>
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <Button variant="ghost" size="icon" className="h-10 w-10">
+                <Paperclip size={24} className="text-muted-foreground" />
+              </Button>
+            </TooltipTrigger>
+            <TooltipContent>
+              <p>Attach file</p>
+            </TooltipContent>
+          </Tooltip>
+        </TooltipProvider>
+
         <Input
           value={message}
           onChange={(e) => setMessage(e.target.value)}
           onKeyDown={handleKeyPress}
           placeholder="Type a message..."
-          className="flex-1 bg-background h-10 rounded-full px-4 border-transparent focus-visible:ring-transparent"
+          className="flex-1 bg-background h-12 rounded-full px-5 border-transparent focus-visible:ring-transparent text-base"
         />
         {message.trim() ? (
-          <Button size="icon" className="h-10 w-10 bg-primary text-primary-foreground rounded-full" onClick={handleSend}>
-            <SendHorizonal size={20} />
+          <Button size="icon" className="h-12 w-12 bg-primary text-primary-foreground rounded-full" onClick={handleSend}>
+            <SendHorizonal size={22} />
           </Button>
         ) : (
           <div className="flex items-center">
-            <Button variant="ghost" size="icon" className="h-9 w-9">
-              <Mic size={22} className="text-muted-foreground" />
-            </Button>
-            <TooltipProvider>
+             <TooltipProvider>
               <Tooltip>
                 <TooltipTrigger asChild>
-                  <Button variant="ghost" size="icon" className="h-9 w-9" onClick={handleThumbsUp}>
-                    <ThumbsUp size={22} className="text-muted-foreground" />
+                   <Button variant="ghost" size="icon" className="h-10 w-10">
+                    <Mic size={24} className="text-muted-foreground" />
                   </Button>
                 </TooltipTrigger>
                 <TooltipContent>
-                  <p>Send a thumbs up</p>
+                  <p>Voice message</p>
                 </TooltipContent>
               </Tooltip>
             </TooltipProvider>

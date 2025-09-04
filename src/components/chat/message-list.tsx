@@ -92,7 +92,7 @@ export function MessageList({ messages, selectedChat, currentUser, isAiRespondin
                   <div className="w-8 h-8 flex-shrink-0">
                      <Image src="https://picsum.photos/seed/ai/40/40" alt="AI Assistant" width={32} height={32} className="rounded-full" data-ai-hint="robot face" />
                   </div>
-                  <div className="bg-card text-card-foreground p-2 rounded-lg shadow-sm max-w-[65%]">
+                  <div className="bg-card text-card-foreground p-2 rounded-lg rounded-bl-none shadow-sm max-w-[65%]">
                      <Skeleton className="w-20 h-4" />
                   </div>
                 </motion.div>
