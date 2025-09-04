@@ -30,13 +30,13 @@ export function ChatList({ chats, selectedChat, onSelectChat }: ChatListProps) {
 
   return (
     <div className="flex flex-col h-full">
-      <SidebarHeader>
+      <SidebarHeader className="p-2">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-3">
              <div className="flex items-center justify-center h-10 w-10 rounded-full bg-primary text-primary-foreground font-bold text-lg flex-shrink-0">
                 CS
             </div>
-            <h1 className="text-xl font-bold hidden md:block group-data-[state=expanded]:block">ConnectSphere</h1>
+            <h1 className="text-lg font-semibold hidden md:block group-data-[state=expanded]:block">ConnectSphere</h1>
           </div>
           <div className="flex items-center gap-1">
             <ThemeToggle />
@@ -46,8 +46,8 @@ export function ChatList({ chats, selectedChat, onSelectChat }: ChatListProps) {
           </div>
         </div>
         <div className="relative mt-2">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" size={18} />
-            <SidebarInput placeholder="Search chats..." className="pl-10 bg-background" />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" size={16} />
+            <SidebarInput placeholder="Search chats..." className="pl-10 bg-background h-9" />
         </div>
       </SidebarHeader>
       <div className="flex-1 overflow-y-auto">
@@ -59,7 +59,7 @@ export function ChatList({ chats, selectedChat, onSelectChat }: ChatListProps) {
                 <SidebarMenuButton
                   onClick={() => onSelectChat(chat)}
                   isActive={selectedChat.id === chat.id}
-                  className="justify-start h-auto py-3"
+                  className="justify-start h-auto py-2.5"
                 >
                   <Image
                     src={details.avatar || ""}
@@ -70,12 +70,12 @@ export function ChatList({ chats, selectedChat, onSelectChat }: ChatListProps) {
                     data-ai-hint={details.aiHint}
                   />
                   <div className="flex-1 text-left overflow-hidden">
-                    <p className="font-semibold truncate">{details.name}</p>
+                    <p className="font-semibold truncate text-sm">{details.name}</p>
                     <p className="text-xs text-muted-foreground truncate">
                       {chat.messages[chat.messages.length - 1].text}
                     </p>
                   </div>
-                  <div className="text-xs text-muted-foreground self-start">
+                  <div className="text-xs text-muted-foreground self-start mt-0.5">
                     {chat.messages[chat.messages.length - 1].timestamp}
                   </div>
                 </SidebarMenuButton>

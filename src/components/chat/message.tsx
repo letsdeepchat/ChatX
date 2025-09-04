@@ -17,7 +17,7 @@ export function Message({ message, isCurrentUser, isGroupMessage, isNextMessageF
       className={cn(
         "flex items-end gap-2 group",
         { "justify-end": isCurrentUser },
-        isNextMessageFromSameSender ? "mb-1" : "mb-2"
+        isNextMessageFromSameSender ? "mb-0.5" : "mb-2"
       )}
     >
       {!isCurrentUser && (
@@ -36,7 +36,7 @@ export function Message({ message, isCurrentUser, isGroupMessage, isNextMessageF
       )}
       <div
         className={cn(
-          "max-w-sm md:max-w-md p-3 rounded-lg relative shadow-md",
+          "max-w-xs md:max-w-md p-2 rounded-lg relative shadow",
           isCurrentUser
             ? "bg-primary text-primary-foreground rounded-br-none"
             : "bg-card border rounded-bl-none"
@@ -48,8 +48,8 @@ export function Message({ message, isCurrentUser, isGroupMessage, isNextMessageF
           </p>
         )}
         <p className="text-sm">{message.text}</p>
-        <div className="flex items-center gap-2 mt-1 text-xs opacity-70">
-          <Lock size={12} className="flex-shrink-0"/>
+        <div className="flex items-center gap-1 mt-1 text-xs opacity-70 justify-end">
+          <Lock size={10} className="flex-shrink-0"/>
           <span>{message.timestamp}</span>
         </div>
         {message.reactions && message.reactions.length > 0 && (

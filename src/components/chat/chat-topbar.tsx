@@ -25,7 +25,7 @@ export function ChatTopbar({ selectedChat }: ChatTopbarProps) {
   const details = getChatDetails(selectedChat);
 
   return (
-    <div className="flex items-center justify-between p-3 border-b bg-card">
+    <div className="flex items-center justify-between p-2 border-b bg-card">
       <div className="flex items-center gap-3">
         <div className="md:hidden">
           <SidebarTrigger />
@@ -39,19 +39,19 @@ export function ChatTopbar({ selectedChat }: ChatTopbarProps) {
           data-ai-hint={details.aiHint}
         />
         <div>
-          <h2 className="font-semibold text-lg">{details.name}</h2>
+          <h2 className="font-semibold text-base">{details.name}</h2>
           <p className="text-xs text-muted-foreground">{details.description}</p>
         </div>
       </div>
-      <div className="flex items-center gap-2">
+      <div className="flex items-center">
         <SummaryModal chatHistory={selectedChat.messages} />
-        <Button variant="ghost" size="icon">
+        <Button variant="ghost" size="icon" className="h-9 w-9">
           <Phone size={20} />
         </Button>
-        <Button variant="ghost" size="icon">
+        <Button variant="ghost" size="icon" className="h-9 w-9">
           <Video size={20} />
         </Button>
-        <Button variant="ghost" size="icon">
+        <Button variant="ghost" size="icon" className="h-9 w-9">
           <Info size={20} />
         </Button>
       </div>
