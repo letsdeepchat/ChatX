@@ -51,7 +51,6 @@ export async function getAssistantResponse(formData: FormData) {
   try {
     const history = JSON.parse(validatedFields.data.history);
     const result = await chatWithAssistant({ history });
-    // The result from the flow is { response: "..." }, so we extract it.
     return { response: result.response };
   } catch (error) {
     console.error('Error in getAssistantResponse:', error);
