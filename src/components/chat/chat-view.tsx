@@ -1,13 +1,6 @@
 "use client";
 
 import * as React from "react";
-import {
-  SidebarProvider,
-  Sidebar,
-  SidebarContent,
-  SidebarInset,
-  useSidebar,
-} from "@/components/ui/sidebar";
 import type { Chat as ChatType, Message, User } from "@/lib/types";
 import { ChatList } from "./chat-list";
 import { MessageList } from "./message-list";
@@ -19,14 +12,12 @@ import { getAssistantResponse } from "@/app/actions";
 function ChatLayout({ chats: initialChats }: { chats: ChatType[] }) {
   const [chats, setChats] = React.useState<ChatType[]>(initialChats);
   const [selectedChat, setSelectedChat] = React.useState<ChatType>(chats.find(c => c.id === 'ai-chat') || chats[0]);
-  const { setOpenMobile } = useSidebar();
   const currentUser = users.find(u => u.id === 'user1')!;
   const aiUser = users.find(u => u.id === 'ai')!;
   const [isAiResponding, setIsAiResponding] = React.useState(false);
 
   const handleSelectChat = (chat: ChatType) => {
     setSelectedChat(chat);
-    setOpenMobile(false); // Close sidebar on mobile after selection
   };
 
   const addMessageToChat = (chatId: string, message: Message) => {
@@ -160,44 +151,38 @@ function ChatLayout({ chats: initialChats }: { chats: ChatType[] }) {
   const activeChat = chats.find(chat => chat.id === selectedChat?.id);
 
   return (
-    <div className="bg-background w-full h-full flex">
-        <Sidebar>
-            <SidebarContent>
-            <ChatList
-                chats={chats}
-                selectedChat={selectedChat}
-                onSelectChat={handleSelectChat}
+    <div className="flex h-full w-full bg-background">
+      <div className="w-1/3 border-r h-full">
+        <ChatList
+            chats={chats}
+            selectedChat={selectedChat}
+            onSelectChat={handleSelectChat}
+        />
+      </div>
+      <div className="flex flex-col w-2/3 h-full">
+        {selectedChat ? (
+            <>
+            <ChatTopbar selectedChat={selectedChat} />
+            <MessageList
+                messages={activeChat?.messages || []}
+                selectedChat={activeChat!}
+                currentUser={currentUser}
+                isAiResponding={isAiResponding}
+                onUpdateReaction={handleUpdateReaction}
+                onPinMessage={handlePinMessage}
             />
-            </SidebarContent>
-        </Sidebar>
-        <SidebarInset className="flex flex-col h-full w-full flex-1">
-            {selectedChat ? (
-                <>
-                <ChatTopbar selectedChat={selectedChat} />
-                <MessageList
-                    messages={activeChat?.messages || []}
-                    selectedChat={activeChat!}
-                    currentUser={currentUser}
-                    isAiResponding={isAiResponding}
-                    onUpdateReaction={handleUpdateReaction}
-                    onPinMessage={handlePinMessage}
-                />
-                <ChatBottombar onSendMessage={handleSendMessage} />
-                </>
-            ) : (
-                <div className="flex flex-1 items-center justify-center text-muted-foreground">
-                Select a chat to start messaging
-                </div>
-            )}
-        </SidebarInset>
+            <ChatBottombar onSendMessage={handleSendMessage} />
+            </>
+        ) : (
+            <div className="flex flex-1 items-center justify-center text-muted-foreground">
+            Select a chat to start messaging
+            </div>
+        )}
+      </div>
     </div>
   );
 }
 
 export function ChatView() {
-  return (
-    <SidebarProvider defaultOpen>
-      <ChatLayout chats={initialChatsData} />
-    </SidebarProvider>
-  );
+    return <ChatLayout chats={initialChatsData} />;
 }

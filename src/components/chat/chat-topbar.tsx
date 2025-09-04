@@ -5,7 +5,6 @@ import { Button } from "@/components/ui/button";
 import { Info, Phone, Search, Video, Settings, User, Lock, Mic, Paperclip, MoreVertical } from "lucide-react";
 import type { Chat } from "@/lib/types";
 import { SummaryModal } from "../summary-modal";
-import { SidebarTrigger } from "../ui/sidebar";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -41,9 +40,6 @@ export function ChatTopbar({ selectedChat }: ChatTopbarProps) {
   return (
     <div className="flex items-center justify-between p-2 h-14 border-b bg-card">
       <div className="flex items-center gap-3">
-        <div className="md:hidden">
-          <SidebarTrigger />
-        </div>
         <Image
           src={details.avatar || ""}
           alt={details.name || "avatar"}
