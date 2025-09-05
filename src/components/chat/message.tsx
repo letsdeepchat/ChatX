@@ -4,7 +4,7 @@
 import Image from "next/image";
 import { cn } from "@/lib/utils";
 import type { Message as MessageType, User } from "@/lib/types";
-import { Pin, Smile, Play, Pause } from "lucide-react";
+import { Pin, Smile, Play, Pause, MoreVertical } from "lucide-react";
 import { EmojiPicker } from "./emoji-picker";
 import { AnimatePresence, motion } from "framer-motion";
 import {
@@ -27,7 +27,7 @@ interface MessageProps {
   onPinMessage: (message: MessageType) => void;
 }
 
-function VoiceMessagePlayer({ text }: { text: string }) {
+function VoiceMessagePlayer({ text, isCurrentUser }: { text: string, isCurrentUser: boolean }) {
   const [isPlaying, setIsPlaying] = useState(false);
   const duration = text.match(/\(([^)]+)\)/)?.[1] || "0:00";
 
@@ -36,7 +36,7 @@ function VoiceMessagePlayer({ text }: { text: string }) {
       <Button
         variant="ghost"
         size="icon"
-        className="h-10 w-10 shrink-0 rounded-full"
+        className={cn("h-10 w-10 shrink-0 rounded-full", isCurrentUser ? "text-primary-foreground/80 hover:text-primary-foreground" : "text-muted-foreground/80 hover:text-muted-foreground" )}
         onClick={() => setIsPlaying(!isPlaying)}
       >
         {isPlaying ? <Pause size={20} /> : <Play size={20} />}
@@ -45,7 +45,7 @@ function VoiceMessagePlayer({ text }: { text: string }) {
         {[...Array(25)].map((_, i) => (
           <div key={i} className={cn(
             "h-5 w-0.5",
-            isPlaying ? "bg-primary-foreground/80" : "bg-primary-foreground/50"
+            isCurrentUser ? (isPlaying ? "bg-primary-foreground/80" : "bg-primary-foreground/50") : (isPlaying ? "bg-muted-foreground/80" : "bg-muted-foreground/50")
           )} style={{height: `${Math.random() * 20 + 5}px`}} />
         ))}
       </div>
@@ -88,7 +88,10 @@ export function Message({
           duration: 0.3,
         },
       }}
-      className={cn("flex items-start gap-3 group")}
+      className={cn(
+          "flex items-start gap-3 group",
+          isCurrentUser && "justify-end"
+      )}
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
     >
@@ -112,8 +115,9 @@ export function Message({
           isCurrentUser
             ? "bg-primary text-primary-foreground rounded-br-none"
             : "bg-card text-card-foreground rounded-bl-none",
-          isVoiceMessage && isCurrentUser && "w-80",
-          isVoiceMessage && !isCurrentUser && "bg-muted text-muted-foreground w-80"
+          isVoiceMessage && "w-80",
+          isVoiceMessage && !isCurrentUser && "bg-muted text-muted-foreground",
+          isVoiceMessage && isCurrentUser && "text-primary-foreground"
         )}
       >
         <div
@@ -140,16 +144,21 @@ export function Message({
         )}
 
         {isVoiceMessage ? (
-          <VoiceMessagePlayer text={message.text} />
+          <VoiceMessagePlayer text={message.text} isCurrentUser={isCurrentUser} />
         ) : (
           <div className="text-sm prose prose-sm dark:prose-invert prose-p:before:content-none prose-p:after:content-none">
             <ReactMarkdown>{message.text}</ReactMarkdown>
           </div>
         )}
 
-        <div className="flex items-center gap-1.5 mt-1 text-white/70 justify-end">
+        <div className={cn(
+            "flex items-center gap-1.5 mt-1 justify-end",
+             isCurrentUser ? "text-primary-foreground/70" : "text-muted-foreground/70",
+             isVoiceMessage && isCurrentUser && "text-primary-foreground/70",
+             isVoiceMessage && !isCurrentUser && "text-muted-foreground"
+        )}>
           {message.isPinned && <Pin size={10} className="flex-shrink-0" />}
-          <span>{message.timestamp}</span>
+          <span className="text-xs">{message.timestamp}</span>
         </div>
 
         <AnimatePresence>
@@ -191,20 +200,7 @@ export function Message({
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button variant="ghost" size="icon" className="h-8 w-8">
-                <svg
-                  xmlns="http://www.w3.org/2000/svg"
-                  width="20"
-                  height="20"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  className="lucide lucide-chevron-down"
-                >
-                  <path d="m6 9 6 6 6-6" />
-                </svg>
+                <MoreVertical size={20} />
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent>
