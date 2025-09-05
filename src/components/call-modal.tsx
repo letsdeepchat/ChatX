@@ -3,6 +3,9 @@
 import {
   Dialog,
   DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
 } from "@/components/ui/dialog";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "./ui/button";
@@ -29,7 +32,15 @@ export function CallModal({ isOpen, onClose, callType, user }: CallModalProps) {
     }
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="max-w-md bg-card/90 backdrop-blur-sm">
+      <DialogContent className="max-w-md bg-card/90 backdrop-blur-sm p-0">
+          <DialogHeader className="sr-only">
+            <DialogTitle>
+                {callType === 'video' ? 'Video' : 'Audio'} Call
+            </DialogTitle>
+            <DialogDescription>
+                A call with {user.name}.
+            </DialogDescription>
+        </DialogHeader>
         <AnimatePresence>
             <motion.div
                 key={callStatus}
