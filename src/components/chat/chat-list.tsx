@@ -55,9 +55,9 @@ export function ChatList({ chats, selectedChat, onSelectChat }: ChatListProps) {
 
   return (
     <div className="w-[35%] min-w-[300px] max-w-[500px] h-full flex flex-col bg-background border-r">
-      <SidebarHeader className="p-4 border-b h-16 flex items-center justify-between">
+      <SidebarHeader className="p-4 border-b h-16 flex items-center">
         <h2 className="text-xl font-bold">WhatsApp</h2>
-        <div className="flex items-center gap-1">
+        <div className="flex items-center gap-1 ml-auto">
             <Button variant="ghost" size="icon" className="h-9 w-9" onClick={() => router.push('/new-group')}>
                 <MessageSquarePlus size={20} />
             </Button>
