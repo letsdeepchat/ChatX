@@ -40,7 +40,9 @@ export default function LoginPage() {
       await signInWithPopup(auth, provider, browserPopupRedirectResolver);
       router.push("/");
     } catch (error: any) {
-      if (error.code === 'auth/popup-closed-by-user') {
+      if (error.code === 'auth/popup-blocked') {
+        setError("Popup blocked by browser. Please allow popups for this site and try again.");
+      } else if (error.code === 'auth/popup-closed-by-user') {
         setError("Sign-in process was cancelled. Please try again.");
       } else {
         setError(error.message);
