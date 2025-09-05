@@ -56,7 +56,7 @@ export default function Home() {
   return (
     <main className="h-dvh w-screen flex p-0 m-0 overflow-hidden bg-background">
       <MainSidebar activeView={activeView} setActiveView={setActiveView} />
-      <div className="flex-1 h-full">
+      <div className="flex-1 h-full flex flex-col">
           {renderView()}
       </div>
     </main>

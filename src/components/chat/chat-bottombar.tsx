@@ -27,7 +27,7 @@ export function ChatBottombar({ onSendMessage }: ChatBottombarProps) {
   };
 
   return (
-    <div className="p-4 bg-background flex items-center gap-4">
+    <div className="p-4 bg-background flex items-center gap-4 border-t">
        <div className="flex items-center gap-2">
             <Button variant="ghost" size="icon" className="h-10 w-10 shrink-0">
                 <Plus size={24} className="text-muted-foreground" />

@@ -166,16 +166,14 @@ function ChatLayout({ chats: initialChats }: { chats: ChatType[] }) {
         {selectedChat ? (
             <>
             <ChatTopbar selectedChat={selectedChat} />
-            <div className="flex-1 overflow-y-auto">
-                <MessageList
-                    messages={activeChat?.messages || []}
-                    selectedChat={activeChat!}
-                    currentUser={currentUser}
-                    isAiResponding={isAiResponding}
-                    onUpdateReaction={handleUpdateReaction}
-                    onPinMessage={handlePinMessage}
-                />
-            </div>
+            <MessageList
+                messages={activeChat?.messages || []}
+                selectedChat={activeChat!}
+                currentUser={currentUser}
+                isAiResponding={isAiResponding}
+                onUpdateReaction={handleUpdateReaction}
+                onPinMessage={handlePinMessage}
+            />
             <ChatBottombar onSendMessage={handleSendMessage} />
             </>
         ) : (
