@@ -85,10 +85,10 @@ isGroupMessage,
       >
         <div
           className={cn(
-            "absolute top-0 w-3 h-3",
+            "absolute top-0 w-2.5 h-2.5",
             isCurrentUser
-              ? "-right-2.5 bg-primary"
-              : "-left-2.5 bg-card",
+              ? "-right-2 bg-primary"
+              : "-left-2 bg-card",
             {
               "hidden": isNextMessageFromSameSender
             }
@@ -108,7 +108,7 @@ isGroupMessage,
         <div className="text-sm prose prose-sm dark:prose-invert prose-p:before:content-none prose-p:after:content-none">
           <ReactMarkdown>{message.text}</ReactMarkdown>
         </div>
-        <div className="flex items-center gap-1.5 mt-1 text-xs opacity-70 justify-end">
+        <div className="flex items-center gap-1.5 mt-1 text-xs text-white/70 justify-end">
           {message.isPinned && <Pin size={10} className="flex-shrink-0"/>}
           <span>{message.timestamp}</span>
         </div>

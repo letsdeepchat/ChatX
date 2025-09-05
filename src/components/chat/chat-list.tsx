@@ -1,13 +1,6 @@
 
 "use client";
 import Image from "next/image";
-import {
-  SidebarHeader,
-  SidebarInput,
-  SidebarMenu,
-  SidebarMenuItem,
-  SidebarMenuButton,
-} from "@/components/ui/sidebar";
 import { Button } from "@/components/ui/button";
 import { Search, Users, MoreVertical, Star, CheckSquare, LogOut, MessageSquarePlus } from "lucide-react";
 import type { Chat } from "@/lib/types";
@@ -23,6 +16,7 @@ import { auth } from "@/firebase";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { cn } from "@/lib/utils";
+import { Input } from "../ui/input";
 
 
 interface ChatListProps {
@@ -57,7 +51,7 @@ export function ChatList({ chats, selectedChat, onSelectChat }: ChatListProps) {
   };
 
   return (
-    <div className="w-[35%] min-w-[300px] max-w-[500px] h-full flex flex-col bg-background border-r">
+    <div className="w-[35%] min-w-[300px] max-w-[500px] h-full flex flex-col bg-card border-r">
       <div className="p-4 border-b h-16 flex items-center justify-between">
         <h2 className="text-xl font-bold">WhatsApp</h2>
         <div className="flex items-center gap-1">
@@ -95,7 +89,7 @@ export function ChatList({ chats, selectedChat, onSelectChat }: ChatListProps) {
        <div className="p-4 border-b space-y-4">
          <div className="relative">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" size={20} />
-              <SidebarInput placeholder="Search or start a new chat" className="pl-10 bg-card h-9 rounded-full" />
+              <Input placeholder="Search or start a new chat" className="pl-10 bg-background h-9 rounded-full" />
           </div>
           <div className="flex items-center gap-2">
             {filters.map(filter => (
@@ -106,16 +100,18 @@ export function ChatList({ chats, selectedChat, onSelectChat }: ChatListProps) {
         </div>
        </div>
       <div className="flex-1 overflow-y-auto">
-        <SidebarMenu>
+        <ul className="flex flex-col gap-1 p-2">
           {chats.map((chat) => {
             const details = getChatDetails(chat);
             const lastMessage = chat.messages[chat.messages.length - 1];
             return (
-              <SidebarMenuItem key={chat.id} className={cn("mx-2 rounded-lg", selectedChat.id === chat.id && 'bg-muted')}>
-                <SidebarMenuButton
+              <li key={chat.id}>
+                <button
                   onClick={() => onSelectChat(chat)}
-                  isActive={selectedChat.id === chat.id}
-                  className={cn("justify-start h-auto py-3 px-2", selectedChat.id === chat.id && 'bg-muted hover:bg-muted')}
+                  className={cn(
+                      "flex items-center w-full p-2 rounded-lg gap-4 transition-colors hover:bg-muted",
+                      selectedChat.id === chat.id && 'bg-muted'
+                  )}
                 >
                   <Image
                     src={details.avatar || ""}
@@ -139,11 +135,11 @@ export function ChatList({ chats, selectedChat, onSelectChat }: ChatListProps) {
                           </span>
                       ): <div className="w-5 h-5"/>}
                   </div>
-                </SidebarMenuButton>
-              </SidebarMenuItem>
+                </button>
+              </li>
             );
           })}
-        </SidebarMenu>
+        </ul>
       </div>
     </div>
   );
