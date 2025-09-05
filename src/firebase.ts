@@ -17,3 +17,10 @@ const firebaseConfig = {
 // Initialize Firebase
 const app = initializeApp(firebaseConfig);
 export const auth = getAuth(app);
+
+// Extend the Window interface to include recaptchaVerifier
+declare global {
+  interface Window {
+    recaptchaVerifier: any;
+  }
+}

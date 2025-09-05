@@ -2,7 +2,7 @@
 "use client";
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
-import { GoogleAuthProvider, signInWithRedirect, browserPopupRedirectResolver } from "firebase/auth";
+import { GoogleAuthProvider, signInWithRedirect, RecaptchaVerifier, signInWithPhoneNumber, ConfirmationResult } from "firebase/auth";
 import { auth } from "@/firebase";
 import { useAuth } from "@/context/auth-context";
 import { Button } from "@/components/ui/button";
@@ -25,6 +25,8 @@ export default function LoginPage() {
   const { user, loading } = useAuth();
   const router = useRouter();
   const [phoneNumber, setPhoneNumber] = useState("");
+  const [otp, setOtp] = useState("");
+  const [confirmationResult, setConfirmationResult] = useState<ConfirmationResult | null>(null);
   const [error, setError] = useState("");
 
   useEffect(() => {
@@ -32,6 +34,57 @@ export default function LoginPage() {
       router.push("/");
     }
   }, [user, loading, router]);
+  
+  const generateRecaptcha = () => {
+    if (!window.recaptchaVerifier) {
+      window.recaptchaVerifier = new RecaptchaVerifier(auth, 'recaptcha-container', {
+        'size': 'invisible',
+        'callback': (response: any) => {
+          // reCAPTCHA solved, allow signInWithPhoneNumber.
+        }
+      });
+    }
+  }
+
+  const handlePhoneSignIn = async () => {
+    setError("");
+    if (!phoneNumber.trim()) {
+        setError("Please enter a phone number.");
+        return;
+    }
+    
+    generateRecaptcha();
+    
+    try {
+        const appVerifier = window.recaptchaVerifier;
+        const result = await signInWithPhoneNumber(auth, phoneNumber, appVerifier);
+        setConfirmationResult(result);
+    } catch (error: any) {
+        setError(error.message);
+        console.error("Error signing in with phone number:", error);
+    }
+  };
+
+  const handleVerifyOtp = async () => {
+      setError("");
+      if (!otp.trim()) {
+          setError("Please enter the OTP.");
+          return;
+      }
+      if (!confirmationResult) {
+          setError("Something went wrong. Please try sending the OTP again.");
+          return;
+      }
+
+      try {
+          await confirmationResult.confirm(otp);
+          // router.push will be handled by the useEffect
+      } catch (error: any) {
+          setError(error.message);
+          console.error("Error verifying OTP:", error);
+      }
+  }
+
 
   const handleGoogleSignIn = async () => {
     const provider = new GoogleAuthProvider();
@@ -65,6 +118,7 @@ export default function LoginPage() {
           <CardDescription>Sign in to your account</CardDescription>
         </CardHeader>
         <CardContent>
+          <div id="recaptcha-container"></div>
           <div className="space-y-4">
             <Button variant="outline" className="w-full" onClick={handleGoogleSignIn}>
              <GoogleIcon />
@@ -82,20 +136,40 @@ export default function LoginPage() {
                 </div>
             </div>
 
-            <div className="space-y-2">
-              <Label htmlFor="phone">Phone Number (Optional)</Label>
-              <Input
-                id="phone"
-                type="tel"
-                placeholder="e.g. +1 555 555 5555"
-                value={phoneNumber}
-                onChange={(e) => setPhoneNumber(e.target.value)}
-              />
-            </div>
-            {error && <p className="text-sm text-destructive">{error}</p>}
-            <Button className="w-full" disabled={!!phoneNumber}>
-              Continue with Phone
-            </Button>
+            {!confirmationResult ? (
+                <div className="space-y-4">
+                    <div className="space-y-2">
+                    <Label htmlFor="phone">Phone Number</Label>
+                    <Input
+                        id="phone"
+                        type="tel"
+                        placeholder="e.g. +1 555 555 5555"
+                        value={phoneNumber}
+                        onChange={(e) => setPhoneNumber(e.target.value)}
+                    />
+                    </div>
+                     <Button className="w-full" onClick={handlePhoneSignIn} disabled={!phoneNumber}>
+                        Continue with Phone
+                    </Button>
+                </div>
+            ) : (
+                <div className="space-y-4">
+                    <div className="space-y-2">
+                        <Label htmlFor="otp">Enter OTP</Label>
+                         <Input
+                            id="otp"
+                            type="text"
+                            placeholder="6-digit code"
+                            value={otp}
+                            onChange={(e) => setOtp(e.target.value)}
+                        />
+                    </div>
+                    <Button className="w-full" onClick={handleVerifyOtp} disabled={!otp}>
+                        Verify OTP
+                    </Button>
+                </div>
+            )}
+            {error && <p className="text-sm text-destructive mt-2">{error}</p>}
           </div>
         </CardContent>
       </Card>
