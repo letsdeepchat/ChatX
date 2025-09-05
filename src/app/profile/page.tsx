@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useAuth } from "@/context/auth-context";
@@ -65,8 +66,18 @@ export default function ProfilePage() {
   };
   
   const onSubmit = (data: ProfileFormData) => {
+    if (!user) return;
     // In a real app, you would update the user profile in your database
     // and potentially in Firebase Auth.
+    
+    // Find the user in the mock data and update it.
+    const userIndex = users.findIndex(u => u.id === 'user1');
+    if (userIndex !== -1) {
+      users[userIndex].name = data.displayName;
+      users[userIndex].username = data.username;
+    }
+    
+    // Also update the local state for immediate feedback
     setAppUser(prev => prev ? { ...prev, name: data.displayName, username: data.username } : null);
     
     toast({
