@@ -2,7 +2,7 @@
 "use client";
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
-import { GoogleAuthProvider, signInWithPopup, browserPopupRedirectResolver } from "firebase/auth";
+import { GoogleAuthProvider, signInWithRedirect, browserPopupRedirectResolver } from "firebase/auth";
 import { auth } from "@/firebase";
 import { useAuth } from "@/context/auth-context";
 import { Button } from "@/components/ui/button";
@@ -37,16 +37,10 @@ export default function LoginPage() {
     const provider = new GoogleAuthProvider();
     try {
       setError("");
-      await signInWithPopup(auth, provider, browserPopupRedirectResolver);
-      router.push("/");
+      await signInWithRedirect(auth, provider);
+      // No need to push to router here, Firebase handles the redirect.
     } catch (error: any) {
-      if (error.code === 'auth/popup-blocked') {
-        setError("Popup blocked by browser. Please allow popups for this site and try again.");
-      } else if (error.code === 'auth/popup-closed-by-user') {
-        setError("Sign-in process was cancelled. Please try again.");
-      } else {
-        setError(error.message);
-      }
+      setError(error.message);
       console.error("Error signing in with Google: ", error);
     }
   };
