@@ -24,7 +24,7 @@ const GoogleIcon = () => (
 export default function LoginPage() {
   const { user, loading } = useAuth();
   const router = useRouter();
-  const [phoneNumber, setPhoneNumber] = useState("");
+  const [phoneNumber, setPhoneNumber] = useState("+91 ");
   const [otp, setOtp] = useState("");
   const [confirmationResult, setConfirmationResult] = useState<ConfirmationResult | null>(null);
   const [error, setError] = useState("");
