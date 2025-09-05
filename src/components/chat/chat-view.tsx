@@ -11,7 +11,7 @@ import { ChatBottombar } from "./chat-bottombar";
 import { getAssistantResponse, getAudioAction, getLinkPreviewAction } from "@/app/actions";
 import { useToast } from "@/hooks/use-toast";
 import { GroupInfoPanel } from "./group-info-panel";
-import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
+import { UserInfoPanel } from "./user-info-panel";
 
 const URL_REGEX = /https?:\/\/[^\s/$.?#].[^\s]*/gi;
 
@@ -25,11 +25,14 @@ function ChatLayout() {
   const aiUser = allUsers.find(u => u.id === 'ai')!;
   const [isAiResponding, setIsAiResponding] = React.useState(false);
   const [isGroupInfoPanelOpen, setIsGroupInfoPanelOpen] = React.useState(false);
+  const [isUserInfoPanelOpen, setIsUserInfoPanelOpen] = React.useState(false);
+
   const { toast } = useToast();
 
   const handleSelectChat = (chat: ChatType) => {
     setSelectedChat(chat);
     setIsGroupInfoPanelOpen(false);
+    setIsUserInfoPanelOpen(false);
   };
   
   const handleCreateChat = (user: User) => {
@@ -243,6 +246,7 @@ function ChatLayout() {
   };
 
   const activeChat = chats.find(chat => chat.id === selectedChat?.id);
+  const otherUser = activeChat?.users.find(u => u.id !== currentUser.id);
 
   return (
     <div className="flex h-full w-full">
@@ -260,6 +264,7 @@ function ChatLayout() {
             <ChatTopbar 
                 selectedChat={selectedChat}
                 onGroupInfoClick={() => setIsGroupInfoPanelOpen(true)}
+                onUserInfoClick={() => setIsUserInfoPanelOpen(true)}
             />
             <div className="flex-1 flex overflow-hidden">
                 <div className="flex-1 flex flex-col">
@@ -275,13 +280,19 @@ function ChatLayout() {
                         onSendMessage={handleSendMessage} 
                     />
                 </div>
-                {selectedChat.isGroup && (
+                {selectedChat.isGroup ? (
                     <GroupInfoPanel 
                         isOpen={isGroupInfoPanelOpen}
                         onClose={() => setIsGroupInfoPanelOpen(false)}
                         chat={selectedChat}
                         currentUser={currentUser}
                         onMemberAction={handleMemberAction}
+                    />
+                ) : (
+                    otherUser && <UserInfoPanel
+                        isOpen={isUserInfoPanelOpen}
+                        onClose={() => setIsUserInfoPanelOpen(false)}
+                        user={otherUser}
                     />
                 )}
             </div>

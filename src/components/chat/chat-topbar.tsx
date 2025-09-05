@@ -4,7 +4,7 @@ import React from "react";
 import Image from "next/image";
 import { Button } from "@/components/ui/button";
 import { Info, Phone, Search, Video, Settings, User, Lock, MoreVertical, X, Users } from "lucide-react";
-import type { Chat } from "@/lib/types";
+import type { Chat, User as UserType } from "@/lib/types";
 import { SummaryModal } from "../summary-modal";
 import {
   DropdownMenu,
@@ -21,10 +21,11 @@ import { CallModal } from "../call-modal";
 
 interface ChatTopbarProps {
   selectedChat: Chat;
+  onUserInfoClick: () => void;
   onGroupInfoClick: () => void;
 }
 
-export function ChatTopbar({ selectedChat, onGroupInfoClick }: ChatTopbarProps) {
+export function ChatTopbar({ selectedChat, onUserInfoClick, onGroupInfoClick }: ChatTopbarProps) {
   const [settingsOpen, setSettingsOpen] = React.useState(false);
   const [isSearchVisible, setIsSearchVisible] = React.useState(false);
   const [isCallModalOpen, setIsCallModalOpen] = React.useState(false);
@@ -47,6 +48,14 @@ export function ChatTopbar({ selectedChat, onGroupInfoClick }: ChatTopbarProps) 
   const handleCall = (type: 'audio' | 'video') => {
     setCallType(type);
     setIsCallModalOpen(true);
+  }
+  
+  const handleContactClick = () => {
+    if (selectedChat.isGroup) {
+      onGroupInfoClick();
+    } else {
+      onUserInfoClick();
+    }
   }
 
   return (
@@ -71,17 +80,19 @@ export function ChatTopbar({ selectedChat, onGroupInfoClick }: ChatTopbarProps) 
             exit={{ opacity: 0, x: -20 }}
             className="flex items-center gap-3"
           >
-            <Image
-              src={details.avatar || ""}
-              alt={details.name || "avatar"}
-              width={40}
-              height={40}
-              className="rounded-full"
-              data-ai-hint={details.aiHint}
-            />
-            <button className="text-left" onClick={selectedChat.isGroup ? onGroupInfoClick : undefined}>
-              <h2 className="font-semibold text-base">{details.name}</h2>
-              <p className="text-xs text-muted-foreground hover:underline">{details.description}</p>
+            <button onClick={handleContactClick} className="flex items-center gap-3">
+              <Image
+                src={details.avatar || ""}
+                alt={details.name || "avatar"}
+                width={40}
+                height={40}
+                className="rounded-full"
+                data-ai-hint={details.aiHint}
+              />
+              <div className="text-left">
+                <h2 className="font-semibold text-base">{details.name}</h2>
+                <p className="text-xs text-muted-foreground hover:underline">{details.description}</p>
+              </div>
             </button>
           </motion.div>
         )}
@@ -108,17 +119,19 @@ export function ChatTopbar({ selectedChat, onGroupInfoClick }: ChatTopbarProps) 
             </Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent className="w-56" align="end">
-            {selectedChat.isGroup ? (
-                <DropdownMenuItem onClick={onGroupInfoClick}>
-                    <Users className="mr-2 h-4 w-4" />
-                    <span>Group info</span>
-                </DropdownMenuItem>
-            ) : (
-                 <DropdownMenuItem>
-                    <User className="mr-2 h-4 w-4" />
-                    <span>View Contact</span>
-                </DropdownMenuItem>
-            )}
+            <DropdownMenuItem onClick={handleContactClick}>
+                {selectedChat.isGroup ? (
+                    <>
+                        <Users className="mr-2 h-4 w-4" />
+                        <span>Group info</span>
+                    </>
+                ) : (
+                    <>
+                        <User className="mr-2 h-4 w-4" />
+                        <span>View Contact</span>
+                    </>
+                )}
+            </DropdownMenuItem>
             <SummaryModal chatHistory={selectedChat.messages} />
             <AppSettingsModal open={settingsOpen} onOpenChange={setSettingsOpen}>
               <DropdownMenuItem onSelect={(e) => e.preventDefault()}>
