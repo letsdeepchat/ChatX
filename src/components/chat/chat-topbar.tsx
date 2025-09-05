@@ -3,7 +3,7 @@
 import React from "react";
 import Image from "next/image";
 import { Button } from "@/components/ui/button";
-import { Info, Phone, Search, Video, Settings, User, Lock, MoreVertical, X } from "lucide-react";
+import { Info, Phone, Search, Video, Settings, User, Lock, MoreVertical, X, Users } from "lucide-react";
 import type { Chat } from "@/lib/types";
 import { SummaryModal } from "../summary-modal";
 import {
@@ -21,9 +21,10 @@ import { CallModal } from "../call-modal";
 
 interface ChatTopbarProps {
   selectedChat: Chat;
+  onGroupInfoClick: () => void;
 }
 
-export function ChatTopbar({ selectedChat }: ChatTopbarProps) {
+export function ChatTopbar({ selectedChat, onGroupInfoClick }: ChatTopbarProps) {
   const [settingsOpen, setSettingsOpen] = React.useState(false);
   const [isSearchVisible, setIsSearchVisible] = React.useState(false);
   const [isCallModalOpen, setIsCallModalOpen] = React.useState(false);
@@ -35,7 +36,7 @@ export function ChatTopbar({ selectedChat }: ChatTopbarProps) {
     return {
       name: chat.isGroup ? chat.groupName : otherUser?.name,
       avatar: chat.isGroup ? chat.groupAvatar : otherUser?.avatar,
-      description: chat.isGroup ? `${chat.users.length} members` : "click here for contact info",
+      description: chat.isGroup ? `${chat.users.length} members` : "online",
       aiHint: chat.isGroup ? chat.dataAiHint : otherUser?.dataAiHint,
       otherUser: otherUser
     };
@@ -78,21 +79,25 @@ export function ChatTopbar({ selectedChat }: ChatTopbarProps) {
               className="rounded-full"
               data-ai-hint={details.aiHint}
             />
-            <div>
+            <button className="text-left" onClick={selectedChat.isGroup ? onGroupInfoClick : undefined}>
               <h2 className="font-semibold text-base">{details.name}</h2>
-              <p className="text-xs text-muted-foreground">{details.description}</p>
-            </div>
+              <p className="text-xs text-muted-foreground hover:underline">{details.description}</p>
+            </button>
           </motion.div>
         )}
       </AnimatePresence>
 
       <div className="flex items-center">
-        <Button variant="ghost" size="icon" className="h-9 w-9" onClick={() => handleCall('video')}>
-          <Video size={20} />
-        </Button>
-        <Button variant="ghost" size="icon" className="h-9 w-9" onClick={() => handleCall('audio')}>
-          <Phone size={20} />
-        </Button>
+        {!selectedChat.isGroup && (
+          <>
+            <Button variant="ghost" size="icon" className="h-9 w-9" onClick={() => handleCall('video')}>
+              <Video size={20} />
+            </Button>
+            <Button variant="ghost" size="icon" className="h-9 w-9" onClick={() => handleCall('audio')}>
+              <Phone size={20} />
+            </Button>
+          </>
+        )}
         <Button variant="ghost" size="icon" className="h-9 w-9" onClick={() => setIsSearchVisible(true)}>
           <Search size={20} />
         </Button>
@@ -103,12 +108,17 @@ export function ChatTopbar({ selectedChat }: ChatTopbarProps) {
             </Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent className="w-56" align="end">
-            <DropdownMenuLabel>Chat Info</DropdownMenuLabel>
-            <DropdownMenuSeparator />
-            <DropdownMenuItem>
-              <User className="mr-2 h-4 w-4" />
-              <span>View Contact</span>
-            </DropdownMenuItem>
+            {selectedChat.isGroup ? (
+                <DropdownMenuItem onClick={onGroupInfoClick}>
+                    <Users className="mr-2 h-4 w-4" />
+                    <span>Group info</span>
+                </DropdownMenuItem>
+            ) : (
+                 <DropdownMenuItem>
+                    <User className="mr-2 h-4 w-4" />
+                    <span>View Contact</span>
+                </DropdownMenuItem>
+            )}
             <SummaryModal chatHistory={selectedChat.messages} />
             <AppSettingsModal open={settingsOpen} onOpenChange={setSettingsOpen}>
               <DropdownMenuItem onSelect={(e) => e.preventDefault()}>

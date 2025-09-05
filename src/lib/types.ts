@@ -6,6 +6,7 @@ export type User = {
   name: string;
   dataAiHint?: string;
   isTyping?: boolean;
+  role?: 'Admin' | 'Member';
 };
 
 export type LinkPreview = {
@@ -33,6 +34,7 @@ export type Chat = {
   isGroup?: boolean;
   groupName?: string;
   groupAvatar?: string;
+  admins?: string[];
   dataAiHint?: string;
   pinnedMessage?: Message;
   unreadCount?: number;

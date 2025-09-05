@@ -11,6 +11,7 @@ import { users, chats as initialChatsData } from "@/lib/data";
 import { getAssistantResponse, getAudioAction, getLinkPreviewAction } from "@/app/actions";
 import { SidebarProvider } from "@/components/ui/sidebar";
 import { useToast } from "@/hooks/use-toast";
+import { GroupInfoPanel } from "./group-info-panel";
 
 const URL_REGEX = /https?:\/\/[^\s/$.?#].[^\s]*/gi;
 
@@ -20,11 +21,13 @@ function ChatLayout({ chats: initialChats }: { chats: ChatType[] }) {
   const currentUser = users.find(u => u.id === 'user1')!;
   const aiUser = users.find(u => u.id === 'ai')!;
   const [isAiResponding, setIsAiResponding] = React.useState(false);
+  const [isGroupInfoPanelOpen, setIsGroupInfoPanelOpen] = React.useState(false);
   const { toast } = useToast();
 
 
   const handleSelectChat = (chat: ChatType) => {
     setSelectedChat(chat);
+    setIsGroupInfoPanelOpen(false);
   };
 
   const addMessageToChat = (chatId: string, message: Message) => {
@@ -193,6 +196,29 @@ function ChatLayout({ chats: initialChats }: { chats: ChatType[] }) {
     });
     setChats(updatedChats);
   };
+  
+  const handleMemberAction = (userId: string, action: 'remove' | 'mute') => {
+    if (!selectedChat || !selectedChat.isGroup) return;
+
+    if (action === 'remove') {
+      const updatedChats = chats.map(chat => {
+        if (chat.id === selectedChat.id) {
+          const updatedUsers = chat.users.filter(u => u.id !== userId);
+          const updatedChat = { ...chat, users: updatedUsers };
+          setSelectedChat(updatedChat);
+          return updatedChat;
+        }
+        return chat;
+      });
+      setChats(updatedChats);
+       toast({ title: "Member removed", description: `The user has been removed from the group.` });
+    }
+    
+    if (action === 'mute') {
+       toast({ title: "Mute", description: `This feature is coming soon!` });
+    }
+
+  };
 
   const activeChat = chats.find(chat => chat.id === selectedChat?.id);
 
@@ -208,18 +234,34 @@ function ChatLayout({ chats: initialChats }: { chats: ChatType[] }) {
       <div className="flex flex-col flex-1 h-full">
         {selectedChat ? (
             <>
-            <ChatTopbar selectedChat={selectedChat} />
-            <MessageList
-                messages={activeChat?.messages || []}
-                selectedChat={activeChat!}
-                currentUser={currentUser}
-                isAiResponding={isAiResponding}
-                onUpdateReaction={handleUpdateReaction}
-                onPinMessage={handlePinMessage}
+            <ChatTopbar 
+                selectedChat={selectedChat}
+                onGroupInfoClick={() => setIsGroupInfoPanelOpen(true)}
             />
-            <ChatBottombar 
-              onSendMessage={handleSendMessage} 
-            />
+            <div className="flex-1 flex overflow-hidden">
+                <div className="flex-1 flex flex-col">
+                    <MessageList
+                        messages={activeChat?.messages || []}
+                        selectedChat={activeChat!}
+                        currentUser={currentUser}
+                        isAiResponding={isAiResponding}
+                        onUpdateReaction={handleUpdateReaction}
+                        onPinMessage={handlePinMessage}
+                    />
+                    <ChatBottombar 
+                        onSendMessage={handleSendMessage} 
+                    />
+                </div>
+                {selectedChat.isGroup && (
+                    <GroupInfoPanel 
+                        isOpen={isGroupInfoPanelOpen}
+                        onClose={() => setIsGroupInfoPanelOpen(false)}
+                        chat={selectedChat}
+                        currentUser={currentUser}
+                        onMemberAction={handleMemberAction}
+                    />
+                )}
+            </div>
             </>
         ) : (
             <div className="flex flex-1 items-center justify-center text-muted-foreground">

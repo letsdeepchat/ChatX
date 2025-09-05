@@ -36,7 +36,12 @@ export const chats: Chat[] = [
     groupName: "Project Team",
     groupAvatar: "https://picsum.photos/seed/team/40/40",
     dataAiHint: 'teamwork logo',
-    users: [user1, user2, user3],
+    admins: ['user1'],
+    users: [
+        {...user1, role: 'Admin'}, 
+        {...user2, role: 'Member'}, 
+        {...user3, role: 'Member'}
+    ],
     messages: [
       { id: "msg4", sender: user3, text: "Hey team, what's the status on the file sharing feature?", timestamp: "1h ago" },
       { id: "msg5", sender: user2, text: "Almost done. Just need to add the final UI touches.", timestamp: "55m ago" },
