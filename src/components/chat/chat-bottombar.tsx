@@ -1,12 +1,12 @@
 
 "use client";
 import React, { useState, useEffect, useRef } from "react";
-import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Paperclip, Mic, SendHorizonal, Smile, Plus, Camera, File, Image as ImageIcon, Trash, Square } from "lucide-react";
 import { Popover, PopoverContent, PopoverTrigger } from "../ui/popover";
 import { EmojiPicker } from "./emoji-picker";
 import { AnimatePresence, motion } from "framer-motion";
+import { Textarea } from "../ui/textarea";
 
 interface ChatBottombarProps {
   onSendMessage: (message: string, isVoiceMessage?: boolean) => void;
@@ -18,6 +18,14 @@ export function ChatBottombar({ onSendMessage }: ChatBottombarProps) {
   const [recordingTime, setRecordingTime] = useState(0);
   const timerIntervalRef = useRef<NodeJS.Timeout | null>(null);
   const [isSendingAudio, setIsSendingAudio] = useState(false);
+  const textareaRef = useRef<HTMLTextAreaElement>(null);
+
+  useEffect(() => {
+    if (textareaRef.current) {
+      textareaRef.current.style.height = "auto";
+      textareaRef.current.style.height = `${textareaRef.current.scrollHeight}px`;
+    }
+  }, [message]);
 
   useEffect(() => {
     if (isRecording) {
@@ -44,7 +52,7 @@ export function ChatBottombar({ onSendMessage }: ChatBottombarProps) {
     }
   };
 
-  const handleKeyPress = (event: React.KeyboardEvent<HTMLInputElement>) => {
+  const handleKeyPress = (event: React.KeyboardEvent<HTMLTextAreaElement>) => {
     if (event.key === "Enter" && !event.shiftKey) {
       event.preventDefault();
       handleSend();
@@ -69,7 +77,6 @@ export function ChatBottombar({ onSendMessage }: ChatBottombarProps) {
     setIsRecording(false);
     if (recordingTime > 0) {
         setIsSendingAudio(true);
-        // Use typed message for TTS, or a placeholder if empty
         const textForAudio = message.trim() || "Voice message";
         const messageText = `Voice Message (${formatTime(recordingTime)})`;
 
@@ -85,7 +92,7 @@ export function ChatBottombar({ onSendMessage }: ChatBottombarProps) {
   }
 
   return (
-    <div className="p-4 bg-card flex items-center gap-4 border-t">
+    <div className="p-4 bg-card flex items-end gap-4 border-t">
       <AnimatePresence mode="wait">
         {isRecording || isSendingAudio ? (
           <motion.div
@@ -124,7 +131,7 @@ export function ChatBottombar({ onSendMessage }: ChatBottombarProps) {
             initial={{ opacity: 0, x: 20 }}
             animate={{ opacity: 1, x: 0 }}
             exit={{ opacity: 0, x: 20 }}
-            className="w-full flex items-center gap-4"
+            className="w-full flex items-end gap-4"
           >
             <Popover>
               <PopoverTrigger asChild>
@@ -147,14 +154,16 @@ export function ChatBottombar({ onSendMessage }: ChatBottombarProps) {
               </PopoverContent>
             </Popover>
            <div className="relative w-full">
-              <Input
+              <Textarea
+                 ref={textareaRef}
+                 rows={1}
                  value={message}
                  onChange={(e) => setMessage(e.target.value)}
                  onKeyDown={handleKeyPress}
                  placeholder="Type a message"
-                 className="flex-1 bg-background h-12 rounded-full px-5 pr-12 text-base"
+                 className="flex-1 bg-background rounded-2xl p-3 pr-20 text-base resize-none max-h-40"
              />
-             <div className="absolute right-2 top-1/2 -translate-y-1/2 flex items-center">
+             <div className="absolute right-2 bottom-2 flex items-center">
                 <Popover>
                     <PopoverTrigger asChild>
                          <Button variant="ghost" size="icon" className="h-10 w-10 shrink-0">

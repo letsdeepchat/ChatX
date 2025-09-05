@@ -17,6 +17,8 @@ import { Button } from "../ui/button";
 import ReactMarkdown from "react-markdown";
 import { useState, useRef, useEffect } from "react";
 import { LinkPreviewCard } from "./link-preview-card";
+import remarkGfm from 'remark-gfm';
+
 
 interface MessageProps {
   message: MessageType;
@@ -169,8 +171,8 @@ export function Message({
         {isVoiceMessage ? (
           <VoiceMessagePlayer text={message.text} isCurrentUser={isCurrentUser} audioSrc={message.audioSrc!} />
         ) : (
-          <div className="text-sm prose prose-sm dark:prose-invert prose-p:before:content-none prose-p:after:content-none">
-            <ReactMarkdown>{message.text}</ReactMarkdown>
+          <div className="text-sm prose prose-sm dark:prose-invert prose-p:before:content-none prose-p:after:content-none prose-p:m-0">
+            <ReactMarkdown remarkPlugins={[remarkGfm]}>{message.text}</ReactMarkdown>
           </div>
         )}
         
