@@ -143,7 +143,7 @@ isGroupMessage,
             isCurrentUser ? "-left-20" : "-right-20"
           )}
         >
-          <EmojiPicker onSelect={handleReaction} asChild>
+          <EmojiPicker onSelect={handleReaction}>
             <Button variant="ghost" size="icon" className="h-8 w-8">
               <Smile size={20} />
             </Button>

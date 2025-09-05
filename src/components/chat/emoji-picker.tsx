@@ -12,22 +12,42 @@ const EMOJIS = ["👍", "❤️", "😂", "😮", "😢", "🙏", "🔥", "🎉"
 
 interface EmojiPickerProps {
   onSelect: (emoji: string) => void;
-  asChild?: boolean;
   children?: React.ReactNode;
 }
 
-export function EmojiPicker({ onSelect, asChild, children }: EmojiPickerProps) {
-  const triggerContent = asChild ? (
-    children
-  ) : (
-    <Button variant="ghost" size="icon" className="h-10 w-10 shrink-0">
-      <Smile size={24} className="text-muted-foreground" />
-    </Button>
-  );
+export function EmojiPicker({ onSelect, children }: EmojiPickerProps) {
+  // If children are provided, this component will act as a trigger wrapper
+  if (children) {
+    return (
+      <Popover>
+        <PopoverTrigger asChild>{children}</PopoverTrigger>
+        <PopoverContent className="w-auto p-2 border bg-card shadow-xl rounded-xl mb-2">
+          <div className="grid grid-cols-6 gap-1">
+            {EMOJIS.map((emoji) => (
+              <Button
+                key={emoji}
+                variant="ghost"
+                size="icon"
+                className="text-2xl hover:bg-accent/50 rounded-full w-10 h-10"
+                onClick={() => onSelect(emoji)}
+              >
+                {emoji}
+              </Button>
+            ))}
+          </div>
+        </PopoverContent>
+      </Popover>
+    );
+  }
 
+  // Default implementation with its own button trigger
   return (
     <Popover>
-      <PopoverTrigger asChild={asChild}>{triggerContent}</PopoverTrigger>
+      <PopoverTrigger asChild>
+        <Button variant="ghost" size="icon" className="h-10 w-10 shrink-0">
+          <Smile size={24} className="text-muted-foreground" />
+        </Button>
+      </PopoverTrigger>
       <PopoverContent className="w-auto p-2 border bg-card shadow-xl rounded-xl mb-2">
         <AnimatePresence>
           <motion.div 
