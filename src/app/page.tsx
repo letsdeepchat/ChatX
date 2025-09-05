@@ -10,8 +10,6 @@ import { ChatView } from "@/components/chat/chat-view";
 import { StatusView } from "@/components/status-view";
 import { TrendingView } from "@/components/trending-view";
 import { NewsView } from "@/components/news-view";
-import { ChatProvider } from "@/context/chat-context";
-import { SidebarProvider, SidebarInset } from "@/components/ui/sidebar";
 
 type View = "chats" | "status" | "trending" | "news";
 
@@ -57,16 +55,10 @@ export default function Home() {
 
   return (
     <main className="h-dvh w-screen flex p-0 m-0 overflow-hidden bg-background">
-      <ChatProvider>
-        <SidebarProvider>
-          <MainSidebar activeView={activeView} setActiveView={setActiveView} />
-          <SidebarInset>
-            <div className="flex-1 h-full flex flex-col">
-                {renderView()}
-            </div>
-          </SidebarInset>
-        </SidebarProvider>
-      </ChatProvider>
+      <MainSidebar activeView={activeView} setActiveView={setActiveView} />
+      <div className="flex-1 h-full flex flex-col">
+        {renderView()}
+      </div>
     </main>
   );
 }

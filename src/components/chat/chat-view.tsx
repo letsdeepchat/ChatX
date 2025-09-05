@@ -3,34 +3,29 @@
 
 import * as React from "react";
 import type { Chat as ChatType, Message, User } from "@/lib/types";
+import { chats as initialChatsData, users as allUsers } from "@/lib/data";
 import { ChatList } from "./chat-list";
 import { MessageList } from "./message-list";
 import { ChatTopbar } from "./chat-topbar";
 import { ChatBottombar } from "./chat-bottombar";
-import { users as allUsers } from "@/lib/data";
 import { getAssistantResponse, getAudioAction, getLinkPreviewAction } from "@/app/actions";
-import { Sidebar, useSidebar } from "@/components/ui/sidebar";
 import { useToast } from "@/hooks/use-toast";
 import { GroupInfoPanel } from "./group-info-panel";
-import { useChat } from "@/context/chat-context";
+import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 
 const URL_REGEX = /https?:\/\/[^\s/$.?#].[^\s]*/gi;
 
 function ChatLayout() {
-  const { 
-    chats, 
-    setChats, 
-    selectedChat, 
-    setSelectedChat 
-  } = useChat();
+  const [chats, setChats] = React.useState<ChatType[]>(initialChatsData);
+  const [selectedChat, setSelectedChat] = React.useState<ChatType | null>(
+    chats.find(c => c.id === 'ai-chat') || chats[0] || null
+  );
   
   const currentUser = allUsers.find(u => u.id === 'user1')!;
   const aiUser = allUsers.find(u => u.id === 'ai')!;
   const [isAiResponding, setIsAiResponding] = React.useState(false);
   const [isGroupInfoPanelOpen, setIsGroupInfoPanelOpen] = React.useState(false);
   const { toast } = useToast();
-  const { isMobile } = useSidebar();
-
 
   const handleSelectChat = (chat: ChatType) => {
     setSelectedChat(chat);
@@ -229,47 +224,18 @@ function ChatLayout() {
 
   const activeChat = chats.find(chat => chat.id === selectedChat?.id);
 
-  if (!selectedChat || !activeChat) {
-     if (isMobile) {
-      return (
-        <Sidebar>
-          <ChatList
-                chats={chats}
-                selectedChat={selectedChat}
-                onSelectChat={handleSelectChat}
-            />
-        </Sidebar>
-      )
-    }
-    return (
-       <ChatList
-            chats={chats}
-            selectedChat={selectedChat}
-            onSelectChat={handleSelectChat}
-        />
-    );
-  }
-
   return (
     <div className="flex h-full w-full">
-        {isMobile ? (
-          <Sidebar>
-             <ChatList
-                chats={chats}
-                selectedChat={selectedChat}
-                onSelectChat={handleSelectChat}
-            />
-          </Sidebar>
-        ) : (
-            <ChatList
-                chats={chats}
-                selectedChat={selectedChat}
-                onSelectChat={handleSelectChat}
-            />
-        )}
+      <div className="w-1/4 min-w-[300px] max-w-[400px]">
+        <ChatList
+          chats={chats}
+          selectedChat={selectedChat}
+          onSelectChat={handleSelectChat}
+        />
+      </div>
       <div className="flex flex-col flex-1 h-full">
-        {selectedChat ? (
-            <>
+        {selectedChat && activeChat ? (
+          <>
             <ChatTopbar 
                 selectedChat={selectedChat}
                 onGroupInfoClick={() => setIsGroupInfoPanelOpen(true)}
@@ -277,8 +243,8 @@ function ChatLayout() {
             <div className="flex-1 flex overflow-hidden">
                 <div className="flex-1 flex flex-col">
                     <MessageList
-                        messages={activeChat?.messages || []}
-                        selectedChat={activeChat!}
+                        messages={activeChat.messages}
+                        selectedChat={activeChat}
                         currentUser={currentUser}
                         isAiResponding={isAiResponding}
                         onUpdateReaction={handleUpdateReaction}
@@ -300,9 +266,9 @@ function ChatLayout() {
             </div>
             </>
         ) : (
-            <div className="flex flex-1 items-center justify-center text-muted-foreground">
+          <div className="flex flex-1 items-center justify-center text-muted-foreground">
             Select a chat to start messaging
-            </div>
+          </div>
         )}
       </div>
     </div>
