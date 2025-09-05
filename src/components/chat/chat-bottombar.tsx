@@ -65,8 +65,9 @@ export function ChatBottombar({ onSendMessage }: ChatBottombarProps) {
   }
 
   const handleStopRecording = () => {
-    // Here you would handle the recorded audio file
-    console.log("Recording stopped, duration:", formatTime(recordingTime));
+    if (recordingTime > 0) {
+        onSendMessage(`Voice Message (${formatTime(recordingTime)})`);
+    }
     setIsRecording(false);
   }
 
@@ -124,7 +125,7 @@ export function ChatBottombar({ onSendMessage }: ChatBottombarProps) {
                  className="flex-1 bg-background h-12 rounded-full px-5 pr-24 text-base"
              />
              <div className="absolute right-2 top-1/2 -translate-y-1/2 flex items-center gap-1">
-               <EmojiPicker onSelect={handleEmojiSelect} />
+                <EmojiPicker onSelect={handleEmojiSelect} />
                 <Popover>
                    <PopoverTrigger asChild>
                      <Button variant="ghost" size="icon" className="h-10 w-10 shrink-0">
