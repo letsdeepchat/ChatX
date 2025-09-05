@@ -51,8 +51,8 @@ export function ChatList({ chats, selectedChat, onSelectChat }: ChatListProps) {
   };
 
   return (
-    <div className="w-full h-full flex flex-col bg-card border-r">
-      <div className="p-4 border-b h-16 flex items-center justify-between">
+    <div className="h-full flex flex-col bg-card border-r">
+      <div className="p-4 border-b h-14 flex items-center justify-between">
         <h2 className="text-xl font-bold">Bhakoli</h2>
         <div className="flex items-center gap-1">
             <Button variant="ghost" size="icon" className="h-9 w-9" onClick={() => router.push('/new-group')}>

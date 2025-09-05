@@ -9,7 +9,7 @@ import { ChatTopbar } from "./chat-topbar";
 import { ChatBottombar } from "./chat-bottombar";
 import { users as allUsers } from "@/lib/data";
 import { getAssistantResponse, getAudioAction, getLinkPreviewAction } from "@/app/actions";
-import { SidebarProvider } from "@/components/ui/sidebar";
+import { Sidebar, useSidebar } from "@/components/ui/sidebar";
 import { useToast } from "@/hooks/use-toast";
 import { GroupInfoPanel } from "./group-info-panel";
 import { useChat } from "@/context/chat-context";
@@ -29,6 +29,7 @@ function ChatLayout() {
   const [isAiResponding, setIsAiResponding] = React.useState(false);
   const [isGroupInfoPanelOpen, setIsGroupInfoPanelOpen] = React.useState(false);
   const { toast } = useToast();
+  const { isMobile } = useSidebar();
 
 
   const handleSelectChat = (chat: ChatType) => {
@@ -229,27 +230,43 @@ function ChatLayout() {
   const activeChat = chats.find(chat => chat.id === selectedChat?.id);
 
   if (!selectedChat || !activeChat) {
-    return (
-        <div className="flex h-full w-full">
-            <ChatList
+     if (isMobile) {
+      return (
+        <Sidebar>
+          <ChatList
                 chats={chats}
                 selectedChat={selectedChat}
                 onSelectChat={handleSelectChat}
             />
-            <div className="flex flex-1 items-center justify-center text-muted-foreground">
-                Select a chat to start messaging
-            </div>
-        </div>
+        </Sidebar>
+      )
+    }
+    return (
+       <ChatList
+            chats={chats}
+            selectedChat={selectedChat}
+            onSelectChat={handleSelectChat}
+        />
     );
   }
 
   return (
     <div className="flex h-full w-full">
-        <ChatList
-            chats={chats}
-            selectedChat={selectedChat}
-            onSelectChat={handleSelectChat}
-        />
+        {isMobile ? (
+          <Sidebar>
+             <ChatList
+                chats={chats}
+                selectedChat={selectedChat}
+                onSelectChat={handleSelectChat}
+            />
+          </Sidebar>
+        ) : (
+            <ChatList
+                chats={chats}
+                selectedChat={selectedChat}
+                onSelectChat={handleSelectChat}
+            />
+        )}
       <div className="flex flex-col flex-1 h-full">
         {selectedChat ? (
             <>
@@ -294,8 +311,6 @@ function ChatLayout() {
 
 export function ChatView() {
     return (
-        <SidebarProvider>
-            <ChatLayout />
-        </SidebarProvider>
+        <ChatLayout />
     );
 }
