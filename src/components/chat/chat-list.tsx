@@ -111,7 +111,7 @@ export function ChatList({ chats, selectedChat, onSelectChat }: ChatListProps) {
             const details = getChatDetails(chat);
             const lastMessage = chat.messages[chat.messages.length - 1];
             return (
-              <SidebarMenuItem key={chat.id} className={cn(selectedChat.id === chat.id && 'bg-accent mx-2 rounded-lg')}>
+              <SidebarMenuItem key={chat.id} className={cn("mx-2 rounded-lg", selectedChat.id === chat.id && 'bg-accent')}>
                 <SidebarMenuButton
                   onClick={() => onSelectChat(chat)}
                   isActive={selectedChat.id === chat.id}
