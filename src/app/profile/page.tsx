@@ -2,20 +2,28 @@
 
 import { useAuth } from "@/context/auth-context";
 import { useRouter } from "next/navigation";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Skeleton } from "@/components/ui/skeleton";
 import { auth } from "@/firebase";
+import { users } from "@/lib/data";
+import type { User } from "@/lib/types";
 
 export default function ProfilePage() {
   const { user, loading } = useAuth();
   const router = useRouter();
+  const [appUser, setAppUser] = useState<User | null>(null);
 
   useEffect(() => {
     if (!loading && !user) {
       router.push("/login");
+    } else if (user) {
+      // In a real app, you'd fetch this from your database
+      // For now, we find the user in our mock data
+      const loggedInUser = users.find(u => u.id === 'user1');
+      setAppUser(loggedInUser || null);
     }
   }, [user, loading, router]);
 
@@ -54,7 +62,10 @@ export default function ProfilePage() {
           </Avatar>
           <div className="p-4">
             <CardTitle className="text-2xl">{user.displayName}</CardTitle>
-            <CardDescription>{user.email}</CardDescription>
+            {appUser?.username && (
+              <CardDescription>@{appUser.username}</CardDescription>
+            )}
+            <CardDescription className="pt-2">{user.email}</CardDescription>
           </div>
         </CardHeader>
         <CardContent className="space-y-4">

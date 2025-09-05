@@ -1,12 +1,12 @@
 import type { User, Chat } from "@/lib/types";
 
 export const users: User[] = [
-  { id: "user1", name: "You", avatar: "https://picsum.photos/seed/you/40/40", dataAiHint: 'person face' },
-  { id: "user2", name: "Bob", avatar: "https://picsum.photos/seed/bob/40/40", dataAiHint: 'man face' },
-  { id: "user3", name: "Charlie", avatar: "https://picsum.photos/seed/charlie/40/40", dataAiHint: 'person face' },
-  { id: "user4", name: "David", avatar: "https://picsum.photos/seed/david/40/40", dataAiHint: 'man portrait' },
-  { id: "user5", name: "Eve", avatar: "https://picsum.photos/seed/eve/40/40", dataAiHint: 'woman portrait' },
-  { id: "ai", name: "AI Assistant", avatar: "https://picsum.photos/seed/ai/40/40", dataAiHint: 'robot face' },
+  { id: "user1", name: "You", username: "you_user", avatar: "https://picsum.photos/seed/you/40/40", dataAiHint: 'person face' },
+  { id: "user2", name: "Bob", username: "bob_the_builder", avatar: "https://picsum.photos/seed/bob/40/40", dataAiHint: 'man face' },
+  { id: "user3", name: "Charlie", username: "charlie_chaplin", avatar: "https://picsum.photos/seed/charlie/40/40", dataAiHint: 'person face' },
+  { id: "user4", name: "David", username: "david_goliath", avatar: "https://picsum.photos/seed/david/40/40", dataAiHint: 'man portrait' },
+  { id: "user5", name: "Eve", username: "eve_online", avatar: "https://picsum.photos/seed/eve/40/40", dataAiHint: 'woman portrait' },
+  { id: "ai", name: "AI Assistant", username: "ai_assistant", avatar: "https://picsum.photos/seed/ai/40/40", dataAiHint: 'robot face' },
 ];
 
 const [user1, user2, user3, user4, eve, ai] = users;

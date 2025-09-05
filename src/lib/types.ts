@@ -4,6 +4,7 @@ export type User = {
   id: string;
   avatar: string;
   name: string;
+  username?: string;
   dataAiHint?: string;
   isTyping?: boolean;
   role?: 'Admin' | 'Member';

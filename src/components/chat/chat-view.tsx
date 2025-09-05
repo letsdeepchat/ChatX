@@ -31,6 +31,26 @@ function ChatLayout() {
     setSelectedChat(chat);
     setIsGroupInfoPanelOpen(false);
   };
+  
+  const handleCreateChat = (user: User) => {
+    // Check if a chat with this user already exists
+    const existingChat = chats.find(chat => !chat.isGroup && chat.users.some(u => u.id === user.id));
+    if (existingChat) {
+      setSelectedChat(existingChat);
+      return;
+    }
+    
+    // Create a new chat
+    const newChat: ChatType = {
+      id: `chat${Date.now()}`,
+      users: [currentUser, user],
+      messages: [],
+      isGroup: false,
+    };
+    
+    setChats(prev => [newChat, ...prev]);
+    setSelectedChat(newChat);
+  }
 
   const addMessageToChat = (chatId: string, message: Message) => {
     setChats(prevChats => {
@@ -231,6 +251,7 @@ function ChatLayout() {
           chats={chats}
           selectedChat={selectedChat}
           onSelectChat={handleSelectChat}
+          onCreateChat={handleCreateChat}
         />
       </div>
       <div className="flex flex-col flex-1 h-full">

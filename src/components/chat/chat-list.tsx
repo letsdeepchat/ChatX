@@ -2,8 +2,9 @@
 "use client";
 import Image from "next/image";
 import { Button } from "@/components/ui/button";
-import { Search, Users, MoreVertical, Star, CheckSquare, LogOut, MessageSquarePlus } from "lucide-react";
-import type { Chat } from "@/lib/types";
+import { Search, Users, MoreVertical, Star, CheckSquare, LogOut, MessageSquarePlus, UserPlus } from "lucide-react";
+import type { Chat, User } from "@/lib/types";
+import { users as allUsers } from "@/lib/data";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -23,13 +24,17 @@ interface ChatListProps {
   chats: Chat[];
   selectedChat: Chat | null;
   onSelectChat: (chat: Chat) => void;
+  onCreateChat: (user: User) => void;
 }
 
-export function ChatList({ chats, selectedChat, onSelectChat }: ChatListProps) {
+export function ChatList({ chats, selectedChat, onSelectChat, onCreateChat }: ChatListProps) {
   const { user } = useAuth();
   const router = useRouter();
   const [activeFilter, setActiveFilter] = useState("All");
   const filters = ["All", "Unread", "Favorites", "Groups"];
+
+  const [searchQuery, setSearchQuery] = useState("");
+  const [searchResults, setSearchResults] = useState<User[]>([]);
 
   const getChatDetails = (chat: Chat) => {
     const otherUser = chat.users.find((u) => u.id !== "user1"); // Assuming current user is user1
@@ -49,6 +54,24 @@ export function ChatList({ chats, selectedChat, onSelectChat }: ChatListProps) {
       console.error("Error signing out:", error);
     }
   };
+
+  const handleSearch = (query: string) => {
+    setSearchQuery(query);
+    if (query) {
+      const results = allUsers.filter(u => 
+        u.username?.toLowerCase().includes(query.toLowerCase()) && u.id !== user?.uid
+      );
+      setSearchResults(results);
+    } else {
+      setSearchResults([]);
+    }
+  }
+
+  const handleConnect = (userToConnect: User) => {
+    onCreateChat(userToConnect);
+    setSearchQuery('');
+    setSearchResults([]);
+  }
 
   return (
     <div className="h-full flex flex-col bg-card border-r">
@@ -89,57 +112,99 @@ export function ChatList({ chats, selectedChat, onSelectChat }: ChatListProps) {
        <div className="p-4 border-b space-y-4">
          <div className="relative">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" size={20} />
-              <Input placeholder="Search or start a new chat" className="pl-10 bg-background h-9 rounded-full" />
+              <Input 
+                placeholder="Search by username..." 
+                className="pl-10 bg-background h-9 rounded-full" 
+                value={searchQuery}
+                onChange={(e) => handleSearch(e.target.value)}
+              />
           </div>
-          <div className="flex items-center gap-2">
-            {filters.map(filter => (
-                <Button key={filter} variant={activeFilter === filter ? 'secondary': 'ghost'} size="sm" className="rounded-full h-8 px-3" onClick={() => setActiveFilter(filter)}>
-                    {filter}
-                </Button>
-            ))}
-        </div>
+          {!searchQuery && (
+            <div className="flex items-center gap-2">
+              {filters.map(filter => (
+                  <Button key={filter} variant={activeFilter === filter ? 'secondary': 'ghost'} size="sm" className="rounded-full h-8 px-3" onClick={() => setActiveFilter(filter)}>
+                      {filter}
+                  </Button>
+              ))}
+            </div>
+          )}
        </div>
       <div className="flex-1 overflow-y-auto">
-        <ul className="flex flex-col gap-1 p-2">
-          {chats.map((chat) => {
-            const details = getChatDetails(chat);
-            const lastMessage = chat.messages[chat.messages.length - 1];
-            return (
-              <li key={chat.id}>
-                <button
-                  onClick={() => onSelectChat(chat)}
-                  className={cn(
-                      "flex items-center w-full p-2 rounded-lg gap-4 transition-colors hover:bg-muted",
-                      selectedChat?.id === chat.id && 'bg-muted'
-                  )}
-                >
-                  <Image
-                    src={details.avatar || ""}
-                    alt={details.name || "avatar"}
-                    width={48}
-                    height={48}
-                    className="rounded-full"
-                    data-ai-hint={details.aiHint}
-                  />
-                  <div className="flex-1 text-left overflow-hidden">
-                    <p className="font-semibold truncate text-sm">{details.name}</p>
-                    <p className="text-xs text-muted-foreground truncate flex items-center">
-                      {lastMessage.text}
-                    </p>
+        {searchQuery ? (
+          <ul className="flex flex-col gap-1 p-2">
+            {searchResults.length > 0 ? (
+              searchResults.map(user => (
+                 <li key={user.id}>
+                  <div
+                    className="flex items-center w-full p-2 rounded-lg gap-4"
+                  >
+                    <Image
+                      src={user.avatar || ""}
+                      alt={user.name || "avatar"}
+                      width={48}
+                      height={48}
+                      className="rounded-full"
+                      data-ai-hint={user.dataAiHint}
+                    />
+                    <div className="flex-1 text-left overflow-hidden">
+                      <p className="font-semibold truncate text-sm">{user.name}</p>
+                      <p className="text-xs text-muted-foreground truncate flex items-center">
+                        @{user.username}
+                      </p>
+                    </div>
+                    <Button size="sm" onClick={() => handleConnect(user)}>
+                      <UserPlus size={16} className="mr-2"/>
+                      Connect
+                    </Button>
                   </div>
-                  <div className="flex flex-col items-end text-xs self-start mt-1 space-y-1.5">
-                     <span className={cn("font-medium", details.unreadCount ? 'text-primary' : 'text-muted-foreground' )}>{lastMessage.timestamp}</span>
-                      {details.unreadCount ? (
-                          <span className="w-5 h-5 bg-primary text-primary-foreground flex items-center justify-center rounded-full text-[11px] font-bold">
-                              {details.unreadCount}
-                          </span>
-                      ): <div className="w-5 h-5"/>}
-                  </div>
-                </button>
-              </li>
-            );
-          })}
-        </ul>
+                </li>
+              ))
+            ) : (
+              <p className="text-center text-muted-foreground text-sm p-4">No users found.</p>
+            )}
+          </ul>
+        ) : (
+          <ul className="flex flex-col gap-1 p-2">
+            {chats.map((chat) => {
+              const details = getChatDetails(chat);
+              const lastMessage = chat.messages[chat.messages.length - 1];
+              return (
+                <li key={chat.id}>
+                  <button
+                    onClick={() => onSelectChat(chat)}
+                    className={cn(
+                        "flex items-center w-full p-2 rounded-lg gap-4 transition-colors hover:bg-muted",
+                        selectedChat?.id === chat.id && 'bg-muted'
+                    )}
+                  >
+                    <Image
+                      src={details.avatar || ""}
+                      alt={details.name || "avatar"}
+                      width={48}
+                      height={48}
+                      className="rounded-full"
+                      data-ai-hint={details.aiHint}
+                    />
+                    <div className="flex-1 text-left overflow-hidden">
+                      <p className="font-semibold truncate text-sm">{details.name}</p>
+                      <p className="text-xs text-muted-foreground truncate flex items-center">
+                        {lastMessage?.text || 'No messages yet'}
+                      </p>
+                    </div>
+                    <div className="flex flex-col items-end text-xs self-start mt-1 space-y-1.5">
+                       <span className={cn("font-medium", details.unreadCount ? 'text-primary' : 'text-muted-foreground' )}>{lastMessage?.timestamp}</span>
+                        {details.unreadCount ? (
+                            <span className="w-5 h-5 bg-primary text-primary-foreground flex items-center justify-center rounded-full text-[11px] font-bold">
+                                {details.unreadCount}
+                            </span>
+                        ): <div className="w-5 h-5"/>}
+                    </div>
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+        )}
       </div>
     </div>
   );
