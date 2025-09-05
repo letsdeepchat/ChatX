@@ -59,7 +59,7 @@ export function ChatList({ chats, selectedChat, onSelectChat }: ChatListProps) {
   return (
     <div className="w-[35%] min-w-[300px] max-w-[500px] h-full flex flex-col bg-background border-r">
       <div className="p-4 border-b h-16 flex items-center justify-between">
-        <h2 className="text-xl font-bold text-green-600">WhatsApp</h2>
+        <h2 className="text-xl font-bold">WhatsApp</h2>
         <div className="flex items-center gap-1">
             <Button variant="ghost" size="icon" className="h-9 w-9" onClick={() => router.push('/new-group')}>
                 <MessageSquarePlus size={20} />
@@ -111,11 +111,11 @@ export function ChatList({ chats, selectedChat, onSelectChat }: ChatListProps) {
             const details = getChatDetails(chat);
             const lastMessage = chat.messages[chat.messages.length - 1];
             return (
-              <SidebarMenuItem key={chat.id} className={cn("mx-2 rounded-lg", selectedChat.id === chat.id && 'bg-accent/50')}>
+              <SidebarMenuItem key={chat.id} className={cn("mx-2 rounded-lg", selectedChat.id === chat.id && 'bg-muted')}>
                 <SidebarMenuButton
                   onClick={() => onSelectChat(chat)}
                   isActive={selectedChat.id === chat.id}
-                  className={cn("justify-start h-auto py-3 px-2", selectedChat.id === chat.id && 'bg-accent/50 hover:bg-accent/50')}
+                  className={cn("justify-start h-auto py-3 px-2", selectedChat.id === chat.id && 'bg-muted hover:bg-muted')}
                 >
                   <Image
                     src={details.avatar || ""}
@@ -132,9 +132,9 @@ export function ChatList({ chats, selectedChat, onSelectChat }: ChatListProps) {
                     </p>
                   </div>
                   <div className="flex flex-col items-end text-xs self-start mt-1 space-y-1.5">
-                     <span className={cn("font-medium", details.unreadCount ? 'text-green-500' : 'text-muted-foreground' )}>{lastMessage.timestamp}</span>
+                     <span className={cn("font-medium", details.unreadCount ? 'text-primary' : 'text-muted-foreground' )}>{lastMessage.timestamp}</span>
                       {details.unreadCount ? (
-                          <span className="w-5 h-5 bg-green-500 text-white flex items-center justify-center rounded-full text-[11px] font-bold">
+                          <span className="w-5 h-5 bg-primary text-primary-foreground flex items-center justify-center rounded-full text-[11px] font-bold">
                               {details.unreadCount}
                           </span>
                       ): <div className="w-5 h-5"/>}
