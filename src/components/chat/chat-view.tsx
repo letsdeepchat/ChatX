@@ -49,6 +49,7 @@ function ChatLayout({ chats: initialChats }: { chats: ChatType[] }) {
     if (!selectedChat) return;
 
     let audioSrc: string | undefined = undefined;
+    let textToSend = newMessageText;
 
     if (isVoiceMessage) {
         const { audio, error } = await getAudioAction(newMessageText);
@@ -58,9 +59,13 @@ function ChatLayout({ chats: initialChats }: { chats: ChatType[] }) {
             console.error("Failed to generate audio:", error);
             toast({
                 title: "Audio Failed",
-                description: "Could not generate voice for the message.",
+                description: error || "Could not generate voice for the message.",
                 variant: "destructive"
             });
+            // If audio fails, we can still send the text message if it exists.
+            if (!textToSend.trim()) {
+                textToSend = "Voice message failed to generate.";
+            }
         }
     }
 
@@ -68,7 +73,7 @@ function ChatLayout({ chats: initialChats }: { chats: ChatType[] }) {
     const newMessage: Message = {
       id: `msg${Date.now()}`,
       sender: currentUser,
-      text: newMessageText,
+      text: textToSend,
       timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
       audioSrc
     };

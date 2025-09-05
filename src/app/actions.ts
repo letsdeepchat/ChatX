@@ -62,9 +62,10 @@ export async function getAssistantResponse(formData: FormData) {
 export async function getAudioAction(text: string) {
   try {
     const result = await textToSpeech(text);
-    return { audio: result.audio };
-  } catch (error) {
+    return { audio: result.audio, error: null };
+  } catch (error: any) {
     console.error('Error in getAudioAction:', error);
-    return { audio: null, error: "Sorry, I couldn't generate audio. Please try again." };
+    const errorMessage = error.message || "An unknown error occurred during audio generation.";
+    return { audio: null, error: `Sorry, I couldn't generate audio: ${errorMessage}` };
   }
 }
