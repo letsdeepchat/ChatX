@@ -58,8 +58,9 @@ export function ChatList({ chats, selectedChat, onSelectChat }: ChatListProps) {
 
   return (
     <div className="w-[35%] min-w-[300px] max-w-[500px] h-full flex flex-col bg-background border-r">
-      <SidebarHeader className="p-4 border-b h-16 flex items-center justify-between">
+      <SidebarHeader className="p-4 border-b h-16 flex items-center">
         <h2 className="text-xl font-bold text-green-600">WhatsApp</h2>
+        <div className="flex-grow" />
         <div className="flex items-center gap-1">
             <Button variant="ghost" size="icon" className="h-9 w-9" onClick={() => router.push('/new-group')}>
                 <MessageSquarePlus size={20} />
@@ -111,11 +112,11 @@ export function ChatList({ chats, selectedChat, onSelectChat }: ChatListProps) {
             const details = getChatDetails(chat);
             const lastMessage = chat.messages[chat.messages.length - 1];
             return (
-              <SidebarMenuItem key={chat.id} className={cn("mx-2 rounded-lg", selectedChat.id === chat.id && 'bg-accent')}>
+              <SidebarMenuItem key={chat.id} className={cn("mx-2 rounded-lg", selectedChat.id === chat.id && 'bg-accent/50')}>
                 <SidebarMenuButton
                   onClick={() => onSelectChat(chat)}
                   isActive={selectedChat.id === chat.id}
-                  className={cn("justify-start h-auto py-3 px-2", selectedChat.id === chat.id && 'bg-accent hover:bg-accent')}
+                  className={cn("justify-start h-auto py-3 px-2", selectedChat.id === chat.id && 'bg-accent/50 hover:bg-accent/50')}
                 >
                   <Image
                     src={details.avatar || ""}
