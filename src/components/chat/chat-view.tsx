@@ -7,19 +7,25 @@ import { ChatList } from "./chat-list";
 import { MessageList } from "./message-list";
 import { ChatTopbar } from "./chat-topbar";
 import { ChatBottombar } from "./chat-bottombar";
-import { users, chats as initialChatsData } from "@/lib/data";
+import { users as allUsers } from "@/lib/data";
 import { getAssistantResponse, getAudioAction, getLinkPreviewAction } from "@/app/actions";
 import { SidebarProvider } from "@/components/ui/sidebar";
 import { useToast } from "@/hooks/use-toast";
 import { GroupInfoPanel } from "./group-info-panel";
+import { useChat } from "@/context/chat-context";
 
 const URL_REGEX = /https?:\/\/[^\s/$.?#].[^\s]*/gi;
 
-function ChatLayout({ chats: initialChats }: { chats: ChatType[] }) {
-  const [chats, setChats] = React.useState<ChatType[]>(initialChats);
-  const [selectedChat, setSelectedChat] = React.useState<ChatType>(chats.find(c => c.id === 'ai-chat') || chats[0]);
-  const currentUser = users.find(u => u.id === 'user1')!;
-  const aiUser = users.find(u => u.id === 'ai')!;
+function ChatLayout() {
+  const { 
+    chats, 
+    setChats, 
+    selectedChat, 
+    setSelectedChat 
+  } = useChat();
+  
+  const currentUser = allUsers.find(u => u.id === 'user1')!;
+  const aiUser = allUsers.find(u => u.id === 'ai')!;
   const [isAiResponding, setIsAiResponding] = React.useState(false);
   const [isGroupInfoPanelOpen, setIsGroupInfoPanelOpen] = React.useState(false);
   const { toast } = useToast();
@@ -36,7 +42,7 @@ function ChatLayout({ chats: initialChats }: { chats: ChatType[] }) {
         if (c.id === chatId) {
           const newMessages = [...c.messages, message];
           const updatedChat = { ...c, messages: newMessages };
-          if (selectedChat.id === chatId) {
+          if (selectedChat?.id === chatId) {
             setSelectedChat(updatedChat);
           }
           return updatedChat;
@@ -143,7 +149,7 @@ function ChatLayout({ chats: initialChats }: { chats: ChatType[] }) {
   
   const handlePinMessage = (message: Message) => {
     const updatedChats = chats.map((chat) => {
-      if (chat.id === selectedChat.id) {
+      if (chat.id === selectedChat?.id) {
         const newPinnedMessage = chat.pinnedMessage?.id === message.id ? undefined : message;
         const updatedChat = {
            ...chat, 
@@ -160,7 +166,7 @@ function ChatLayout({ chats: initialChats }: { chats: ChatType[] }) {
 
   const handleUpdateReaction = (messageId: string, emoji: string) => {
     const updatedChats = chats.map((chat) => {
-      if (chat.id === selectedChat.id) {
+      if (chat.id === selectedChat?.id) {
         const updatedMessages = chat.messages.map((msg) => {
           if (msg.id === messageId) {
             const existingReaction = msg.reactions?.find((r) => r.emoji === emoji);
@@ -222,15 +228,28 @@ function ChatLayout({ chats: initialChats }: { chats: ChatType[] }) {
 
   const activeChat = chats.find(chat => chat.id === selectedChat?.id);
 
+  if (!selectedChat || !activeChat) {
+    return (
+        <div className="flex h-full w-full">
+            <ChatList
+                chats={chats}
+                selectedChat={selectedChat}
+                onSelectChat={handleSelectChat}
+            />
+            <div className="flex flex-1 items-center justify-center text-muted-foreground">
+                Select a chat to start messaging
+            </div>
+        </div>
+    );
+  }
+
   return (
     <div className="flex h-full w-full">
-      <div className="w-[35%] min-w-[300px] max-w-[500px] h-full flex flex-col">
         <ChatList
             chats={chats}
             selectedChat={selectedChat}
             onSelectChat={handleSelectChat}
         />
-      </div>
       <div className="flex flex-col flex-1 h-full">
         {selectedChat ? (
             <>
@@ -276,7 +295,7 @@ function ChatLayout({ chats: initialChats }: { chats: ChatType[] }) {
 export function ChatView() {
     return (
         <SidebarProvider>
-            <ChatLayout chats={initialChatsData} />
+            <ChatLayout />
         </SidebarProvider>
     );
 }

@@ -10,6 +10,7 @@ import { ChatView } from "@/components/chat/chat-view";
 import { StatusView } from "@/components/status-view";
 import { TrendingView } from "@/components/trending-view";
 import { NewsView } from "@/components/news-view";
+import { ChatProvider } from "@/context/chat-context";
 
 type View = "chats" | "status" | "trending" | "news";
 
@@ -55,10 +56,12 @@ export default function Home() {
 
   return (
     <main className="h-dvh w-screen flex p-0 m-0 overflow-hidden bg-background">
-      <MainSidebar activeView={activeView} setActiveView={setActiveView} />
-      <div className="flex-1 h-full flex flex-col">
-          {renderView()}
-      </div>
+      <ChatProvider>
+        <MainSidebar activeView={activeView} setActiveView={setActiveView} />
+        <div className="flex-1 h-full flex flex-col">
+            {renderView()}
+        </div>
+      </ChatProvider>
     </main>
   );
 }

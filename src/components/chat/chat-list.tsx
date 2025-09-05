@@ -21,7 +21,7 @@ import { Input } from "../ui/input";
 
 interface ChatListProps {
   chats: Chat[];
-  selectedChat: Chat;
+  selectedChat: Chat | null;
   onSelectChat: (chat: Chat) => void;
 }
 
@@ -51,7 +51,7 @@ export function ChatList({ chats, selectedChat, onSelectChat }: ChatListProps) {
   };
 
   return (
-    <div className="w-[35%] min-w-[300px] max-w-[500px] h-full flex flex-col bg-card border-r">
+    <div className="w-full h-full flex flex-col bg-card border-r">
       <div className="p-4 border-b h-16 flex items-center justify-between">
         <h2 className="text-xl font-bold">Bhakoli</h2>
         <div className="flex items-center gap-1">
@@ -110,7 +110,7 @@ export function ChatList({ chats, selectedChat, onSelectChat }: ChatListProps) {
                   onClick={() => onSelectChat(chat)}
                   className={cn(
                       "flex items-center w-full p-2 rounded-lg gap-4 transition-colors hover:bg-muted",
-                      selectedChat.id === chat.id && 'bg-muted'
+                      selectedChat?.id === chat.id && 'bg-muted'
                   )}
                 >
                   <Image
