@@ -174,13 +174,13 @@ export function ChatBottombar({ onSendMessage }: ChatBottombarProps) {
                  onChange={(e) => setMessage(e.target.value)}
                  onKeyDown={handleKeyPress}
                  placeholder="Type a message"
-                 className="flex-1 bg-background rounded-2xl p-3 pr-20 text-base resize-none max-h-40 overflow-y-hidden"
+                 className="flex-1 bg-background rounded-2xl p-3 pr-12 text-base resize-none max-h-40 overflow-y-hidden"
              />
              <div className="absolute right-2 bottom-2 flex items-center">
                 <Popover>
                     <PopoverTrigger asChild>
-                         <Button variant="ghost" size="icon" className="h-10 w-10 shrink-0">
-                           <Smile size={24} className="text-muted-foreground" />
+                         <Button variant="ghost" size="icon" className="h-8 w-8 shrink-0">
+                           <Smile size={20} className="text-muted-foreground" />
                          </Button>
                     </PopoverTrigger>
                     <PopoverContent className="w-auto p-2 border bg-card shadow-xl rounded-xl mb-2">
