@@ -8,9 +8,11 @@ import { MessageList } from "./message-list";
 import { ChatTopbar } from "./chat-topbar";
 import { ChatBottombar } from "./chat-bottombar";
 import { users, chats as initialChatsData } from "@/lib/data";
-import { getAssistantResponse, getAudioAction } from "@/app/actions";
+import { getAssistantResponse, getAudioAction, getLinkPreviewAction } from "@/app/actions";
 import { SidebarProvider } from "@/components/ui/sidebar";
 import { useToast } from "@/hooks/use-toast";
+
+const URL_REGEX = /https?:\/\/[^\s/$.?#].[^\s]*/gi;
 
 function ChatLayout({ chats: initialChats }: { chats: ChatType[] }) {
   const [chats, setChats] = React.useState<ChatType[]>(initialChats);
@@ -52,7 +54,8 @@ function ChatLayout({ chats: initialChats }: { chats: ChatType[] }) {
     let textToSend = newMessageText;
 
     if (isVoiceMessage) {
-        const { audio, error } = await getAudioAction(newMessageText);
+        const textForAudio = message.trim() || "Voice message";
+        const { audio, error } = await getAudioAction(textForAudio);
         if (audio) {
             audioSrc = audio;
         } else {
@@ -68,6 +71,19 @@ function ChatLayout({ chats: initialChats }: { chats: ChatType[] }) {
             }
         }
     }
+    
+    // Link Preview Logic
+    const urls = newMessageText.match(URL_REGEX);
+    let linkPreviewData;
+    if (urls && urls.length > 0) {
+      const { preview, error } = await getLinkPreviewAction(urls[0]);
+      if (preview) {
+        linkPreviewData = preview;
+      } else if (error) {
+         console.warn("Failed to generate link preview:", error);
+         // Don't bother user with a toast for link preview failure, just log it.
+      }
+    }
 
 
     const newMessage: Message = {
@@ -75,7 +91,8 @@ function ChatLayout({ chats: initialChats }: { chats: ChatType[] }) {
       sender: currentUser,
       text: textToSend,
       timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-      audioSrc
+      audioSrc,
+      linkPreview: linkPreviewData,
     };
 
     addMessageToChat(selectedChat.id, newMessage);

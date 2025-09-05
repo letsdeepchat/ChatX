@@ -3,6 +3,7 @@
 import { summarizeChatHistory } from "@/ai/flows/summarize-chat-history";
 import { chatWithAssistant } from "@/ai/flows/assistant-chat";
 import { textToSpeech } from "@/ai/flows/text-to-speech";
+import { unfurlLink } from "@/ai/flows/unfurl-link";
 import { z } from "zod";
 
 const summarySchema = z.object({
@@ -67,5 +68,16 @@ export async function getAudioAction(text: string) {
     console.error('Error in getAudioAction:', error);
     const errorMessage = error.message || "An unknown error occurred during audio generation.";
     return { audio: null, error: `Sorry, I couldn't generate audio: ${errorMessage}` };
+  }
+}
+
+export async function getLinkPreviewAction(url: string) {
+  try {
+    const result = await unfurlLink({ url });
+    return { preview: result, error: null };
+  } catch (error: any) {
+    console.error('Error in getLinkPreviewAction:', error);
+    const errorMessage = error.message || "An unknown error occurred during link preview generation.";
+    return { preview: null, error: `Sorry, I couldn't generate a link preview: ${errorMessage}` };
   }
 }

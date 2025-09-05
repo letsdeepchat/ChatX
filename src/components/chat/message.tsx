@@ -16,6 +16,7 @@ import {
 import { Button } from "../ui/button";
 import ReactMarkdown from "react-markdown";
 import { useState, useRef, useEffect } from "react";
+import { LinkPreviewCard } from "./link-preview-card";
 
 interface MessageProps {
   message: MessageType;
@@ -172,6 +173,8 @@ export function Message({
             <ReactMarkdown>{message.text}</ReactMarkdown>
           </div>
         )}
+        
+        {message.linkPreview && <LinkPreviewCard preview={message.linkPreview} />}
 
         <div className={cn(
             "flex items-center gap-1.5 mt-1 justify-end",
@@ -214,7 +217,7 @@ export function Message({
             isCurrentUser ? "-left-24" : "-right-24"
           )}
         >
-          <EmojiPicker onSelect={handleReaction} asChild>
+          <EmojiPicker onSelect={handleReaction}>
             <Button variant="ghost" size="icon" className="h-8 w-8">
               <Smile size={20} />
             </Button>

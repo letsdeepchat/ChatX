@@ -8,6 +8,13 @@ export type User = {
   isTyping?: boolean;
 };
 
+export type LinkPreview = {
+  url: string;
+  title: string;
+  description: string;
+  imageUrl?: string;
+}
+
 export type Message = {
   id: string;
   sender: User;
@@ -16,6 +23,7 @@ export type Message = {
   reactions?: { emoji: string; users: Pick<User, 'id' | 'name'>[] }[];
   isPinned?: boolean;
   audioSrc?: string;
+  linkPreview?: LinkPreview;
 };
 
 export type Chat = {
