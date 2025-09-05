@@ -58,7 +58,7 @@ isGroupMessage,
       className={cn(
         "flex items-start gap-3 group",
         { "justify-end": isCurrentUser },
-        isNextMessageFromSameSender ? "mb-0.5" : "mb-4"
+        isNextMessageFromSameSender ? "mb-0.5" : "mb-2"
       )}
     >
       {!isCurrentUser && (
