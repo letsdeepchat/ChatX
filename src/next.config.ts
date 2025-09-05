@@ -8,6 +8,11 @@ const nextConfig: NextConfig = {
   eslint: {
     ignoreDuringBuilds: true,
   },
+   devIndicators: {
+    allowedDevOrigins: [
+        'https://6000-firebase-studio-1756971114717.cluster-edb2jv34dnhjisxuq5m7l37ccy.cloudworkstations.dev',
+    ]
+  },
   images: {
     remotePatterns: [
       {
