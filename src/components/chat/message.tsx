@@ -1,7 +1,7 @@
 import Image from "next/image";
 import { cn } from "@/lib/utils";
 import type { Message as MessageType, User } from "@/lib/types";
-import { Pin } from "lucide-react";
+import { Pin, Smile } from "lucide-react";
 import { EmojiPicker } from "./emoji-picker";
 import { AnimatePresence, motion } from "framer-motion";
 import {
