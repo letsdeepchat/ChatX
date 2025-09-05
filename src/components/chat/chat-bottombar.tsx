@@ -23,7 +23,16 @@ export function ChatBottombar({ onSendMessage }: ChatBottombarProps) {
   useEffect(() => {
     if (textareaRef.current) {
       textareaRef.current.style.height = "auto";
-      textareaRef.current.style.height = `${textareaRef.current.scrollHeight}px`;
+      const scrollHeight = textareaRef.current.scrollHeight;
+      const maxHeight = parseInt(getComputedStyle(textareaRef.current).maxHeight, 10);
+      
+      textareaRef.current.style.height = `${scrollHeight}px`;
+      
+      if (scrollHeight > maxHeight) {
+        textareaRef.current.style.overflowY = "auto";
+      } else {
+        textareaRef.current.style.overflowY = "hidden";
+      }
     }
   }, [message]);
 
@@ -49,6 +58,10 @@ export function ChatBottombar({ onSendMessage }: ChatBottombarProps) {
     if (message.trim()) {
       onSendMessage(message.trim());
       setMessage("");
+       if (textareaRef.current) {
+        textareaRef.current.style.height = "auto";
+        textareaRef.current.style.overflowY = "hidden";
+      }
     }
   };
 
@@ -161,7 +174,7 @@ export function ChatBottombar({ onSendMessage }: ChatBottombarProps) {
                  onChange={(e) => setMessage(e.target.value)}
                  onKeyDown={handleKeyPress}
                  placeholder="Type a message"
-                 className="flex-1 bg-background rounded-2xl p-3 pr-20 text-base resize-none max-h-40"
+                 className="flex-1 bg-background rounded-2xl p-3 pr-20 text-base resize-none max-h-40 overflow-y-hidden"
              />
              <div className="absolute right-2 bottom-2 flex items-center">
                 <Popover>
