@@ -107,7 +107,7 @@ isGroupMessage,
         <div className="text-sm prose prose-sm dark:prose-invert prose-p:before:content-none prose-p:after:content-none">
           <ReactMarkdown>{message.text}</ReactMarkdown>
         </div>
-        <div className="flex items-center gap-1.5 mt-1 text-xs text-white/70 justify-end">
+        <div className="flex items-center gap-1.5 mt-1 text-white/70 justify-end">
           {message.isPinned && <Pin size={10} className="flex-shrink-0"/>}
           <span>{message.timestamp}</span>
         </div>
@@ -143,7 +143,11 @@ isGroupMessage,
             isCurrentUser ? "-left-20" : "-right-20"
           )}
         >
-          <EmojiPicker onSelect={handleReaction} asChild />
+          <EmojiPicker onSelect={handleReaction} asChild>
+            <Button variant="ghost" size="icon" className="h-8 w-8">
+              <Smile size={20} />
+            </Button>
+          </EmojiPicker>
            <DropdownMenu>
                 <DropdownMenuTrigger asChild>
                     <Button variant="ghost" size="icon" className="h-8 w-8">

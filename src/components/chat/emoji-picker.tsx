@@ -13,28 +13,20 @@ const EMOJIS = ["👍", "❤️", "😂", "😮", "😢", "🙏", "🔥", "🎉"
 interface EmojiPickerProps {
   onSelect: (emoji: string) => void;
   asChild?: boolean;
+  children?: React.ReactNode;
 }
 
-export function EmojiPicker({ onSelect, asChild }: EmojiPickerProps) {
-  const trigger = (
-    <Button variant="ghost" size="icon" className="h-10 w-10 shrink-0">
-        <Smile size={24} className="text-muted-foreground" />
-    </Button>
-  );
-  
+export function EmojiPicker({ onSelect, asChild, children }: EmojiPickerProps) {
   return (
     <Popover>
       <PopoverTrigger asChild={asChild}>
         {asChild ? (
-            <Button variant="ghost" size="icon" className="h-8 w-8">
-              <Smile size={20} />
-            </Button>
-          ) : (
-            <Button variant="ghost" size="icon" className="h-10 w-10 shrink-0">
-              <Smile size={24} className="text-muted-foreground" />
-            </Button>
-          )
-        }
+          children
+        ) : (
+          <Button variant="ghost" size="icon" className="h-10 w-10 shrink-0">
+            <Smile size={24} className="text-muted-foreground" />
+          </Button>
+        )}
       </PopoverTrigger>
       <PopoverContent className="w-auto p-2 border bg-card shadow-xl rounded-xl mb-2">
         <AnimatePresence>
