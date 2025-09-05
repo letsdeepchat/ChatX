@@ -15,6 +15,7 @@ export type Message = {
   timestamp: string;
   reactions?: { emoji: string; users: Pick<User, 'id' | 'name'>[] }[];
   isPinned?: boolean;
+  audioSrc?: string;
 };
 
 export type Chat = {

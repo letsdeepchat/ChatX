@@ -15,7 +15,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Button } from "../ui/button";
 import ReactMarkdown from "react-markdown";
-import { useState } from "react";
+import { useState, useRef, useEffect } from "react";
 
 interface MessageProps {
   message: MessageType;
@@ -27,17 +27,39 @@ interface MessageProps {
   onPinMessage: (message: MessageType) => void;
 }
 
-function VoiceMessagePlayer({ text, isCurrentUser }: { text: string, isCurrentUser: boolean }) {
+function VoiceMessagePlayer({ audioSrc, text, isCurrentUser }: { audioSrc: string, text: string, isCurrentUser: boolean }) {
   const [isPlaying, setIsPlaying] = useState(false);
+  const audioRef = useRef<HTMLAudioElement>(null);
   const duration = text.match(/\(([^)]+)\)/)?.[1] || "0:00";
+
+  const togglePlay = () => {
+    if (audioRef.current) {
+      if (isPlaying) {
+        audioRef.current.pause();
+      } else {
+        audioRef.current.play();
+      }
+      setIsPlaying(!isPlaying);
+    }
+  };
+
+  useEffect(() => {
+    const audio = audioRef.current;
+    const handleEnded = () => setIsPlaying(false);
+    audio?.addEventListener('ended', handleEnded);
+    return () => {
+      audio?.removeEventListener('ended', handleEnded);
+    }
+  }, []);
 
   return (
     <div className="flex items-center gap-3">
+      <audio ref={audioRef} src={audioSrc} />
       <Button
         variant="ghost"
         size="icon"
         className={cn("h-10 w-10 shrink-0 rounded-full", isCurrentUser ? "text-primary-foreground/80 hover:text-primary-foreground" : "text-muted-foreground/80 hover:text-muted-foreground" )}
-        onClick={() => setIsPlaying(!isPlaying)}
+        onClick={togglePlay}
       >
         {isPlaying ? <Pause size={20} /> : <Play size={20} />}
       </Button>
@@ -72,7 +94,7 @@ export function Message({
     onPinMessage(message);
   };
   
-  const isVoiceMessage = message.text.startsWith("Voice Message");
+  const isVoiceMessage = message.text.startsWith("Voice Message") && !!message.audioSrc;
 
   return (
     <motion.div
@@ -144,7 +166,7 @@ export function Message({
         )}
 
         {isVoiceMessage ? (
-          <VoiceMessagePlayer text={message.text} isCurrentUser={isCurrentUser} />
+          <VoiceMessagePlayer text={message.text} isCurrentUser={isCurrentUser} audioSrc={message.audioSrc!} />
         ) : (
           <div className="text-sm prose prose-sm dark:prose-invert prose-p:before:content-none prose-p:after:content-none">
             <ReactMarkdown>{message.text}</ReactMarkdown>
@@ -192,7 +214,7 @@ export function Message({
             isCurrentUser ? "-left-24" : "-right-24"
           )}
         >
-          <EmojiPicker onSelect={handleReaction}>
+          <EmojiPicker onSelect={handleReaction} asChild>
             <Button variant="ghost" size="icon" className="h-8 w-8">
               <Smile size={20} />
             </Button>

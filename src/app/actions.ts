@@ -2,6 +2,7 @@
 
 import { summarizeChatHistory } from "@/ai/flows/summarize-chat-history";
 import { chatWithAssistant } from "@/ai/flows/assistant-chat";
+import { textToSpeech } from "@/ai/flows/text-to-speech";
 import { z } from "zod";
 
 const summarySchema = z.object({
@@ -55,5 +56,15 @@ export async function getAssistantResponse(formData: FormData) {
   } catch (error) {
     console.error('Error in getAssistantResponse:', error);
     return { response: "Sorry, I couldn't generate a response. Please try again." };
+  }
+}
+
+export async function getAudioAction(text: string) {
+  try {
+    const result = await textToSpeech(text);
+    return { audio: result.audio };
+  } catch (error) {
+    console.error('Error in getAudioAction:', error);
+    return { audio: null, error: "Sorry, I couldn't generate audio. Please try again." };
   }
 }

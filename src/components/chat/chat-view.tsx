@@ -8,7 +8,7 @@ import { MessageList } from "./message-list";
 import { ChatTopbar } from "./chat-topbar";
 import { ChatBottombar } from "./chat-bottombar";
 import { users, chats as initialChatsData } from "@/lib/data";
-import { getAssistantResponse } from "@/app/actions";
+import { getAssistantResponse, getAudioAction } from "@/app/actions";
 import { SidebarProvider } from "@/components/ui/sidebar";
 
 function ChatLayout({ chats: initialChats }: { chats: ChatType[] }) {
@@ -42,7 +42,7 @@ function ChatLayout({ chats: initialChats }: { chats: ChatType[] }) {
     });
   }
 
-  const handleSendMessage = async (newMessageText: string) => {
+  const handleSendMessage = async (newMessageText: string, audioSrc?: string) => {
     if (!selectedChat) return;
 
     const newMessage: Message = {
@@ -50,6 +50,7 @@ function ChatLayout({ chats: initialChats }: { chats: ChatType[] }) {
       sender: currentUser,
       text: newMessageText,
       timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+      audioSrc
     };
 
     addMessageToChat(selectedChat.id, newMessage);
@@ -174,7 +175,10 @@ function ChatLayout({ chats: initialChats }: { chats: ChatType[] }) {
                 onUpdateReaction={handleUpdateReaction}
                 onPinMessage={handlePinMessage}
             />
-            <ChatBottombar onSendMessage={handleSendMessage} />
+            <ChatBottombar 
+              onSendMessage={handleSendMessage} 
+              getAudio={getAudioAction}
+            />
             </>
         ) : (
             <div className="flex flex-1 items-center justify-center text-muted-foreground">
