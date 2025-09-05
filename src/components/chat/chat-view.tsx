@@ -10,6 +10,7 @@ import { ChatBottombar } from "./chat-bottombar";
 import { users, chats as initialChatsData } from "@/lib/data";
 import { getAssistantResponse, getAudioAction } from "@/app/actions";
 import { SidebarProvider } from "@/components/ui/sidebar";
+import { useToast } from "@/hooks/use-toast";
 
 function ChatLayout({ chats: initialChats }: { chats: ChatType[] }) {
   const [chats, setChats] = React.useState<ChatType[]>(initialChats);
@@ -17,6 +18,8 @@ function ChatLayout({ chats: initialChats }: { chats: ChatType[] }) {
   const currentUser = users.find(u => u.id === 'user1')!;
   const aiUser = users.find(u => u.id === 'ai')!;
   const [isAiResponding, setIsAiResponding] = React.useState(false);
+  const { toast } = useToast();
+
 
   const handleSelectChat = (chat: ChatType) => {
     setSelectedChat(chat);
@@ -42,8 +45,25 @@ function ChatLayout({ chats: initialChats }: { chats: ChatType[] }) {
     });
   }
 
-  const handleSendMessage = async (newMessageText: string, audioSrc?: string) => {
+  const handleSendMessage = async (newMessageText: string, isVoiceMessage?: boolean) => {
     if (!selectedChat) return;
+
+    let audioSrc: string | undefined = undefined;
+
+    if (isVoiceMessage) {
+        const { audio, error } = await getAudioAction(newMessageText);
+        if (audio) {
+            audioSrc = audio;
+        } else {
+            console.error("Failed to generate audio:", error);
+            toast({
+                title: "Audio Failed",
+                description: "Could not generate voice for the message.",
+                variant: "destructive"
+            });
+        }
+    }
+
 
     const newMessage: Message = {
       id: `msg${Date.now()}`,
@@ -177,7 +197,6 @@ function ChatLayout({ chats: initialChats }: { chats: ChatType[] }) {
             />
             <ChatBottombar 
               onSendMessage={handleSendMessage} 
-              getAudio={getAudioAction}
             />
             </>
         ) : (

@@ -9,11 +9,10 @@ import { EmojiPicker } from "./emoji-picker";
 import { AnimatePresence, motion } from "framer-motion";
 
 interface ChatBottombarProps {
-  onSendMessage: (message: string, audioSrc?: string) => void;
-  getAudio: (text: string) => Promise<{ audio: string | null; error?: string }>;
+  onSendMessage: (message: string, isVoiceMessage?: boolean) => void;
 }
 
-export function ChatBottombar({ onSendMessage, getAudio }: ChatBottombarProps) {
+export function ChatBottombar({ onSendMessage }: ChatBottombarProps) {
   const [message, setMessage] = useState("");
   const [isRecording, setIsRecording] = useState(false);
   const [recordingTime, setRecordingTime] = useState(0);
@@ -69,22 +68,15 @@ export function ChatBottombar({ onSendMessage, getAudio }: ChatBottombarProps) {
   const handleStopRecording = async () => {
     setIsRecording(false);
     if (recordingTime > 0) {
-      setIsSendingAudio(true);
-      const textForAudio = message.trim() || "Voice message";
-      const { audio, error } = await getAudio(textForAudio);
-      
-      const messageText = `Voice Message (${formatTime(recordingTime)})`;
+        setIsSendingAudio(true);
+        // Use typed message for TTS, or a placeholder if empty
+        const textForAudio = message.trim() || "Voice message";
+        const messageText = `Voice Message (${formatTime(recordingTime)})`;
 
-      if (audio) {
-        onSendMessage(messageText, audio);
-      } else {
-        // If audio fails, send the original typed message or the placeholder text
-        const fallbackText = message.trim() ? message.trim() : messageText + ' - Audio failed';
-        onSendMessage(fallbackText);
-        console.error(error);
-      }
-      setMessage('');
-      setIsSendingAudio(false);
+        onSendMessage(messageText, true);
+
+        setMessage('');
+        setIsSendingAudio(false);
     }
   }
 
