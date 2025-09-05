@@ -10,6 +10,9 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { countries } from "@/lib/countries";
+
 
 const GoogleIcon = () => (
     <svg className="mr-2 h-4 w-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="48px" height="48px">
@@ -24,7 +27,8 @@ const GoogleIcon = () => (
 export default function LoginPage() {
   const { user, loading } = useAuth();
   const router = useRouter();
-  const [phoneNumber, setPhoneNumber] = useState("+91 ");
+  const [countryCode, setCountryCode] = useState("+91");
+  const [localPhoneNumber, setLocalPhoneNumber] = useState("");
   const [otp, setOtp] = useState("");
   const [confirmationResult, setConfirmationResult] = useState<ConfirmationResult | null>(null);
   const [error, setError] = useState("");
@@ -48,7 +52,8 @@ export default function LoginPage() {
 
   const handlePhoneSignIn = async () => {
     setError("");
-    if (!phoneNumber.trim()) {
+    const fullPhoneNumber = `${countryCode}${localPhoneNumber}`;
+    if (!localPhoneNumber.trim()) {
         setError("Please enter a phone number.");
         return;
     }
@@ -57,7 +62,7 @@ export default function LoginPage() {
     
     try {
         const appVerifier = window.recaptchaVerifier;
-        const result = await signInWithPhoneNumber(auth, phoneNumber, appVerifier);
+        const result = await signInWithPhoneNumber(auth, fullPhoneNumber, appVerifier);
         setConfirmationResult(result);
     } catch (error: any) {
         setError(error.message);
@@ -139,16 +144,33 @@ export default function LoginPage() {
             {!confirmationResult ? (
                 <div className="space-y-4">
                     <div className="space-y-2">
-                    <Label htmlFor="phone">Phone Number</Label>
-                    <Input
-                        id="phone"
-                        type="tel"
-                        placeholder="e.g. +1 555 555 5555"
-                        value={phoneNumber}
-                        onChange={(e) => setPhoneNumber(e.target.value)}
-                    />
+                      <Label htmlFor="phone">Phone Number</Label>
+                      <div className="flex gap-2">
+                        <Select value={countryCode} onValueChange={setCountryCode}>
+                          <SelectTrigger className="w-[120px]">
+                            <SelectValue placeholder="Country" />
+                          </SelectTrigger>
+                          <SelectContent>
+                            {countries.map(country => (
+                              <SelectItem key={country.code} value={country.dial_code}>
+                                <div className="flex items-center gap-2">
+                                  <span>{country.flag}</span>
+                                  <span>{country.dial_code}</span>
+                                </div>
+                              </SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                        <Input
+                            id="phone"
+                            type="tel"
+                            placeholder="Phone number"
+                            value={localPhoneNumber}
+                            onChange={(e) => setLocalPhoneNumber(e.target.value)}
+                        />
+                      </div>
                     </div>
-                     <Button className="w-full" onClick={handlePhoneSignIn} disabled={!phoneNumber}>
+                     <Button className="w-full" onClick={handlePhoneSignIn} disabled={!localPhoneNumber}>
                         Continue with Phone
                     </Button>
                 </div>
