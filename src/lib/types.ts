@@ -5,6 +5,7 @@ export type User = {
   avatar: string;
   name: string;
   dataAiHint?: string;
+  isTyping?: boolean;
 };
 
 export type Message = {
@@ -25,4 +26,5 @@ export type Chat = {
   groupAvatar?: string;
   dataAiHint?: string;
   pinnedMessage?: Message;
+  unreadCount?: number;
 };

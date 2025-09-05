@@ -22,6 +22,8 @@ import { useAuth } from "@/context/auth-context";
 import { auth } from "@/firebase";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { cn } from "@/lib/utils";
+
 
 interface ChatListProps {
   chats: Chat[];
@@ -40,7 +42,8 @@ export function ChatList({ chats, selectedChat, onSelectChat }: ChatListProps) {
     return {
       name: chat.isGroup ? chat.groupName : otherUser?.name,
       avatar: chat.isGroup ? chat.groupAvatar : otherUser?.avatar,
-      aiHint: chat.isGroup ? chat.dataAiHint : otherUser?.dataAiHint
+      aiHint: chat.isGroup ? chat.dataAiHint : otherUser?.dataAiHint,
+      unreadCount: chat.unreadCount,
     };
   };
   
@@ -89,14 +92,14 @@ export function ChatList({ chats, selectedChat, onSelectChat }: ChatListProps) {
             </DropdownMenu>
         </div>
       </SidebarHeader>
-       <div className="p-2 border-b">
+       <div className="p-4 border-b space-y-4">
          <div className="relative">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" size={16} />
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" size={20} />
               <SidebarInput placeholder="Search or start a new chat" className="pl-10 bg-card h-9 rounded-full" />
           </div>
-          <div className="flex items-center gap-2 mt-2">
+          <div className="flex items-center gap-2">
             {filters.map(filter => (
-                <Button key={filter} variant={activeFilter === filter ? 'secondary': 'ghost'} size="sm" className="rounded-full h-8" onClick={() => setActiveFilter(filter)}>
+                <Button key={filter} variant={activeFilter === filter ? 'secondary': 'ghost'} size="sm" className="rounded-full h-8 px-3" onClick={() => setActiveFilter(filter)}>
                     {filter}
                 </Button>
             ))}
@@ -108,11 +111,11 @@ export function ChatList({ chats, selectedChat, onSelectChat }: ChatListProps) {
             const details = getChatDetails(chat);
             const lastMessage = chat.messages[chat.messages.length - 1];
             return (
-              <SidebarMenuItem key={chat.id}>
+              <SidebarMenuItem key={chat.id} className={cn(selectedChat.id === chat.id && 'bg-accent mx-2 rounded-lg')}>
                 <SidebarMenuButton
                   onClick={() => onSelectChat(chat)}
                   isActive={selectedChat.id === chat.id}
-                  className="justify-start h-auto py-3 px-2"
+                  className={cn("justify-start h-auto py-3 px-2", selectedChat.id === chat.id && 'bg-accent hover:bg-accent')}
                 >
                   <Image
                     src={details.avatar || ""}
@@ -128,8 +131,13 @@ export function ChatList({ chats, selectedChat, onSelectChat }: ChatListProps) {
                       {lastMessage.text}
                     </p>
                   </div>
-                  <div className="flex flex-col items-end text-xs text-muted-foreground self-start mt-0.5 space-y-1.5">
-                     <span>{lastMessage.timestamp}</span>
+                  <div className="flex flex-col items-end text-xs self-start mt-1 space-y-1.5">
+                     <span className={cn("font-medium", details.unreadCount ? 'text-green-500' : 'text-muted-foreground' )}>{lastMessage.timestamp}</span>
+                      {details.unreadCount ? (
+                          <span className="w-5 h-5 bg-green-500 text-white flex items-center justify-center rounded-full text-[11px] font-bold">
+                              {details.unreadCount}
+                          </span>
+                      ): <div className="w-5 h-5"/>}
                   </div>
                 </SidebarMenuButton>
               </SidebarMenuItem>
