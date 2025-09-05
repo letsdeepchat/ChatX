@@ -54,7 +54,7 @@ function ChatLayout({ chats: initialChats }: { chats: ChatType[] }) {
     let textToSend = newMessageText;
 
     if (isVoiceMessage) {
-        const textForAudio = message.trim() || "Voice message";
+        const textForAudio = newMessageText.trim() || "Voice message";
         const { audio, error } = await getAudioAction(textForAudio);
         if (audio) {
             audioSrc = audio;
@@ -78,7 +78,7 @@ function ChatLayout({ chats: initialChats }: { chats: ChatType[] }) {
     if (urls && urls.length > 0) {
       const { preview, error } = await getLinkPreviewAction(urls[0]);
       if (preview) {
-        linkPreviewData = preview;
+        linkPreviewData = { ...preview, url: urls[0] };
       } else if (error) {
          console.warn("Failed to generate link preview:", error);
          // Don't bother user with a toast for link preview failure, just log it.
