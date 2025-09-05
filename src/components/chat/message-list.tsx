@@ -35,7 +35,7 @@ export function MessageList({ messages, selectedChat, currentUser, isAiRespondin
   }
 
   return (
-    <div className="flex-1 bg-background relative overflow-y-auto">
+    <div className="flex-1 relative overflow-y-auto" style={{ backgroundColor: 'hsl(var(--chat-background))' }}>
       <div className="absolute inset-0 bg-contain bg-center opacity-5" style={{ backgroundImage: "url(/background.png)" }} />
       <div className="relative z-10 h-full flex flex-col">
         <AnimatePresence>

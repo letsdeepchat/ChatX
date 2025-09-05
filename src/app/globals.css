@@ -4,9 +4,9 @@
 
 @layer base {
   :root {
-    --background: 220 13% 91%;
+    --background: 0 0% 100%;
     --foreground: 240 10% 3.9%;
-    --card: 0 0% 100%;
+    --card: 240 4.8% 95.9%;
     --card-foreground: 240 10% 3.9%;
     --popover: 0 0% 100%;
     --popover-foreground: 240 10% 3.9%;
@@ -39,11 +39,12 @@
     --sidebar-ring: 287 100% 50%;
 
     --font-size-base: 14px;
+    --chat-background: 220 13% 91%;
   }
   .dark {
     --background: 240 4% 10%; /* Dark Gray */
     --foreground: 0 0% 98%;
-    --card: 240 4% 13%;
+    --card: 240 3.7% 15.9%;
     --card-foreground: 0 0% 98%;
     --popover: 240 4% 10%;
     --popover-foreground: 0 0% 98%;
@@ -68,6 +69,7 @@
     --sidebar-accent-foreground: 0 0% 98%;
     --sidebar-border: 240 4% 20%;
     --sidebar-ring: 287 100% 50%;
+    --chat-background: 240 4% 10%;
   }
 }
 
