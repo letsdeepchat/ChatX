@@ -60,7 +60,7 @@ export function MessageList({ messages, selectedChat, currentUser, isAiRespondin
           )}
         </AnimatePresence>
         <ScrollArea className="flex-1" viewportRef={scrollAreaViewportRef}>
-          <div className="p-4 space-y-0.5">
+          <div className="p-4 space-y-2.5">
             <AnimatePresence>
               {messages.map((message, index) => (
                 <Message
