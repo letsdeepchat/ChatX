@@ -59,7 +59,7 @@ const textToSpeechFlow = ai.defineFlow(
   },
   async (query) => {
     const {media} = await ai.generate({
-      model: googleAI.model('tts-1'),
+      model: 'googleai/tts-1',
       config: {
         responseModalities: ['AUDIO'],
         speechConfig: {
