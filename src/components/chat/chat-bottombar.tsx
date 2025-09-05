@@ -70,12 +70,17 @@ export function ChatBottombar({ onSendMessage, getAudio }: ChatBottombarProps) {
     setIsRecording(false);
     if (recordingTime > 0) {
       setIsSendingAudio(true);
-      const lastMessage = message || 'Voice message';
-      const { audio, error } = await getAudio(lastMessage);
+      const textForAudio = message.trim() || "Voice message";
+      const { audio, error } = await getAudio(textForAudio);
+      
+      const messageText = `Voice Message (${formatTime(recordingTime)})`;
+
       if (audio) {
-        onSendMessage(`Voice Message (${formatTime(recordingTime)})`, audio);
+        onSendMessage(messageText, audio);
       } else {
-        onSendMessage(`Voice Message (${formatTime(recordingTime)}) - Audio failed`);
+        // If audio fails, send the original typed message or the placeholder text
+        const fallbackText = message.trim() ? message.trim() : messageText + ' - Audio failed';
+        onSendMessage(fallbackText);
         console.error(error);
       }
       setMessage('');
@@ -131,7 +136,7 @@ export function ChatBottombar({ onSendMessage, getAudio }: ChatBottombarProps) {
           >
             <Popover>
               <PopoverTrigger asChild>
-                <Button variant="ghost" size="icon" className="h-10 w-10 shrink-0">
+                <Button variant="ghost" size="icon" className="h-12 w-12 shrink-0">
                   <Plus size={24} className="text-muted-foreground" />
                 </Button>
               </PopoverTrigger>
@@ -158,7 +163,16 @@ export function ChatBottombar({ onSendMessage, getAudio }: ChatBottombarProps) {
                  className="flex-1 bg-background h-12 rounded-full px-5 pr-12 text-base"
              />
              <div className="absolute right-2 top-1/2 -translate-y-1/2 flex items-center">
-                 <EmojiPicker onSelect={handleEmojiSelect} />
+                <Popover>
+                    <PopoverTrigger asChild>
+                         <Button variant="ghost" size="icon" className="h-10 w-10 shrink-0">
+                           <Smile size={24} className="text-muted-foreground" />
+                         </Button>
+                    </PopoverTrigger>
+                    <PopoverContent className="w-auto p-2 border bg-card shadow-xl rounded-xl mb-2">
+                       <EmojiPicker onSelect={handleEmojiSelect} />
+                    </PopoverContent>
+                </Popover>
              </div>
            </div>
              {message.trim() ? (
