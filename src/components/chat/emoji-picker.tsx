@@ -17,17 +17,17 @@ interface EmojiPickerProps {
 }
 
 export function EmojiPicker({ onSelect, asChild, children }: EmojiPickerProps) {
+  const triggerContent = asChild ? (
+    children
+  ) : (
+    <Button variant="ghost" size="icon" className="h-10 w-10 shrink-0">
+      <Smile size={24} className="text-muted-foreground" />
+    </Button>
+  );
+
   return (
     <Popover>
-      <PopoverTrigger asChild={asChild}>
-        {asChild ? (
-          children
-        ) : (
-          <Button variant="ghost" size="icon" className="h-10 w-10 shrink-0">
-            <Smile size={24} className="text-muted-foreground" />
-          </Button>
-        )}
-      </PopoverTrigger>
+      <PopoverTrigger asChild={asChild}>{triggerContent}</PopoverTrigger>
       <PopoverContent className="w-auto p-2 border bg-card shadow-xl rounded-xl mb-2">
         <AnimatePresence>
           <motion.div 
