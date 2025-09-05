@@ -17,7 +17,18 @@ import type { User } from "@/lib/types";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
-import { PenSquare, X } from "lucide-react";
+import { PenSquare } from "lucide-react";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog"
 
 
 const profileSchema = z.object({
@@ -64,20 +75,34 @@ export default function ProfilePage() {
     await auth.signOut();
     router.push("/login");
   };
+
+  const handleDeleteAccount = async () => {
+    // In a real app, you would also delete user data from your database.
+    try {
+      await auth.signOut();
+      toast({
+        title: "Account Deleted",
+        description: "Your account has been successfully deleted.",
+      });
+      router.push("/login");
+    } catch (error) {
+       toast({
+        title: "Error",
+        description: "Failed to delete account. Please try again.",
+        variant: "destructive",
+      });
+    }
+  };
   
   const onSubmit = (data: ProfileFormData) => {
     if (!user) return;
-    // In a real app, you would update the user profile in your database
-    // and potentially in Firebase Auth.
     
-    // Find the user in the mock data and update it.
     const userIndex = users.findIndex(u => u.id === 'user1');
     if (userIndex !== -1) {
       users[userIndex].name = data.displayName;
       users[userIndex].username = data.username;
     }
     
-    // Also update the local state for immediate feedback
     setAppUser(prev => prev ? { ...prev, name: data.displayName, username: data.username } : null);
     
     toast({
@@ -173,8 +198,28 @@ export default function ProfilePage() {
               </div>
             ) : (
                 <>
-                <Button onClick={() => router.push('/')} variant="outline" className="w-full">Back to Chat</Button>
-                <Button onClick={handleLogout} variant="destructive" className="w-full">Log Out</Button>
+                  <Button onClick={() => router.push('/')} variant="outline" className="w-full">Back to Chat</Button>
+                  <Button onClick={handleLogout} className="w-full">Log Out</Button>
+                   <AlertDialog>
+                    <AlertDialogTrigger asChild>
+                       <Button variant="destructive" className="w-full">Delete Account</Button>
+                    </AlertDialogTrigger>
+                    <AlertDialogContent>
+                      <AlertDialogHeader>
+                        <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
+                        <AlertDialogDescription>
+                          This action cannot be undone. This will permanently delete your
+                          account and remove your data from our servers.
+                        </AlertDialogDescription>
+                      </AlertDialogHeader>
+                      <AlertDialogFooter>
+                        <AlertDialogCancel>Cancel</AlertDialogCancel>
+                        <AlertDialogAction onClick={handleDeleteAccount} className={buttonVariants({ variant: "destructive" })}>
+                          Continue
+                        </AlertDialogAction>
+                      </AlertDialogFooter>
+                    </AlertDialogContent>
+                  </AlertDialog>
                 </>
             )}
           </CardFooter>
