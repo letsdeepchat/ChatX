@@ -58,7 +58,6 @@ isGroupMessage,
       className={cn(
         "flex items-start gap-3 group",
         { "justify-end": isCurrentUser },
-        isNextMessageFromSameSender ? "mb-0.5" : "mb-2"
       )}
     >
       {!isCurrentUser && (
@@ -144,7 +143,7 @@ isGroupMessage,
             isCurrentUser ? "-left-20" : "-right-20"
           )}
         >
-          <EmojiPicker onSelect={handleReaction} />
+          <EmojiPicker onSelect={handleReaction} asChild />
            <DropdownMenu>
                 <DropdownMenuTrigger asChild>
                     <Button variant="ghost" size="icon" className="h-8 w-8">

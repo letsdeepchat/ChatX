@@ -3,7 +3,9 @@
 import React from "react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { Paperclip, Mic, SendHorizonal, Smile, Plus } from "lucide-react";
+import { Paperclip, Mic, SendHorizonal, Smile, Plus, Camera, File, Image as ImageIcon } from "lucide-react";
+import { Popover, PopoverContent, PopoverTrigger } from "../ui/popover";
+import { EmojiPicker } from "./emoji-picker";
 
 interface ChatBottombarProps {
   onSendMessage: (message: string) => void;
@@ -25,6 +27,10 @@ export function ChatBottombar({ onSendMessage }: ChatBottombarProps) {
       handleSend();
     }
   };
+  
+  const handleEmojiSelect = (emoji: string) => {
+    setMessage(prev => prev + emoji);
+  }
 
   return (
     <div className="p-4 bg-card flex items-center gap-4 border-t">
@@ -42,12 +48,27 @@ export function ChatBottombar({ onSendMessage }: ChatBottombarProps) {
             className="flex-1 bg-background h-12 rounded-full px-5 pr-24 text-base"
         />
         <div className="absolute right-2 top-1/2 -translate-y-1/2 flex items-center gap-1">
-          <Button variant="ghost" size="icon" className="h-10 w-10 shrink-0">
-              <Smile size={24} className="text-muted-foreground" />
-          </Button>
-          <Button variant="ghost" size="icon" className="h-10 w-10 shrink-0">
-              <Paperclip size={24} className="text-muted-foreground" />
-          </Button>
+          <EmojiPicker onSelect={handleEmojiSelect} />
+           <Popover>
+              <PopoverTrigger asChild>
+                <Button variant="ghost" size="icon" className="h-10 w-10 shrink-0">
+                    <Paperclip size={24} className="text-muted-foreground" />
+                </Button>
+              </PopoverTrigger>
+              <PopoverContent className="w-auto p-2 mb-2">
+                <div className="flex flex-col gap-2">
+                  <Button variant="ghost" className="justify-start gap-2">
+                    <ImageIcon size={20} /> Photo or Video
+                  </Button>
+                  <Button variant="ghost" className="justify-start gap-2">
+                    <File size={20} /> Document
+                  </Button>
+                   <Button variant="ghost" className="justify-start gap-2">
+                    <Camera size={20} /> Camera
+                  </Button>
+                </div>
+              </PopoverContent>
+            </Popover>
         </div>
       </div>
         {message.trim() ? (

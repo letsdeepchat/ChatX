@@ -8,24 +8,38 @@ import { Button } from "@/components/ui/button";
 import { Smile } from "lucide-react";
 import { AnimatePresence, motion } from "framer-motion";
 
-const EMOJIS = ["👍", "❤️", "😂", "😮", "😢", "🙏", "🔥", "🎉"];
+const EMOJIS = ["👍", "❤️", "😂", "😮", "😢", "🙏", "🔥", "🎉", "😊", "🤔", "🙌", "💯"];
 
 interface EmojiPickerProps {
   onSelect: (emoji: string) => void;
+  asChild?: boolean;
 }
 
-export function EmojiPicker({ onSelect }: EmojiPickerProps) {
+export function EmojiPicker({ onSelect, asChild }: EmojiPickerProps) {
+  const trigger = (
+    <Button variant="ghost" size="icon" className="h-10 w-10 shrink-0">
+        <Smile size={24} className="text-muted-foreground" />
+    </Button>
+  );
+  
   return (
     <Popover>
-      <PopoverTrigger asChild>
-        <Button variant="ghost" size="icon" className="h-8 w-8">
-          <Smile size={20} />
-        </Button>
+      <PopoverTrigger asChild={asChild}>
+        {asChild ? (
+            <Button variant="ghost" size="icon" className="h-8 w-8">
+              <Smile size={20} />
+            </Button>
+          ) : (
+            <Button variant="ghost" size="icon" className="h-10 w-10 shrink-0">
+              <Smile size={24} className="text-muted-foreground" />
+            </Button>
+          )
+        }
       </PopoverTrigger>
-      <PopoverContent className="w-auto p-1 border-0 bg-card shadow-xl rounded-full">
+      <PopoverContent className="w-auto p-2 border bg-card shadow-xl rounded-xl mb-2">
         <AnimatePresence>
           <motion.div 
-            className="flex gap-1"
+            className="grid grid-cols-6 gap-1"
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: 10 }}
@@ -35,12 +49,12 @@ export function EmojiPicker({ onSelect }: EmojiPickerProps) {
                 key={emoji}
                 initial={{ opacity: 0, scale: 0.5 }}
                 animate={{ opacity: 1, scale: 1 }}
-                transition={{ delay: index * 0.05 }}
+                transition={{ delay: index * 0.02 }}
               >
                 <Button
                   variant="ghost"
                   size="icon"
-                  className="text-lg hover:bg-accent/50 rounded-full"
+                  className="text-2xl hover:bg-accent/50 rounded-full w-10 h-10"
                   onClick={() => onSelect(emoji)}
                 >
                   {emoji}
