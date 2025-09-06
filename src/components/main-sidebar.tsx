@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useAuth } from "@/context/auth-context";
 import { Button } from "@/components/ui/button";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
-import { MessageCircle, CircleDot, Users, Newspaper, Settings } from "lucide-react";
+import { MessageCircle, CircleDot, Users, Newspaper, Settings, MapPin, Moon, Sun } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { ThemeToggle } from "./theme-toggle";
 
@@ -55,9 +55,19 @@ export function MainSidebar({ activeView, setActiveView }: MainSidebarProps) {
                             </TooltipContent>
                         </Tooltip>
                     ))}
+                    <ThemeToggle />
                 </div>
                 <div className="flex flex-col items-center gap-4">
-                     <ThemeToggle />
+                     <Tooltip>
+                        <TooltipTrigger asChild>
+                            <Button variant="ghost" size="icon" className="h-10 w-10">
+                                <MapPin size={22} />
+                            </Button>
+                        </TooltipTrigger>
+                        <TooltipContent side="right">
+                            <p>Map</p>
+                        </TooltipContent>
+                     </Tooltip>
                      <Tooltip>
                          <TooltipTrigger asChild>
                              <Link href="/profile">
