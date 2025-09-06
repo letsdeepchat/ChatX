@@ -68,24 +68,26 @@ export function MainSidebar({ activeView, setActiveView }: MainSidebarProps) {
                             <p>Map</p>
                         </TooltipContent>
                      </Tooltip>
-                     <Tooltip>
-                         <TooltipTrigger asChild>
-                             <Link href="/profile">
-                                <Button variant="ghost" size="icon" className="h-10 w-10">
-                                    <Settings size={22} />
-                                </Button>
-                            </Link>
-                         </TooltipTrigger>
-                         <TooltipContent side="right">
-                            <p>Settings</p>
-                        </TooltipContent>
-                     </Tooltip>
-                     <Link href="/profile">
-                        <Avatar className="w-10 h-10 cursor-pointer">
-                            <AvatarImage src={user?.photoURL || ""} alt={user?.displayName || "User"} />
-                            <AvatarFallback>{user?.displayName?.charAt(0) || 'U'}</AvatarFallback>
-                        </Avatar>
-                    </Link>
+                    <div className="flex flex-col items-center gap-4">
+                        <Tooltip>
+                             <TooltipTrigger asChild>
+                                 <Link href="/profile">
+                                    <Button variant="ghost" size="icon" className="h-10 w-10">
+                                        <Settings size={22} />
+                                    </Button>
+                                </Link>
+                             </TooltipTrigger>
+                             <TooltipContent side="right">
+                                <p>Settings</p>
+                            </TooltipContent>
+                         </Tooltip>
+                         <Link href="/profile">
+                            <Avatar className="w-10 h-10 cursor-pointer">
+                                <AvatarImage src={user?.photoURL || ""} alt={user?.displayName || "User"} />
+                                <AvatarFallback>{user?.displayName?.charAt(0) || 'U'}</AvatarFallback>
+                            </Avatar>
+                        </Link>
+                    </div>
                 </div>
             </div>
         </TooltipProvider>
