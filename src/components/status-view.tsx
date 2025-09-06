@@ -10,9 +10,11 @@ import { useState } from "react";
 import type { StatusUpdate } from "@/lib/types";
 import { StatusDisplay } from "./status-display";
 import { AnimatePresence, motion } from "framer-motion";
+import { useRouter } from "next/navigation";
 
 export function StatusView() {
     const { user } = useAuth();
+    const router = useRouter();
     const [statusUpdates, setStatusUpdates] = useState(initialStatusUpdates);
     const [selectedStatus, setSelectedStatus] = useState<StatusUpdate | null>(null);
 
@@ -27,9 +29,7 @@ export function StatusView() {
     };
     
   const handleAddStoryClick = () => {
-    // This would typically open a file picker or camera.
-    // For now, it can just log a message or show an alert.
-    alert("This would open the story creation UI!");
+    router.push('/new-group');
   }
 
 
