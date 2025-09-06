@@ -81,11 +81,16 @@
     @apply bg-background text-foreground;
     font-size: var(--font-size-base);
   }
-  .prose {
+  .prose-user-message {
     color: #0b0c0c;
-    max-width: 65ch;
   }
-  .dark .prose {
-    color: #0b0c0c;
+  .prose-friend-message {
+    color: hsl(var(--card-foreground));
+  }
+  .dark .prose-friend-message {
+     color: hsl(var(--foreground));
+  }
+  .prose {
+    max-width: 65ch;
   }
 }
