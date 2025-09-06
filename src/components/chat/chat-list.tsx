@@ -18,6 +18,7 @@ import { useRouter } from "next/navigation";
 import { useState, useMemo } from "react";
 import { cn } from "@/lib/utils";
 import { Input } from "../ui/input";
+import { ScrollArea, ScrollBar } from "../ui/scroll-area";
 
 
 interface ChatListProps {
@@ -134,13 +135,16 @@ export function ChatList({ chats, selectedChat, onSelectChat, onCreateChat }: Ch
               />
           </div>
           {!searchQuery && (
-            <div className="flex items-center gap-2 flex-wrap">
-              {filters.map(filter => (
-                  <Button key={filter} variant={activeFilter === filter ? 'secondary': 'ghost'} size="sm" className="rounded-full h-8 px-3" onClick={() => setActiveFilter(filter)}>
-                      {filter}
-                  </Button>
-              ))}
-            </div>
+             <ScrollArea className="w-full whitespace-nowrap">
+                <div className="flex items-center gap-2 pb-2">
+                    {filters.map(filter => (
+                        <Button key={filter} variant={activeFilter === filter ? 'secondary': 'ghost'} size="sm" className="rounded-full h-8 px-3" onClick={() => setActiveFilter(filter)}>
+                            {filter}
+                        </Button>
+                    ))}
+                </div>
+                <ScrollBar orientation="horizontal" className="h-0" />
+            </ScrollArea>
           )}
        </div>
       <div className="flex-1 overflow-y-auto">
