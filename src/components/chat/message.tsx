@@ -171,7 +171,10 @@ export function Message({
         {isVoiceMessage ? (
           <VoiceMessagePlayer text={message.text} isCurrentUser={isCurrentUser} audioSrc={message.audioSrc!} />
         ) : (
-          <div className={cn("text-sm prose prose-sm dark:prose-invert prose-p:before:content-none prose-p:after:content-none prose-p:m-0", isCurrentUser ? 'prose-user-message' : 'prose-friend-message')}>
+          <div className={cn(
+            "text-sm prose prose-sm prose-p:before:content-none prose-p:after:content-none prose-p:m-0", 
+            isCurrentUser ? 'prose-user-message' : 'prose-friend-message dark:prose-invert'
+          )}>
             <ReactMarkdown remarkPlugins={[remarkGfm]}>{message.text}</ReactMarkdown>
           </div>
         )}
