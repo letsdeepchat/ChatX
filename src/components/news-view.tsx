@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState, useEffect } from "react";
@@ -13,6 +14,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { ScrollArea } from "./ui/scroll-area";
 
 function NewsSummaryModal({ article, open, onOpenChange }: { article: NewsArticle | null, open: boolean, onOpenChange: (open: boolean) => void }) {
     const [summary, setSummary] = useState('');
@@ -104,9 +106,10 @@ export function NewsView() {
                         The latest stories from the world of tech and beyond.
                     </CardDescription>
                 </CardHeader>
-                <CardContent>
+                <CardContent className="max-h-[500px] overflow-hidden">
+                   <ScrollArea className="h-full">
                     {loading ? (
-                         <ul className="space-y-4">
+                         <ul className="space-y-4 pr-4">
                             {Array.from({ length: 10 }).map((_, index) => (
                                 <li key={index} className="space-y-2 border-b pb-2">
                                      <Skeleton className="h-5 w-3/4" />
@@ -117,7 +120,7 @@ export function NewsView() {
                     ) : error ? (
                         <p className="text-destructive text-center">{error}</p>
                     ) : (
-                        <ul className="space-y-4">
+                        <ul className="space-y-4 pr-4">
                             {news.map((item) => (
                                 <li key={item.id} className="flex items-center justify-between group border-b pb-2 cursor-pointer" onClick={() => handleArticleClick(item)}>
                                     <div className="flex-1">
@@ -132,6 +135,7 @@ export function NewsView() {
                             ))}
                         </ul>
                     )}
+                   </ScrollArea>
                 </CardContent>
             </Card>
             <NewsSummaryModal article={selectedArticle} open={isModalOpen} onOpenChange={setIsModalOpen} />
