@@ -118,19 +118,23 @@ export function TrendingView({ isSidebarOpen, toggleSidebar }: ViewProps) {
   return (
     <div className="flex h-full w-full items-center justify-center bg-background p-4">
       <Card className="w-full max-w-md h-full flex flex-col">
-        <CardHeader className="flex flex-row items-center gap-2">
-            {!isSidebarOpen && <Button variant="ghost" size="icon" onClick={toggleSidebar}><Menu size={20} /></Button>}
+        <div className="p-4 border-b flex items-center gap-4">
+            {!isSidebarOpen && (
+                <Button variant="ghost" size="icon" className="h-9 w-9" onClick={toggleSidebar}>
+                    <Menu size={20} />
+                </Button>
+            )}
             <div className="flex-1">
-                <CardTitle className="text-xl font-bold flex items-center gap-2">
+                <h2 className="text-xl font-bold flex items-center gap-2">
                     <Hash size={20} />
                     Top 10 Trending Hashtags on X
-                </CardTitle>
-                <CardDescription>
+                </h2>
+                <p className="text-sm text-muted-foreground">
                 What the world is talking about right now.
-                </CardDescription>
+                </p>
             </div>
-        </CardHeader>
-        <CardContent className="flex-1 overflow-auto">
+        </div>
+        <CardContent className="flex-1 overflow-auto p-4">
           <ScrollArea className="h-full">
             {loading ? (
               <ul className="space-y-4 pr-4">
