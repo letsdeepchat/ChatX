@@ -15,7 +15,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 import type { Chat, User } from "@/lib/types";
-import { useState } from "react";
+import { useState, useRef } from "react";
 import { Input } from "../ui/input";
 import { useToast } from "@/hooks/use-toast";
 import {
@@ -47,6 +47,7 @@ export function GroupInfoPanel({ isOpen, onClose, chat, currentUser, onMemberAct
   const [isEditing, setIsEditing] = useState(false);
   const [groupName, setGroupName] = useState(chat.groupName || '');
   const [groupAvatar, setGroupAvatar] = useState(chat.groupAvatar || '');
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   const isCurrentUserAdmin = chat.admins?.includes(currentUser.id) ?? false;
   
@@ -67,10 +68,20 @@ export function GroupInfoPanel({ isOpen, onClose, chat, currentUser, onMemberAct
   }
 
   const handleAvatarChange = () => {
-    toast({
-        title: "Feature coming soon!",
-        description: "Custom group avatar uploads will be available in a future update."
-    })
+    if (fileInputRef.current) {
+        fileInputRef.current.click();
+    }
+  }
+
+  const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (file) {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+            setGroupAvatar(e.target?.result as string);
+        };
+        reader.readAsDataURL(file);
+    }
   }
 
   return (
@@ -80,6 +91,7 @@ export function GroupInfoPanel({ isOpen, onClose, chat, currentUser, onMemberAct
           <SheetTitle>Group Info</SheetTitle>
         </SheetHeader>
         <div className="flex flex-col items-center p-6 border-b">
+            <input type="file" ref={fileInputRef} onChange={handleFileChange} className="hidden" accept="image/*" />
             <div className="relative mb-4">
                 <Avatar className="w-24 h-24">
                     <AvatarImage src={groupAvatar} data-ai-hint={chat.dataAiHint}/>

@@ -3,7 +3,7 @@
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useState, useRef } from "react";
 import type { User, Chat } from "@/lib/types";
 import { users } from "@/lib/data";
 import { useAuth } from "@/context/auth-context";
@@ -21,6 +21,7 @@ export default function NewGroupPage() {
     const { user: currentUser } = useAuth();
     const { setChats, setSelectedChat } = useChat();
     const { toast } = useToast();
+    const fileInputRef = useRef<HTMLInputElement>(null);
 
     const [step, setStep] = useState(1);
     const [selectedUsers, setSelectedUsers] = useState<User[]>([]);
@@ -44,12 +45,22 @@ export default function NewGroupPage() {
     }
     
     const handleAvatarChange = () => {
-        // This would typically open a file picker
-        toast({
-            title: "Feature coming soon!",
-            description: "Custom group avatar uploads will be available in a future update."
-        })
+        if (fileInputRef.current) {
+            fileInputRef.current.click();
+        }
     }
+    
+    const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+        const file = event.target.files?.[0];
+        if (file) {
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                setGroupAvatar(e.target?.result as string);
+            };
+            reader.readAsDataURL(file);
+        }
+    }
+
 
     const handleCreateGroup = () => {
         if (groupName.trim() && selectedUsers.length > 0 && currentUser) {
@@ -96,6 +107,7 @@ export default function NewGroupPage() {
                     </div>
                 </CardHeader>
                 <CardContent className="space-y-4">
+                    <input type="file" ref={fileInputRef} onChange={handleFileChange} className="hidden" accept="image/*" />
                     <div className="flex items-center gap-4">
                          <div className="relative">
                             <Avatar className="w-20 h-20">
