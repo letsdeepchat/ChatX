@@ -55,7 +55,7 @@ export default function MapPage() {
                 });
             } catch (err: any) {
                 // Check if the user cancelled the share action.
-                if (err.name === 'AbortError') {
+                if (err.name === 'AbortError' || err.name === 'NotAllowedError') {
                    // Do nothing if user cancels.
                    return;
                 }
