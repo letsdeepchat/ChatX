@@ -117,8 +117,19 @@ export default function MapPage() {
                             </Alert>
                         )}
                         {position && (
-                            <div className="p-4 border rounded-lg bg-muted/50 text-center">
-                                <p className="font-mono text-sm">{position.lat.toFixed(6)}, {position.lng.toFixed(6)}</p>
+                            <div className="relative w-full h-48 rounded-lg overflow-hidden">
+                                <Image 
+                                    src="https://picsum.photos/seed/map/600/400" 
+                                    alt="Map" 
+                                    fill
+                                    className="object-cover"
+                                    data-ai-hint="book"
+                                />
+                                <div className="absolute inset-0 bg-black/50 flex items-center justify-center">
+                                     <div className="p-4 border rounded-lg bg-background/80 backdrop-blur-sm text-center">
+                                        <p className="font-mono text-sm">{position.lat.toFixed(6)}, {position.lng.toFixed(6)}</p>
+                                    </div>
+                                </div>
                             </div>
                         )}
                          <div className="flex gap-2">

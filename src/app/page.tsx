@@ -85,7 +85,7 @@ export default function Home() {
       case "chats":
         return <ChatView ref={chatViewRef} {...props} />;
       case "status":
-        return <StatusView {...props} statusUpdates={statusUpdates} setStatusUpdates={setStatusUpdates} addStory={addStory} />;
+        return <StatusView {...props} />;
       case "trending":
         return <TrendingView {...props} />;
       case "news":
