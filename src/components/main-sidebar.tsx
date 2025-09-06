@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useAuth } from "@/context/auth-context";
 import { Button } from "@/components/ui/button";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
-import { MessageCircle, CircleDot, Users, Newspaper, Settings, MapPin, Moon, Sun } from "lucide-react";
+import { MessageCircle, CircleDot, Users, Newspaper, Settings, MapPin, BrainCircuit } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { ThemeToggle } from "./theme-toggle";
 
@@ -68,26 +68,34 @@ export function MainSidebar({ activeView, setActiveView }: MainSidebarProps) {
                             <p>Map</p>
                         </TooltipContent>
                      </Tooltip>
-                    <div className="flex flex-col items-center gap-4">
-                        <Tooltip>
-                             <TooltipTrigger asChild>
-                                 <Link href="/profile">
-                                    <Button variant="ghost" size="icon" className="h-10 w-10">
-                                        <Settings size={22} />
-                                    </Button>
-                                </Link>
-                             </TooltipTrigger>
-                             <TooltipContent side="right">
-                                <p>Settings</p>
-                            </TooltipContent>
-                         </Tooltip>
-                         <Link href="/profile">
-                            <Avatar className="w-10 h-10 cursor-pointer">
-                                <AvatarImage src={user?.photoURL || ""} alt={user?.displayName || "User"} />
-                                <AvatarFallback>{user?.displayName?.charAt(0) || 'U'}</AvatarFallback>
-                            </Avatar>
-                        </Link>
-                    </div>
+                      <Tooltip>
+                        <TooltipTrigger asChild>
+                            <Button variant="ghost" size="icon" className="h-10 w-10">
+                                <BrainCircuit size={22} />
+                            </Button>
+                        </TooltipTrigger>
+                        <TooltipContent side="right">
+                            <p>AI Assistant</p>
+                        </TooltipContent>
+                     </Tooltip>
+                     <Tooltip>
+                         <TooltipTrigger asChild>
+                             <Link href="/profile">
+                                <Button variant="ghost" size="icon" className="h-10 w-10">
+                                    <Settings size={22} />
+                                </Button>
+                            </Link>
+                         </TooltipTrigger>
+                         <TooltipContent side="right">
+                            <p>Settings</p>
+                        </TooltipContent>
+                     </Tooltip>
+                     <Link href="/profile">
+                        <Avatar className="w-10 h-10 cursor-pointer">
+                            <AvatarImage src={user?.photoURL || ""} alt={user?.displayName || "User"} />
+                            <AvatarFallback>{user?.displayName?.charAt(0) || 'U'}</AvatarFallback>
+                        </Avatar>
+                    </Link>
                 </div>
             </div>
         </TooltipProvider>
