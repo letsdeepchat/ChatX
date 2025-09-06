@@ -2,14 +2,15 @@
 "use client";
 import React, { useState, useEffect, useRef } from "react";
 import { Button } from "@/components/ui/button";
-import { Paperclip, Mic, SendHorizonal, Smile, Plus, Camera, File, Image as ImageIcon, Trash, Square } from "lucide-react";
+import { Paperclip, Mic, SendHorizonal, Smile, Plus, Camera, File as FileIcon, Image as ImageIcon, Trash, Square } from "lucide-react";
 import { Popover, PopoverContent, PopoverTrigger } from "../ui/popover";
 import { EmojiPicker } from "./emoji-picker";
 import { AnimatePresence, motion } from "framer-motion";
 import { Textarea } from "../ui/textarea";
+import { useToast } from "@/hooks/use-toast";
 
 interface ChatBottombarProps {
-  onSendMessage: (message: string, isVoiceMessage?: boolean) => void;
+  onSendMessage: (message: string, isVoiceMessage?: boolean, attachment?: {name: string, type: string}) => void;
 }
 
 export function ChatBottombar({ onSendMessage }: ChatBottombarProps) {
@@ -19,6 +20,8 @@ export function ChatBottombar({ onSendMessage }: ChatBottombarProps) {
   const timerIntervalRef = useRef<NodeJS.Timeout | null>(null);
   const [isSendingAudio, setIsSendingAudio] = useState(false);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  const { toast } = useToast();
 
   useEffect(() => {
     if (textareaRef.current) {
@@ -103,9 +106,39 @@ export function ChatBottombar({ onSendMessage }: ChatBottombarProps) {
   const handleCancelRecording = () => {
     setIsRecording(false);
   }
+  
+  const handleAttachmentClick = (accept: string) => {
+      if (fileInputRef.current) {
+          fileInputRef.current.accept = accept;
+          fileInputRef.current.click();
+      }
+  }
+  
+  const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+      const file = event.target.files?.[0];
+      if (file) {
+          onSendMessage(`Attached: ${file.name}`, false, {name: file.name, type: file.type });
+          // Reset file input
+          if(event.target) event.target.value = '';
+      }
+  }
+  
+   const handleCameraClick = () => {
+    toast({
+      title: "Coming Soon!",
+      description: "Camera functionality will be available in a future update.",
+    });
+  };
+
 
   return (
     <div className="p-4 bg-card flex items-end gap-4 border-t">
+      <input 
+        type="file" 
+        ref={fileInputRef} 
+        onChange={handleFileChange} 
+        className="hidden" 
+      />
       <AnimatePresence mode="wait">
         {isRecording || isSendingAudio ? (
           <motion.div
@@ -154,13 +187,13 @@ export function ChatBottombar({ onSendMessage }: ChatBottombarProps) {
               </PopoverTrigger>
               <PopoverContent className="w-auto p-2 mb-2">
                 <div className="flex flex-col gap-2">
-                  <Button variant="ghost" className="justify-start gap-2">
+                  <Button variant="ghost" className="justify-start gap-2" onClick={() => handleAttachmentClick('image/*,video/*')}>
                     <ImageIcon size={20} /> Photo or Video
                   </Button>
-                  <Button variant="ghost" className="justify-start gap-2">
-                    <File size={20} /> Document
+                  <Button variant="ghost" className="justify-start gap-2" onClick={() => handleAttachmentClick('*/*')}>
+                    <FileIcon size={20} /> Document
                   </Button>
-                  <Button variant="ghost" className="justify-start gap-2">
+                  <Button variant="ghost" className="justify-start gap-2" onClick={handleCameraClick}>
                     <Camera size={20} /> Camera
                   </Button>
                 </div>

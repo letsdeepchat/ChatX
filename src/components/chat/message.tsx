@@ -4,7 +4,7 @@
 import Image from "next/image";
 import { cn } from "@/lib/utils";
 import type { Message as MessageType, User } from "@/lib/types";
-import { Pin, Smile, Play, Pause, MoreVertical } from "lucide-react";
+import { Pin, Smile, Play, Pause, MoreVertical, File } from "lucide-react";
 import { EmojiPicker } from "./emoji-picker";
 import { AnimatePresence, motion } from "framer-motion";
 import {
@@ -79,6 +79,21 @@ function VoiceMessagePlayer({ audioSrc, text, isCurrentUser }: { audioSrc: strin
   )
 }
 
+function AttachmentDisplay({ attachment }: { attachment: {name: string, type: string} }) {
+    const isImage = attachment.type.startsWith('image/');
+    const isVideo = attachment.type.startsWith('video/');
+
+    return (
+        <div className="flex items-center gap-3 bg-muted/20 p-2 rounded-md">
+            <File size={32} className="text-muted-foreground" />
+            <div className="flex-1">
+                <p className="text-sm font-medium truncate">{attachment.name}</p>
+                <p className="text-xs text-muted-foreground">{isImage ? "Image" : isVideo ? "Video" : "Document"}</p>
+            </div>
+        </div>
+    )
+}
+
 export function Message({
   message,
   isCurrentUser,
@@ -98,6 +113,7 @@ export function Message({
   };
   
   const isVoiceMessage = message.text.startsWith("Voice Message") && !!message.audioSrc;
+  const isAttachment = !!message.attachment;
 
   return (
     <motion.div
@@ -170,6 +186,8 @@ export function Message({
 
         {isVoiceMessage ? (
           <VoiceMessagePlayer text={message.text} isCurrentUser={isCurrentUser} audioSrc={message.audioSrc!} />
+        ) : isAttachment ? (
+          <AttachmentDisplay attachment={message.attachment!} />
         ) : (
           <div className={cn(
             "text-sm prose prose-sm prose-p:before:content-none prose-p:after:content-none prose-p:m-0", 

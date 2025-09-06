@@ -44,6 +44,10 @@ export type Message = {
   isPinned?: boolean;
   audioSrc?: string;
   linkPreview?: LinkPreview;
+  attachment?: {
+    name: string;
+    type: string;
+  }
 };
 
 export type Chat = {
