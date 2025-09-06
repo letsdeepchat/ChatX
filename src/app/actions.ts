@@ -9,7 +9,6 @@ import { getTrendingHashtags } from "@/ai/flows/get-trending-hashtags";
 import { getTopNews } from "@/ai/flows/get-top-news";
 import { summarizeNewsArticle } from "@/ai/flows/summarize-news-article";
 import { explainHashtag } from "@/ai/flows/explain-hashtag";
-import { generateLocationImage } from "@/ai/flows/generate-location-image";
 import { z } from "zod";
 
 const summarySchema = z.object({
@@ -132,14 +131,3 @@ export async function getHashtagExplanationAction(hashtag: string) {
     }
 }
 
-
-export async function getLocationImageAction(latitude: number, longitude: number) {
-    try {
-        const result = await generateLocationImage({ latitude, longitude });
-        return { imageUrl: result.imageUrl, error: null };
-    } catch (error: any) {
-        console.error('Error in getLocationImageAction:', error);
-        const errorMessage = error.message || "An unknown error occurred while generating the image.";
-        return { imageUrl: null, error: `Sorry, I couldn't generate the map image: ${errorMessage}` };
-    }
-}

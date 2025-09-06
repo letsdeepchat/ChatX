@@ -8,28 +8,22 @@ import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import Image from "next/image";
 import { Share2, Copy, Loader2 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
-import { getLocationImageAction } from "@/app/actions";
-import { Skeleton } from "@/components/ui/skeleton";
 
 export default function MapPage() {
     const [position, setPosition] = useState<{ lat: number; lng: number } | null>(null);
     const [error, setError] = useState<string | null>(null);
     const [loading, setLoading] = useState(true);
-    const [imageLoading, setImageLoading] = useState(false);
-    const [imageUrl, setImageUrl] = useState<string | null>(null);
     const { toast } = useToast();
 
     useEffect(() => {
         if (navigator.geolocation) {
             navigator.geolocation.getCurrentPosition(
                 (pos) => {
-                    const coords = {
+                    setPosition({
                         lat: pos.coords.latitude,
                         lng: pos.coords.longitude,
-                    };
-                    setPosition(coords);
+                    });
                     setLoading(false);
-                    fetchImage(coords.lat, coords.lng);
                 },
                 (err) => {
                     setError(`Permission Denied: ${err.message}. Please enable location services in your browser settings.`);
@@ -46,21 +40,6 @@ export default function MapPage() {
             setLoading(false);
         }
     }, []);
-
-    const fetchImage = async (lat: number, lng: number) => {
-        setImageLoading(true);
-        const { imageUrl, error } = await getLocationImageAction(lat, lng);
-        if (error) {
-            toast({
-                title: "Image Generation Failed",
-                description: error,
-                variant: "destructive"
-            });
-        } else {
-            setImageUrl(imageUrl);
-        }
-        setImageLoading(false);
-    }
 
     const handleShare = async () => {
         if (!position) return;
@@ -142,16 +121,10 @@ export default function MapPage() {
                         )}
                         {position && (
                             <div className="p-4 border rounded-lg bg-muted/50 text-center">
-                                <div className="relative w-full aspect-video rounded-md overflow-hidden mb-4 bg-muted">
-                                    {imageLoading ? (
-                                         <Skeleton className="w-full h-full" />
-                                    ) : imageUrl ? (
-                                        <Image src={imageUrl} alt="Map of location" layout="fill" objectFit="cover" data-ai-hint="satellite map" />
-                                    ): (
-                                         <div className="w-full h-full flex items-center justify-center text-muted-foreground">Could not load map</div>
-                                    )}
+                                <div className="relative w-full aspect-video rounded-md overflow-hidden">
+                                     <Image src="https://picsum.photos/seed/map/600/400" alt="Map of location" layout="fill" objectFit="cover" data-ai-hint="world map" />
                                 </div>
-                                <p className="font-mono text-sm">{position.lat.toFixed(6)}, {position.lng.toFixed(6)}</p>
+                                <p className="font-mono text-sm mt-4">{position.lat.toFixed(6)}, {position.lng.toFixed(6)}</p>
                             </div>
                         )}
                          <div className="flex gap-2">
