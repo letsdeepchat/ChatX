@@ -4,7 +4,7 @@
 import Image from "next/image";
 import { cn } from "@/lib/utils";
 import type { Message as MessageType, User, Attachment } from "@/lib/types";
-import { Pin, Smile, Play, Pause, MoreVertical, File, Reply, Copy, Save, Forward, Bookmark, Trash2, CheckSquare, Share2, Info, CheckCircle2, Circle, X } from "lucide-react";
+import { Pin, Smile, Play, Pause, MoreVertical, File, Reply, Copy, Save, Forward, Bookmark, Trash2, CheckSquare, Share2, Info, CheckCircle2, Circle, X, Bell, BellPlus } from "lucide-react";
 import { EmojiPicker } from "./emoji-picker";
 import { AnimatePresence, motion } from "framer-motion";
 import {
@@ -29,6 +29,7 @@ import {
   DialogTitle,
   DialogClose
 } from "@/components/ui/dialog";
+import { SetReminderModal } from "./set-reminder-modal";
 
 interface MessageProps {
   message: MessageType;
@@ -46,6 +47,7 @@ interface MessageProps {
   isSelected: boolean;
   onSelectMessage: (message: MessageType) => void;
   onStartSelection: (message: MessageType) => void;
+  onSetReminder: (messageId: string, reminder: Date) => void;
 }
 
 function ImageViewerModal({ isOpen, onOpenChange, imageUrl, alt }: { isOpen: boolean, onOpenChange: (open: boolean) => void, imageUrl: string, alt: string }) {
@@ -187,9 +189,11 @@ export function Message({
   isSelectionMode,
   isSelected,
   onSelectMessage,
-  onStartSelection
+  onStartSelection,
+  onSetReminder
 }: MessageProps) {
   const [isHovered, setIsHovered] = useState(false);
+  const [isReminderModalOpen, setIsReminderModalOpen] = useState(false);
   const router = useRouter();
   const { toast } = useToast();
   
@@ -313,10 +317,20 @@ export function Message({
     onStartSelection(message);
   }
 
+  const handleSetReminder = (date: Date) => {
+    onSetReminder(message.id, date);
+    toast({
+      title: "Reminder Set!",
+      description: `You will be notified on ${date.toLocaleString()}.`
+    });
+    setIsReminderModalOpen(false);
+  }
+
   const isVoiceMessage = message.text.startsWith("Voice Message") && !!message.audioSrc;
   const isAttachment = !!message.attachment;
 
   return (
+    <>
     <motion.div
       layout
       initial={{ opacity: 0, scale: 0.8, y: 50 }}
@@ -422,6 +436,7 @@ export function Message({
              isVoiceMessage && !isCurrentUser && "text-muted-foreground",
              (isAttachment && !isVoiceMessage) && "hidden"
         )}>
+          {message.reminder && <Bell size={10} className="flex-shrink-0"/>}
           {message.isBookmarked && <Bookmark size={10} className="flex-shrink-0" />}
           {message.isPinned && <Pin size={10} className="flex-shrink-0" />}
           <span className="text-xs">{message.timestamp}</span>
@@ -474,6 +489,10 @@ export function Message({
               <DropdownMenuItem onClick={handleReply}>
                 <Reply className="mr-2 h-4 w-4" />
                 <span>Reply</span>
+              </DropdownMenuItem>
+               <DropdownMenuItem onClick={() => setIsReminderModalOpen(true)}>
+                <BellPlus className="mr-2 h-4 w-4" />
+                <span>Set Reminder</span>
               </DropdownMenuItem>
               <DropdownMenuItem onClick={handleCopy}>
                 <Copy className="mr-2 h-4 w-4" />
@@ -531,7 +550,11 @@ export function Message({
         </div>
       )}
     </motion.div>
+    <SetReminderModal 
+      isOpen={isReminderModalOpen}
+      onClose={() => setIsReminderModalOpen(false)}
+      onSetReminder={handleSetReminder}
+    />
+    </>
   );
 }
-
-    

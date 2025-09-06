@@ -6,6 +6,7 @@ import { ThemeProvider } from "@/components/theme-provider";
 import { Inter } from 'next/font/google'
 import { AuthProvider } from "@/context/auth-context";
 import { ChatProvider } from "@/context/chat-context";
+import { ReminderProvider } from "@/context/reminder-context";
 
 export const metadata: Metadata = {
   title: "Prototyper",
@@ -29,7 +30,9 @@ export default function RootLayout({
         <ThemeProvider>
           <AuthProvider>
             <ChatProvider>
-              {children}
+              <ReminderProvider>
+                {children}
+              </ReminderProvider>
             </ChatProvider>
           </AuthProvider>
           <Toaster />

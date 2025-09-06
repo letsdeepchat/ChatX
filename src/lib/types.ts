@@ -54,6 +54,7 @@ export type Message = {
   attachment?: Attachment;
   replyTo?: Message;
   isBookmarked?: boolean;
+  reminder?: string;
 };
 
 export type Chat = {
@@ -69,5 +70,3 @@ export type Chat = {
   unreadCount?: number;
   isFavorite?: boolean;
 };
-
-    

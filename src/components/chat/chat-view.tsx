@@ -351,6 +351,24 @@ const ChatLayout = React.forwardRef<
       router.push('/select-chats');
       handleCancelSelection();
   }
+  
+  const handleSetReminder = (messageId: string, reminder: Date) => {
+    const updatedChats = chats.map((chat) => {
+      if (chat.id === selectedChat?.id) {
+        const updatedMessages = chat.messages.map((msg) => {
+          if (msg.id === messageId) {
+            return { ...msg, reminder: reminder.toISOString() };
+          }
+          return msg;
+        });
+        const updatedChat = { ...chat, messages: updatedMessages };
+        setSelectedChat(updatedChat);
+        return updatedChat;
+      }
+      return chat;
+    });
+    setChats(updatedChats);
+  }
 
   const activeChat = chats.find(chat => chat.id === selectedChat?.id);
   const otherUser = activeChat?.users.find(u => u.id !== currentUser.id);
@@ -398,6 +416,7 @@ const ChatLayout = React.forwardRef<
                         selectedMessages={selectedMessages}
                         onSelectMessage={handleSelectMessage}
                         onStartSelection={handleStartSelection}
+                        onSetReminder={handleSetReminder}
                     />
                     <ChatBottombar 
                         onSendMessage={handleSendMessage}
@@ -452,5 +471,3 @@ export const ChatView = React.forwardRef<
     return <ChatLayout {...props} ref={ref} />;
 });
 ChatView.displayName = "ChatView";
-
-    
