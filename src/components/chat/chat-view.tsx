@@ -16,6 +16,7 @@ import { useChat } from "@/context/chat-context";
 import { MessageInfoPanel } from "./message-info-panel";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/context/auth-context";
+import { users as initialUsers } from "@/lib/data";
 
 const URL_REGEX = /https?:\/\/[^\s/$.?#].[^\s]*/gi;
 
@@ -39,7 +40,7 @@ const ChatLayout = React.forwardRef<
   } = useChat();
 
   const { user: currentUser } = useAuth();
-  const { users, aiUser } = useMemo(() => {
+  const { users, aiUser } = React.useMemo(() => {
     const allUsers = [...initialUsers];
     const aiUser = allUsers.find(u => u.id === 'ai');
     return { users: allUsers, aiUser };
