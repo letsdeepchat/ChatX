@@ -2,7 +2,7 @@
 "use client";
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
-import { GoogleAuthProvider, signInWithPopup, RecaptchaVerifier, signInWithPhoneNumber, ConfirmationResult } from "firebase/auth";
+import { GoogleAuthProvider, signInWithRedirect, getRedirectResult, RecaptchaVerifier, signInWithPhoneNumber, ConfirmationResult } from "firebase/auth";
 import { auth } from "@/firebase";
 import { useAuth } from "@/context/auth-context";
 import { Button } from "@/components/ui/button";
@@ -32,6 +32,7 @@ export default function LoginPage() {
   const [otp, setOtp] = useState("");
   const [confirmationResult, setConfirmationResult] = useState<ConfirmationResult | null>(null);
   const [error, setError] = useState("");
+  const [authLoading, setAuthLoading] = useState(false);
 
   useEffect(() => {
     if (!loading && user) {
@@ -39,6 +40,22 @@ export default function LoginPage() {
     }
   }, [user, loading, router]);
   
+  useEffect(() => {
+    setAuthLoading(true);
+    getRedirectResult(auth)
+      .then((result) => {
+        if (result) {
+          // User is signed in. The `user` object in the auth context will update.
+        }
+      })
+      .catch((error) => {
+        setError(error.message);
+        console.error("Error getting redirect result:", error);
+      }).finally(() => {
+        setAuthLoading(false);
+      });
+  }, []);
+
   const generateRecaptcha = () => {
     if (!window.recaptchaVerifier) {
       window.recaptchaVerifier = new RecaptchaVerifier(auth, 'recaptcha-container', {
@@ -58,6 +75,7 @@ export default function LoginPage() {
         return;
     }
     
+    setAuthLoading(true);
     generateRecaptcha();
     
     try {
@@ -67,6 +85,8 @@ export default function LoginPage() {
     } catch (error: any) {
         setError(error.message);
         console.error("Error signing in with phone number:", error);
+    } finally {
+        setAuthLoading(false);
     }
   };
 
@@ -80,13 +100,16 @@ export default function LoginPage() {
           setError("Something went wrong. Please try sending the OTP again.");
           return;
       }
-
+      
+      setAuthLoading(true);
       try {
           await confirmationResult.confirm(otp);
           // router.push will be handled by the useEffect
       } catch (error: any) {
           setError(error.message);
           console.error("Error verifying OTP:", error);
+      } finally {
+          setAuthLoading(false);
       }
   }
 
@@ -95,15 +118,17 @@ export default function LoginPage() {
     const provider = new GoogleAuthProvider();
     try {
       setError("");
-      await signInWithPopup(auth, provider);
-      // The router.push will be handled by the useEffect after auth state changes
-    } catch (error: any) {
+      setAuthLoading(true);
+      await signInWithRedirect(auth, provider);
+      // No need to push to router here, Firebase handles the redirect.
+    } catch (error: any) => {
       setError(error.message);
+      setAuthLoading(false);
       console.error("Error signing in with Google: ", error);
     }
   };
 
-  if (loading || user) {
+  if (loading || user || authLoading) {
      return (
       <div className="h-dvh w-screen flex items-center justify-center p-0 m-0 overflow-hidden bg-background">
         <div className="flex items-center space-x-4">
