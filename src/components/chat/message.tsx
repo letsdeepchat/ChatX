@@ -4,7 +4,7 @@
 import Image from "next/image";
 import { cn } from "@/lib/utils";
 import type { Message as MessageType, User } from "@/lib/types";
-import { Pin, Smile, Play, Pause, MoreVertical, File, Reply, Copy, Save, Forward, Bookmark, Trash2, CheckSquare, Share2, Info, CheckCircle2, Circle } from "lucide-react";
+import { Pin, Smile, Play, Pause, MoreVertical, File, Reply, Copy, Save, Forward, Bookmark, Trash2, CheckSquare, Share2, Info, CheckCircle2, Circle, X } from "lucide-react";
 import { EmojiPicker } from "./emoji-picker";
 import { AnimatePresence, motion } from "framer-motion";
 import {
@@ -22,6 +22,11 @@ import remarkGfm from 'remark-gfm';
 import { useToast } from "@/hooks/use-toast";
 import { useRouter } from "next/navigation";
 import { Checkbox } from "../ui/checkbox";
+import {
+  Dialog,
+  DialogContent,
+  DialogClose
+} from "@/components/ui/dialog";
 
 interface MessageProps {
   message: MessageType;
@@ -40,6 +45,19 @@ interface MessageProps {
   onSelectMessage: (message: MessageType) => void;
   onStartSelection: (message: MessageType) => void;
 }
+
+function ImageViewerModal({ isOpen, onOpenChange, imageUrl, alt }: { isOpen: boolean, onOpenChange: (open: boolean) => void, imageUrl: string, alt: string }) {
+  return (
+    <Dialog open={isOpen} onOpenChange={onOpenChange}>
+      <DialogContent className="p-0 max-w-4xl bg-transparent border-0">
+          <div className="relative aspect-video">
+              <Image src={imageUrl} alt={alt} fill className="object-contain" data-ai-hint="full screen image"/>
+          </div>
+      </DialogContent>
+    </Dialog>
+  )
+}
+
 
 function VoiceMessagePlayer({ audioSrc, text, isCurrentUser }: { audioSrc: string, text: string, isCurrentUser: boolean }) {
   const [isPlaying, setIsPlaying] = useState(false);
@@ -91,17 +109,21 @@ function VoiceMessagePlayer({ audioSrc, text, isCurrentUser }: { audioSrc: strin
 }
 
 function AttachmentDisplay({ attachment }: { attachment: {name: string, type: string, url: string} }) {
+    const [isImageViewerOpen, setIsImageViewerOpen] = useState(false);
     const isImage = attachment.type.startsWith('image/');
     const isVideo = attachment.type.startsWith('video/');
 
     if (isImage) {
       return (
-        <a href={attachment.url} target="_blank" rel="noopener noreferrer" className="mt-1 block relative w-64 h-64 rounded-md overflow-hidden cursor-pointer group">
-            <Image src={attachment.url} alt={attachment.name} fill className="object-cover" data-ai-hint="attached image"/>
-            <div className="absolute inset-0 bg-black/20 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
-              <p className="text-white text-sm bg-black/50 px-2 py-1 rounded-md">View Image</p>
+        <>
+            <div onClick={() => setIsImageViewerOpen(true)} className="mt-1 block relative w-64 h-64 rounded-md overflow-hidden cursor-pointer group">
+                <Image src={attachment.url} alt={attachment.name} fill className="object-cover" data-ai-hint="attached image"/>
+                <div className="absolute inset-0 bg-black/20 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+                  <p className="text-white text-sm bg-black/50 px-2 py-1 rounded-md">View Image</p>
+                </div>
             </div>
-        </a>
+            <ImageViewerModal isOpen={isImageViewerOpen} onOpenChange={setIsImageViewerOpen} imageUrl={attachment.url} alt={attachment.name} />
+        </>
       )
     }
 
@@ -112,13 +134,13 @@ function AttachmentDisplay({ attachment }: { attachment: {name: string, type: st
     }
 
     return (
-        <div className="flex items-center gap-3 bg-muted/20 p-2 rounded-md">
+        <a href={attachment.url} target="_blank" rel="noopener noreferrer" download={attachment.name} className="mt-1 flex items-center gap-3 bg-muted/20 p-2 rounded-md hover:bg-muted/40 transition-colors">
             <File size={32} className="text-muted-foreground" />
             <div className="flex-1">
                 <p className="text-sm font-medium truncate">{attachment.name}</p>
                 <p className="text-xs text-muted-foreground">Document</p>
             </div>
-        </div>
+        </a>
     )
 }
 
@@ -491,3 +513,5 @@ export function Message({
     </motion.div>
   );
 }
+
+    
