@@ -84,9 +84,9 @@ export default function SelectChatsPage() {
                     const details = getChatDetails(chat);
                     return (
                         <li key={chat.id}>
-                            <button
+                            <div
                                 onClick={() => handleToggleChat(chat.id)}
-                                className="flex items-center w-full p-2 rounded-lg gap-4 transition-colors hover:bg-muted"
+                                className="flex items-center w-full p-2 rounded-lg gap-4 transition-colors hover:bg-muted cursor-pointer"
                             >
                                 <Image
                                     src={details.avatar || ""}
@@ -103,7 +103,7 @@ export default function SelectChatsPage() {
                                     checked={selectedChats.includes(chat.id)}
                                     onCheckedChange={() => handleToggleChat(chat.id)}
                                 />
-                            </button>
+                            </div>
                         </li>
                     )
                 })}
