@@ -5,6 +5,9 @@ import { chatWithAssistant } from "@/ai/flows/assistant-chat";
 import { textToSpeech } from "@/ai/flows/text-to-speech";
 import { unfurlLink } from "@/ai/flows/unfurl-link";
 import { getTrendingHashtags } from "@/ai/flows/get-trending-hashtags";
+import { getTopNews } from "@/ai/flows/get-top-news";
+import { summarizeNewsArticle } from "@/ai/flows/summarize-news-article";
+import { explainHashtag } from "@/ai/flows/explain-hashtag";
 import { z } from "zod";
 
 const summarySchema = z.object({
@@ -92,4 +95,37 @@ export async function getTrendingHashtagsAction() {
     const errorMessage = error.message || "An unknown error occurred while fetching trending topics.";
     return { hashtags: [], error: `Sorry, I couldn't fetch trending topics: ${errorMessage}` };
   }
+}
+
+export async function getTopNewsAction() {
+  try {
+    const result = await getTopNews();
+    return { articles: result.articles, error: null };
+  } catch (error: any) {
+    console.error('Error in getTopNewsAction:', error);
+    const errorMessage = error.message || "An unknown error occurred while fetching news.";
+    return { articles: [], error: `Sorry, I couldn't fetch news: ${errorMessage}` };
+  }
+}
+
+export async function getNewsSummaryAction(title: string, source: string) {
+    try {
+        const result = await summarizeNewsArticle({ title, source });
+        return { summary: result.summary, error: null };
+    } catch (error: any) {
+        console.error('Error in getNewsSummaryAction:', error);
+        const errorMessage = error.message || "An unknown error occurred while summarizing the article.";
+        return { summary: null, error: `Sorry, I couldn't generate a summary: ${errorMessage}` };
+    }
+}
+
+export async function getHashtagExplanationAction(hashtag: string) {
+    try {
+        const result = await explainHashtag({ hashtag });
+        return { explanation: result, error: null };
+    } catch (error: any) {
+        console.error('Error in getHashtagExplanationAction:', error);
+        const errorMessage = error.message || "An unknown error occurred while explaining the hashtag.";
+        return { explanation: null, error: `Sorry, I couldn't generate an explanation: ${errorMessage}` };
+    }
 }

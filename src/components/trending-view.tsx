@@ -3,14 +3,84 @@
 import { useEffect, useState } from "react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Hash } from "lucide-react";
-import { getTrendingHashtagsAction } from "@/app/actions";
+import { getTrendingHashtagsAction, getHashtagExplanationAction } from "@/app/actions";
 import { Skeleton } from "@/components/ui/skeleton";
 import type { TrendingHashtag } from "@/ai/flows/get-trending-hashtags";
+import type { ExplainHashtagOutput } from "@/ai/flows/explain-hashtag";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+
+function HashtagExplanationModal({ hashtag, open, onOpenChange }: { hashtag: TrendingHashtag | null, open: boolean, onOpenChange: (open: boolean) => void }) {
+    const [explanation, setExplanation] = useState<ExplainHashtagOutput | null>(null);
+    const [loading, setLoading] = useState(false);
+    const [error, setError] = useState<string | null>(null);
+
+    useEffect(() => {
+        if (open && hashtag) {
+            setLoading(true);
+            setError(null);
+            setExplanation(null);
+            const fetchExplanation = async () => {
+                const { explanation, error } = await getHashtagExplanationAction(hashtag.tag);
+                if (error) {
+                    setError(error);
+                } else {
+                    setExplanation(explanation!);
+                }
+                setLoading(false);
+            };
+            fetchExplanation();
+        }
+    }, [open, hashtag]);
+
+    return (
+        <Dialog open={open} onOpenChange={onOpenChange}>
+            <DialogContent>
+                <DialogHeader>
+                    <DialogTitle>{hashtag?.tag}</DialogTitle>
+                    <DialogDescription>{hashtag?.posts}</DialogDescription>
+                </DialogHeader>
+                <div className="py-4 space-y-4">
+                    {loading && (
+                        <div className="space-y-2">
+                           <Skeleton className="h-4 w-full" />
+                           <Skeleton className="h-4 w-full" />
+                           <Skeleton className="h-4 w-3/4" />
+                        </div>
+                    )}
+                    {error && <p className="text-destructive">{error}</p>}
+                    {explanation && (
+                        <div>
+                            <p className="text-sm leading-relaxed mb-4">{explanation.explanation}</p>
+                            <h4 className="font-semibold mb-2">Top Posts:</h4>
+                            <div className="space-y-2">
+                                {explanation.topPosts.map((post, i) => (
+                                    <div key={i} className="text-xs p-2 border rounded-md bg-muted/50">
+                                        <p className="font-bold">{post.author}</p>
+                                        <p>{post.text}</p>
+                                    </div>
+                                ))}
+                            </div>
+                        </div>
+                    )}
+                </div>
+            </DialogContent>
+        </Dialog>
+    )
+}
+
 
 export function TrendingView() {
   const [hashtags, setHashtags] = useState<TrendingHashtag[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [selectedHashtag, setSelectedHashtag] = useState<TrendingHashtag | null>(null);
+  const [isModalOpen, setIsModalOpen] = useState(false);
 
   useEffect(() => {
     const fetchHashtags = async () => {
@@ -31,6 +101,11 @@ export function TrendingView() {
     };
     fetchHashtags();
   }, []);
+  
+  const handleHashtagClick = (hashtag: TrendingHashtag) => {
+    setSelectedHashtag(hashtag);
+    setIsModalOpen(true);
+  }
 
   return (
     <div className="flex h-full w-full items-center justify-center bg-background">
@@ -62,7 +137,7 @@ export function TrendingView() {
           ) : (
             <ul className="space-y-4">
               {hashtags.map((item, index) => (
-                <li key={index} className="flex items-center justify-between group">
+                <li key={index} className="flex items-center justify-between group cursor-pointer" onClick={() => handleHashtagClick(item)}>
                   <div className="flex items-center gap-4">
                     <span className="text-lg font-bold text-muted-foreground w-6 text-center">{index + 1}</span>
                     <div>
@@ -76,6 +151,7 @@ export function TrendingView() {
           )}
         </CardContent>
       </Card>
+      <HashtagExplanationModal hashtag={selectedHashtag} open={isModalOpen} onOpenChange={setIsModalOpen} />
     </div>
   );
 }

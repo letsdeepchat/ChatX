@@ -1,51 +1,140 @@
 "use client";
 
+import { useState, useEffect } from "react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Newspaper } from "lucide-react";
+import { getTopNewsAction, getNewsSummaryAction } from "@/app/actions";
+import type { NewsArticle } from "@/ai/flows/get-top-news";
+import { Skeleton } from "./ui/skeleton";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 
-const topNews = [
-    { id: 1, title: "Global Tech Summit Focuses on AI Ethics", source: "TechChronicle", time: "2h ago" },
-    { id: 2, title: "New Lightweight Framework Challenges React", source: "DevTimes", time: "4h ago" },
-    { id: 3, title: "Quantum Computing Achieves New Milestone", source: "Science Today", time: "5h ago" },
-    { id: 4, title: "The Rise of Decentralized Social Media", source: "Web3 Weekly", time: "8h ago" },
-    { id: 5, title: "How Server Components are Changing Web Dev", source: "Next.js Blog", time: "1d ago" },
-    { id: 6, title: "Cybersecurity Threats on the Rise in 2024", source: "InfoSec Daily", time: "1d ago" },
-    { id: 7, title: "OpenAI Announces New Developer Tools", source: "AI Forward", time: "2d ago" },
-    { id: 8, title: "Sustainable Tech: A Growing Priority for VCs", source: "VentureBeat", time: "2d ago" },
-    { id: 9, title: "The Impact of Remote Work on Developer Productivity", source: "Code & Culture", time: "3d ago" },
-    { id: 10, title: "Apple Unveils New M4-Powered Devices", source: "MacWorld", time: "3d ago" },
-];
+function NewsSummaryModal({ article, open, onOpenChange }: { article: NewsArticle | null, open: boolean, onOpenChange: (open: boolean) => void }) {
+    const [summary, setSummary] = useState('');
+    const [loading, setLoading] = useState(false);
+    const [error, setError] = useState<string | null>(null);
+
+    useEffect(() => {
+        if (open && article) {
+            setLoading(true);
+            setError(null);
+            setSummary('');
+            const fetchSummary = async () => {
+                const { summary, error } = await getNewsSummaryAction(article.title, article.source);
+                if (error) {
+                    setError(error);
+                } else {
+                    setSummary(summary!);
+                }
+                setLoading(false);
+            };
+            fetchSummary();
+        }
+    }, [open, article]);
+
+    return (
+        <Dialog open={open} onOpenChange={onOpenChange}>
+            <DialogContent>
+                <DialogHeader>
+                    <DialogTitle>{article?.title}</DialogTitle>
+                    <DialogDescription>{article?.source} &middot; {article?.time}</DialogDescription>
+                </DialogHeader>
+                <div className="py-4">
+                    {loading && (
+                        <div className="space-y-2">
+                           <Skeleton className="h-4 w-full" />
+                           <Skeleton className="h-4 w-full" />
+                           <Skeleton className="h-4 w-3/4" />
+                        </div>
+                    )}
+                    {error && <p className="text-destructive">{error}</p>}
+                    {summary && <p className="text-sm leading-relaxed">{summary}</p>}
+                </div>
+            </DialogContent>
+        </Dialog>
+    )
+}
 
 export function NewsView() {
-  return (
-    <div className="flex h-full w-full items-center justify-center bg-background">
-      <Card className="w-full max-w-md mx-auto">
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <Newspaper size={24} />
-            Top 10 News Headlines
-          </CardTitle>
-          <CardDescription>
-            The latest stories from the world of tech and beyond.
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-            <ul className="space-y-4">
-                {topNews.map((item) => (
-                    <li key={item.id} className="flex items-center justify-between group border-b pb-2">
-                        <div className="flex-1">
-                            <p className="font-semibold group-hover:text-primary transition-colors cursor-pointer">{item.title}</p>
-                            <div className="flex items-center gap-2 text-sm text-muted-foreground mt-1">
-                                <span>{item.source}</span>
-                                &middot;
-                                <span>{item.time}</span>
-                            </div>
-                        </div>
-                    </li>
-                ))}
-            </ul>
-        </CardContent>
-      </Card>
-    </div>
-  );
+    const [news, setNews] = useState<NewsArticle[]>([]);
+    const [loading, setLoading] = useState(true);
+    const [error, setError] = useState<string | null>(null);
+    const [selectedArticle, setSelectedArticle] = useState<NewsArticle | null>(null);
+    const [isModalOpen, setIsModalOpen] = useState(false);
+
+    useEffect(() => {
+        const fetchNews = async () => {
+            setLoading(true);
+            setError(null);
+            try {
+                const { articles, error } = await getTopNewsAction();
+                if (error) {
+                    setError(error);
+                } else {
+                    setNews(articles);
+                }
+            } catch (err) {
+                setError("An unexpected error occurred.");
+            } finally {
+                setLoading(false);
+            }
+        };
+        fetchNews();
+    }, []);
+
+    const handleArticleClick = (article: NewsArticle) => {
+        setSelectedArticle(article);
+        setIsModalOpen(true);
+    }
+
+    return (
+        <div className="flex h-full w-full items-center justify-center bg-background">
+            <Card className="w-full max-w-md mx-auto">
+                <CardHeader>
+                    <CardTitle className="flex items-center gap-2">
+                        <Newspaper size={24} />
+                        Top 10 News Headlines
+                    </CardTitle>
+                    <CardDescription>
+                        The latest stories from the world of tech and beyond.
+                    </CardDescription>
+                </CardHeader>
+                <CardContent>
+                    {loading ? (
+                         <ul className="space-y-4">
+                            {Array.from({ length: 10 }).map((_, index) => (
+                                <li key={index} className="space-y-2 border-b pb-2">
+                                     <Skeleton className="h-5 w-3/4" />
+                                     <Skeleton className="h-3 w-1/4" />
+                                </li>
+                            ))}
+                        </ul>
+                    ) : error ? (
+                        <p className="text-destructive text-center">{error}</p>
+                    ) : (
+                        <ul className="space-y-4">
+                            {news.map((item) => (
+                                <li key={item.id} className="flex items-center justify-between group border-b pb-2 cursor-pointer" onClick={() => handleArticleClick(item)}>
+                                    <div className="flex-1">
+                                        <p className="font-semibold group-hover:text-primary transition-colors">{item.title}</p>
+                                        <div className="flex items-center gap-2 text-sm text-muted-foreground mt-1">
+                                            <span>{item.source}</span>
+                                            &middot;
+                                            <span>{item.time}</span>
+                                        </div>
+                                    </div>
+                                </li>
+                            ))}
+                        </ul>
+                    )}
+                </CardContent>
+            </Card>
+            <NewsSummaryModal article={selectedArticle} open={isModalOpen} onOpenChange={setIsModalOpen} />
+        </div>
+    );
 }
