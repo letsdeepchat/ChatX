@@ -58,7 +58,7 @@ export function ChatList({ chats, selectedChat, onSelectChat, onCreateChat, onTo
   }, [chats, activeFilter]);
 
   const getChatDetails = (chat: Chat) => {
-    const otherUser = chat.users.find((u) => u.id !== user?.uid);
+    const otherUser = chat.users.find((u) => u.id !== "user1");
     return {
       name: chat.isGroup ? chat.groupName : otherUser?.name,
       avatar: chat.isGroup ? chat.groupAvatar : otherUser?.avatar,
@@ -221,10 +221,14 @@ export function ChatList({ chats, selectedChat, onSelectChat, onCreateChat, onTo
                         selectedChat?.id === chat.id && 'bg-muted'
                     )}
                   >
-                    <Avatar className="w-12 h-12">
-                        <AvatarImage src={details.avatar} alt={details.name || "avatar"} data-ai-hint={details.aiHint} />
-                        <AvatarFallback>{details.name?.charAt(0)}</AvatarFallback>
-                    </Avatar>
+                    <Image
+                      src={details.avatar || ""}
+                      alt={details.name || "avatar"}
+                      width={48}
+                      height={48}
+                      className="rounded-full"
+                      data-ai-hint={details.aiHint}
+                    />
                     <div className="flex-1 text-left overflow-hidden">
                       <p className="font-semibold truncate text-sm">{details.name}</p>
                       <p className="text-xs text-muted-foreground truncate flex items-center">
