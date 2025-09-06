@@ -12,6 +12,7 @@ import { ThemeToggle } from "./theme-toggle";
 interface MainSidebarProps {
     activeView: string;
     setActiveView: (view: "chats" | "status" | "trending" | "news") => void;
+    onSelectAiChat: () => void;
 }
 
 const AppLogo = () => (
@@ -21,7 +22,7 @@ const AppLogo = () => (
     </svg>
 )
 
-export function MainSidebar({ activeView, setActiveView }: MainSidebarProps) {
+export function MainSidebar({ activeView, setActiveView, onSelectAiChat }: MainSidebarProps) {
     const { user } = useAuth();
 
     const menuItems = [
@@ -60,9 +61,11 @@ export function MainSidebar({ activeView, setActiveView }: MainSidebarProps) {
                 <div className="flex flex-col items-center gap-4">
                      <Tooltip>
                         <TooltipTrigger asChild>
+                           <Link href="/map">
                             <Button variant="ghost" size="icon" className="h-10 w-10">
                                 <MapPin size={22} />
                             </Button>
+                           </Link>
                         </TooltipTrigger>
                         <TooltipContent side="right">
                             <p>Map</p>
@@ -70,7 +73,7 @@ export function MainSidebar({ activeView, setActiveView }: MainSidebarProps) {
                      </Tooltip>
                       <Tooltip>
                         <TooltipTrigger asChild>
-                            <Button variant="ghost" size="icon" className="h-10 w-10">
+                            <Button variant="ghost" size="icon" className="h-10 w-10" onClick={onSelectAiChat}>
                                 <BrainCircuit size={22} />
                             </Button>
                         </TooltipTrigger>

@@ -21,7 +21,10 @@ interface ChatViewProps {
   toggleSidebar: () => void;
 }
 
-function ChatLayout({ isSidebarOpen, toggleSidebar }: ChatViewProps) {
+const ChatLayout = React.forwardRef<
+  { selectAiChat: () => void },
+  ChatViewProps
+>(({ isSidebarOpen, toggleSidebar }, ref) => {
   const [chats, setChats] = React.useState<ChatType[]>(initialChatsData);
   const [selectedChat, setSelectedChat] = React.useState<ChatType | null>(
     chats.find(c => c.id === 'ai-chat') || chats[0] || null
@@ -35,6 +38,15 @@ function ChatLayout({ isSidebarOpen, toggleSidebar }: ChatViewProps) {
   const [isChatListOpen, setIsChatListOpen] = React.useState(true);
 
   const { toast } = useToast();
+
+  React.useImperativeHandle(ref, () => ({
+    selectAiChat: () => {
+      const aiChat = chats.find(c => c.id === 'ai-chat');
+      if (aiChat) {
+        setSelectedChat(aiChat);
+      }
+    }
+  }));
 
   const handleSelectChat = (chat: ChatType) => {
     setSelectedChat(chat);
@@ -323,10 +335,13 @@ function ChatLayout({ isSidebarOpen, toggleSidebar }: ChatViewProps) {
       </div>
     </div>
   );
-}
+})
+ChatLayout.displayName = "ChatLayout";
 
-export function ChatView(props: ChatViewProps) {
-    return (
-        <ChatLayout {...props} />
-    );
-}
+export const ChatView = React.forwardRef<
+  { selectAiChat: () => void },
+  ChatViewProps
+>((props, ref) => {
+    return <ChatLayout {...props} ref={ref} />;
+});
+ChatView.displayName = "ChatView";

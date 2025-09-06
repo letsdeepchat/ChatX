@@ -3,7 +3,7 @@
 
 import { useAuth } from "@/context/auth-context";
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { MainSidebar } from "@/components/main-sidebar";
 import { ChatView } from "@/components/chat/chat-view";
@@ -22,6 +22,8 @@ export default function Home() {
   const [activeView, setActiveView] = useState<View>("chats");
   const [statusUpdates, setStatusUpdates] = useState<StatusUpdate[]>(initialStatusUpdates);
   const [isSidebarOpen, setIsSidebarOpen] = useState(true);
+  const chatViewRef = useRef<{ selectAiChat: () => void }>(null);
+
 
   useEffect(() => {
     if (!loading && !user) {
@@ -70,26 +72,33 @@ export default function Home() {
     });
   }
 
+  const handleSelectAiChat = () => {
+    setActiveView('chats');
+    setTimeout(() => {
+      chatViewRef.current?.selectAiChat();
+    }, 0);
+  }
+
   const renderView = () => {
     const props = { isSidebarOpen, toggleSidebar: () => setIsSidebarOpen(!isSidebarOpen) };
     switch (activeView) {
       case "chats":
-        return <ChatView {...props} />;
+        return <ChatView ref={chatViewRef} {...props} />;
       case "status":
-        return <StatusView statusUpdates={statusUpdates} setStatusUpdates={setStatusUpdates} addStory={addStory} {...props} />;
+        return <StatusView {...props} />;
       case "trending":
         return <TrendingView {...props} />;
       case "news":
         return <NewsView {...props} />;
       default:
-        return <ChatView {...props} />;
+        return <ChatView ref={chatViewRef} {...props} />;
     }
   };
 
   return (
     <main className="h-dvh w-screen flex p-0 m-0 overflow-hidden bg-background">
        <div className={cn("transition-all duration-300 ease-in-out", isSidebarOpen ? "w-16" : "w-0")}>
-         {isSidebarOpen && <MainSidebar activeView={activeView} setActiveView={setActiveView} />}
+         {isSidebarOpen && <MainSidebar activeView={activeView} setActiveView={setActiveView} onSelectAiChat={handleSelectAiChat} />}
       </div>
       <div className="flex-1 h-full flex flex-col">
         {renderView()}
