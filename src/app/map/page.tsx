@@ -1,7 +1,6 @@
 
 "use client";
 import { useState, useEffect } from "react";
-import { useRouter } from "next/navigation";
 import Image from "next/image";
 import { Button } from "@/components/ui/button";
 import { MainSidebar } from "@/components/main-sidebar";
@@ -9,23 +8,28 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Share2, Copy, Loader2 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
+import { getLocationImageAction } from "@/app/actions";
+import { Skeleton } from "@/components/ui/skeleton";
 
 export default function MapPage() {
-    const router = useRouter();
     const [position, setPosition] = useState<{ lat: number; lng: number } | null>(null);
     const [error, setError] = useState<string | null>(null);
     const [loading, setLoading] = useState(true);
+    const [imageUrl, setImageUrl] = useState<string | null>(null);
+    const [imageLoading, setImageLoading] = useState(false);
     const { toast } = useToast();
 
     useEffect(() => {
         if (navigator.geolocation) {
             navigator.geolocation.getCurrentPosition(
                 (pos) => {
-                    setPosition({
+                    const coords = {
                         lat: pos.coords.latitude,
                         lng: pos.coords.longitude,
-                    });
+                    };
+                    setPosition(coords);
                     setLoading(false);
+                    fetchImage(coords.lat, coords.lng);
                 },
                 (err) => {
                     setError(`Permission Denied: ${err.message}. Please enable location services in your browser settings.`);
@@ -42,6 +46,22 @@ export default function MapPage() {
             setLoading(false);
         }
     }, []);
+
+    const fetchImage = async (lat: number, lng: number) => {
+        setImageLoading(true);
+        const { imageUrl, error } = await getLocationImageAction(lat, lng);
+        if (error) {
+            toast({
+                title: "Image Generation Failed",
+                description: error,
+                variant: "destructive"
+            });
+            setImageUrl("https://picsum.photos/seed/map-error/600/400"); // Fallback image
+        } else {
+            setImageUrl(imageUrl);
+        }
+        setImageLoading(false);
+    }
 
     const handleShare = async () => {
         if (!position) return;
@@ -126,13 +146,17 @@ export default function MapPage() {
                         )}
                         {position && (
                             <div className="relative w-full aspect-video rounded-lg overflow-hidden border">
-                               <Image 
-                                    src="https://picsum.photos/seed/map/600/400"
-                                    alt="Map"
-                                    fill
-                                    className="object-cover"
-                                    data-ai-hint="world map"
-                               />
+                               {imageLoading ? (
+                                    <Skeleton className="w-full h-full" />
+                               ) : (
+                                    <Image 
+                                        src={imageUrl || "https://picsum.photos/seed/map-placeholder/600/400"}
+                                        alt="Map of current location"
+                                        fill
+                                        className="object-cover"
+                                        data-ai-hint="satellite map"
+                                    />
+                               )}
                                <div className="absolute inset-0 bg-black/50 flex flex-col items-center justify-center text-white p-4">
                                     <h3 className="text-lg font-bold">Current Location</h3>
                                     <div className="text-center text-sm mt-2">

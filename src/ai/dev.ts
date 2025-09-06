@@ -9,3 +9,4 @@ import '@/ai/flows/get-trending-hashtags.ts';
 import '@/ai/flows/get-top-news.ts';
 import '@/ai/flows/summarize-news-article.ts';
 import '@/ai/flows/explain-hashtag.ts';
+import '@/ai/flows/generate-location-image.ts';
