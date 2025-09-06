@@ -11,6 +11,23 @@ export type User = {
   role?: 'Admin' | 'Member';
 };
 
+export type Story = {
+    id: string;
+    type: 'image' | 'video';
+    url: string;
+    duration: number; // in seconds
+    timestamp: string;
+    header?: string;
+    text?: string;
+}
+
+export type StatusUpdate = {
+    userId: string;
+    user: Pick<User, 'id' | 'name' | 'avatar' | 'dataAiHint'>;
+    stories: Story[];
+    allViewed?: boolean;
+}
+
 export type LinkPreview = {
   url: string;
   title: string;

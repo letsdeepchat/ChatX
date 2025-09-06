@@ -1,5 +1,5 @@
 
-import type { User, Chat } from "@/lib/types";
+import type { User, Chat, StatusUpdate } from "@/lib/types";
 
 export const users: User[] = [
   { id: "user1", name: "You", username: "you_user", avatar: "https://picsum.photos/seed/you/40/40", dataAiHint: 'person face' },
@@ -7,10 +7,13 @@ export const users: User[] = [
   { id: "user3", name: "Charlie", username: "charlie_chaplin", avatar: "https://picsum.photos/seed/charlie/40/40", dataAiHint: 'person face' },
   { id: "user4", name: "David", username: "david_goliath", avatar: "https://picsum.photos/seed/david/40/40", dataAiHint: 'man portrait' },
   { id: "user5", name: "Eve", username: "eve_online", avatar: "https://picsum.photos/seed/eve/40/40", dataAiHint: 'woman portrait' },
+  { id: "user6", name: "Yusuf Bhai", avatar: "https://picsum.photos/seed/yusuf/48/48", dataAiHint: "man face" },
+  { id: "user7", name: "Sandeep Pg", avatar: "https://picsum.photos/seed/sandeep/48/48", dataAiHint: "person face" },
+  { id: "user8", name: "Sudhakar ABI", avatar: "https://picsum.photos/seed/sudhakar/48/48", dataAiHint: "person portrait" },
   { id: "ai", name: "AI Assistant", username: "ai_assistant", avatar: "https://picsum.photos/seed/ai/40/40", dataAiHint: 'robot face' },
 ];
 
-const [user1, user2, user3, user4, eve, ai] = users;
+const [user1, user2, user3, user4, eve, user6, user7, user8, ai] = users;
 
 export const chats: Chat[] = [
   {
@@ -62,3 +65,32 @@ export const chats: Chat[] = [
     ],
   },
 ];
+
+
+export const statusUpdates: StatusUpdate[] = [
+    {
+        userId: "user6",
+        user: { id: "user6", name: "Yusuf Bhai", avatar: "https://picsum.photos/seed/yusuf/48/48", dataAiHint: "man face" },
+        stories: [
+            { id: "story1", type: "image", url: "https://picsum.photos/seed/story1/540/960", duration: 5, timestamp: "Today, 2:05 PM", text: "Having a great day at the beach! 🏖️" },
+            { id: "story2", type: "image", url: "https://picsum.photos/seed/story2/540/960", duration: 5, timestamp: "Today, 2:06 PM", text: "Look at this amazing sunset!" },
+        ],
+        allViewed: false
+    },
+    {
+        userId: "user7",
+        user: { id: "user7", name: "Sandeep Pg", avatar: "https://picsum.photos/seed/sandeep/48/48", dataAiHint: "person face" },
+        stories: [
+             { id: "story3", type: "image", url: "https://picsum.photos/seed/story3/540/960", duration: 5, timestamp: "Today, 8:26 AM", text: "Morning coffee vibes ☕" }
+        ],
+        allViewed: false
+    },
+    {
+        userId: "user8",
+        user: { id: "user8", name: "Sudhakar ABI", avatar: "https://picsum.photos/seed/sudhakar/48/48", dataAiHint: "person portrait" },
+        stories: [
+            { id: "story4", type: "image", url: "https://picsum.photos/seed/story4/540/960", duration: 5, timestamp: "Yesterday, 7:42 PM", text: "Coding late into the night. #developerlife" }
+        ],
+        allViewed: true
+    }
+]

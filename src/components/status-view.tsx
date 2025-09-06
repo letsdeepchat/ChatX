@@ -1,44 +1,35 @@
+
 "use client";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { CirclePlus, CircleDot } from "lucide-react";
 import Image from "next/image";
 import { useAuth } from "@/context/auth-context";
-
-const statusUpdates = [
-    {
-        id: "status1",
-        user: { name: "Yusuf Bhai", avatar: "https://picsum.photos/seed/yusuf/48/48", dataAiHint: "man face" },
-        timestamp: "Today at 2:05 PM",
-        viewed: false
-    },
-    {
-        id: "status2",
-        user: { name: "+916362486920", avatar: "https://picsum.photos/seed/sandeep/48/48", dataAiHint: "person face" },
-        timestamp: "Today at 8:26 AM",
-        viewed: false
-    },
-    {
-        id: "status3",
-        user: { name: "Sandeep Pg Partner Ombr Layout", avatar: "https://picsum.photos/seed/partner/48/48", dataAiHint: "company logo" },
-        timestamp: "Yesterday at 9:27 PM",
-        viewed: true
-    },
-     {
-        id: "status4",
-        user: { name: "Sudhakar ABI Whtsp", avatar: "https://picsum.photos/seed/sudhakar/48/48", dataAiHint: "person portrait" },
-        timestamp: "Yesterday at 7:42 PM",
-        viewed: true
-    }
-]
+import { statusUpdates as initialStatusUpdates } from "@/lib/data";
+import { useState } from "react";
+import type { StatusUpdate } from "@/lib/types";
+import { StatusDisplay } from "./status-display";
+import { AnimatePresence, motion } from "framer-motion";
 
 export function StatusView() {
     const { user } = useAuth();
+    const [statusUpdates, setStatusUpdates] = useState(initialStatusUpdates);
+    const [selectedStatus, setSelectedStatus] = useState<StatusUpdate | null>(null);
+
+    const handleSelectStatus = (status: StatusUpdate) => {
+        setSelectedStatus(status);
+        
+        setStatusUpdates(prevUpdates => 
+            prevUpdates.map(update => 
+                update.userId === status.userId ? { ...update, allViewed: true } : update
+            )
+        );
+    };
 
   return (
     <div className="flex h-full w-full">
-        <div className="w-1/3 border-r bg-card h-full flex flex-col">
-            <header className="p-4 border-b">
+        <div className="w-1/3 border-r bg-card h-full flex flex-col min-w-[300px] max-w-[400px]">
+            <header className="p-4 border-b h-14 flex items-center">
                 <h2 className="text-xl font-bold">Status</h2>
             </header>
             <div className="flex-1 overflow-y-auto">
@@ -60,13 +51,13 @@ export function StatusView() {
                     <h3 className="text-sm font-semibold text-muted-foreground mb-2">RECENT</h3>
                     <div className="space-y-1">
                         {statusUpdates.map(update => (
-                            <div key={update.id} className="flex items-center gap-4 cursor-pointer hover:bg-accent p-2 rounded-lg">
-                                <div className={`p-0.5 rounded-full ${update.viewed ? 'bg-gray-300' : 'bg-green-500'}`}>
-                                    <Image src={update.user.avatar} alt={update.user.name} width={48} height={48} className="rounded-full border-2 border-card" data-ai-hint={update.user.dataAiHint} />
+                            <div key={update.userId} className="flex items-center gap-4 cursor-pointer hover:bg-accent p-2 rounded-lg" onClick={() => handleSelectStatus(update)}>
+                                <div className={`p-0.5 rounded-full ${update.allViewed ? 'bg-muted' : 'bg-green-500'}`}>
+                                    <Image src={update.user.avatar} alt={update.user.name} width={48} height={48} className="rounded-full border-2 border-card" data-ai-hint={update.user.dataAiHint || ''} />
                                 </div>
                                 <div>
                                     <p className="font-semibold">{update.user.name}</p>
-                                    <p className="text-sm text-muted-foreground">{update.timestamp}</p>
+                                    <p className="text-sm text-muted-foreground">{update.stories[update.stories.length-1].timestamp}</p>
                                 </div>
                             </div>
                         ))}
@@ -74,13 +65,44 @@ export function StatusView() {
                 </div>
             </div>
         </div>
-        <div className="flex-1 flex flex-col items-center justify-center bg-background text-center p-8">
-            <div className="w-20 h-20 rounded-full bg-gray-300 dark:bg-gray-700 flex items-center justify-center mb-4">
-                <CircleDot size={40} className="text-gray-500 dark:text-gray-400" />
-            </div>
-            <h2 className="text-2xl font-semibold mb-2">Share status updates</h2>
-            <p className="text-muted-foreground max-w-sm">Share photos, videos and text that disappear after 24 hours.</p>
-             <p className="text-xs text-muted-foreground mt-8">Your status updates are end-to-end encrypted</p>
+         <div className="flex-1 flex flex-col items-center justify-center bg-background text-center p-0 relative overflow-hidden">
+            <AnimatePresence>
+                {selectedStatus ? (
+                    <motion.div
+                        key={selectedStatus.userId}
+                        initial={{ opacity: 0, scale: 0.9 }}
+                        animate={{ opacity: 1, scale: 1 }}
+                        exit={{ opacity: 0, scale: 0.9 }}
+                        className="h-full w-full"
+                    >
+                        <StatusDisplay 
+                            status={selectedStatus}
+                            onClose={() => setSelectedStatus(null)}
+                            onNextUser={() => {
+                                const currentIndex = statusUpdates.findIndex(s => s.userId === selectedStatus.userId);
+                                if (currentIndex < statusUpdates.length - 1) {
+                                    handleSelectStatus(statusUpdates[currentIndex + 1]);
+                                } else {
+                                    setSelectedStatus(null); // No more users
+                                }
+                            }}
+                        />
+                    </motion.div>
+                ) : (
+                    <motion.div
+                        initial={{ opacity: 0, y: 20 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        className="flex flex-col items-center justify-center text-center p-8"
+                    >
+                        <div className="w-20 h-20 rounded-full bg-gray-300 dark:bg-gray-700 flex items-center justify-center mb-4">
+                            <CircleDot size={40} className="text-gray-500 dark:text-gray-400" />
+                        </div>
+                        <h2 className="text-2xl font-semibold mb-2">Share status updates</h2>
+                        <p className="text-muted-foreground max-w-sm">Share photos, videos and text that disappear after 24 hours.</p>
+                        <p className="text-xs text-muted-foreground mt-8">Your status updates are end-to-end encrypted</p>
+                    </motion.div>
+                )}
+            </AnimatePresence>
         </div>
     </div>
   );
