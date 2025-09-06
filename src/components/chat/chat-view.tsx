@@ -14,6 +14,7 @@ import { GroupInfoPanel } from "./group-info-panel";
 import { UserInfoPanel } from "./user-info-panel";
 import { cn } from "@/lib/utils";
 import { useChat } from "@/context/chat-context";
+import { MessageInfoPanel } from "./message-info-panel";
 
 const URL_REGEX = /https?:\/\/[^\s/$.?#].[^\s]*/gi;
 
@@ -39,6 +40,8 @@ const ChatLayout = React.forwardRef<
   const [isAiResponding, setIsAiResponding] = React.useState(false);
   const [isGroupInfoPanelOpen, setIsGroupInfoPanelOpen] = React.useState(false);
   const [isUserInfoPanelOpen, setIsUserInfoPanelOpen] = React.useState(false);
+  const [isMessageInfoPanelOpen, setIsMessageInfoPanelOpen] = React.useState(false);
+  const [selectedMessageForInfo, setSelectedMessageForInfo] = React.useState<Message | null>(null);
   const [isChatListOpen, setIsChatListOpen] = React.useState(true);
   const [replyTo, setReplyTo] = React.useState<Message | null>(null);
 
@@ -57,6 +60,7 @@ const ChatLayout = React.forwardRef<
     setSelectedChat(chat);
     setIsGroupInfoPanelOpen(false);
     setIsUserInfoPanelOpen(false);
+    setIsMessageInfoPanelOpen(false);
     if (!isChatListOpen && window.innerWidth < 768) { // Example breakpoint
         setIsChatListOpen(false);
     }
@@ -287,6 +291,11 @@ const ChatLayout = React.forwardRef<
 
   };
 
+  const handleShowMessageInfo = (message: Message) => {
+    setSelectedMessageForInfo(message);
+    setIsMessageInfoPanelOpen(true);
+  }
+
   const activeChat = chats.find(chat => chat.id === selectedChat?.id);
   const otherUser = activeChat?.users.find(u => u.id !== currentUser.id);
 
@@ -328,6 +337,7 @@ const ChatLayout = React.forwardRef<
                         onDeleteMessage={handleDeleteMessage}
                         onReplyMessage={setReplyTo}
                         onBookmarkMessage={handleBookmarkMessage}
+                        onShowMessageInfo={handleShowMessageInfo}
                     />
                     <ChatBottombar 
                         onSendMessage={handleSendMessage}
@@ -335,7 +345,14 @@ const ChatLayout = React.forwardRef<
                         onCancelReply={() => setReplyTo(null)}
                     />
                 </div>
-                {selectedChat.isGroup ? (
+                {isMessageInfoPanelOpen && selectedMessageForInfo ? (
+                     <MessageInfoPanel
+                        isOpen={isMessageInfoPanelOpen}
+                        onClose={() => setIsMessageInfoPanelOpen(false)}
+                        message={selectedMessageForInfo}
+                        chat={selectedChat}
+                    />
+                ) : selectedChat.isGroup ? (
                     <GroupInfoPanel 
                         isOpen={isGroupInfoPanelOpen}
                         onClose={() => setIsGroupInfoPanelOpen(false)}

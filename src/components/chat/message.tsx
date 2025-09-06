@@ -33,6 +33,7 @@ interface MessageProps {
   onDeleteMessage: (messageId: string) => void;
   onReplyMessage: (message: MessageType) => void;
   onBookmarkMessage: (messageId: string) => void;
+  onShowMessageInfo: (message: MessageType) => void;
 }
 
 function VoiceMessagePlayer({ audioSrc, text, isCurrentUser }: { audioSrc: string, text: string, isCurrentUser: boolean }) {
@@ -136,6 +137,7 @@ export function Message({
   onDeleteMessage,
   onReplyMessage,
   onBookmarkMessage,
+  onShowMessageInfo,
 }: MessageProps) {
   const [isHovered, setIsHovered] = useState(false);
   const router = useRouter();
@@ -251,6 +253,10 @@ export function Message({
       title,
       description: "This feature is coming soon!",
     });
+  }
+
+  const handleInfo = () => {
+    onShowMessageInfo(message);
   }
   
   const isVoiceMessage = message.text.startsWith("Voice Message") && !!message.audioSrc;
@@ -434,7 +440,7 @@ export function Message({
                 <Share2 className="mr-2 h-4 w-4" />
                 <span>Share</span>
               </DropdownMenuItem>
-              <DropdownMenuItem onClick={() => showToast('Info')}>
+              <DropdownMenuItem onClick={handleInfo}>
                 <Info className="mr-2 h-4 w-4" />
                 <span>Info</span>
               </DropdownMenuItem>

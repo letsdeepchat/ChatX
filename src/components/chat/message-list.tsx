@@ -20,9 +20,10 @@ interface MessageListProps {
   onDeleteMessage: (messageId: string) => void;
   onReplyMessage: (message: MessageType) => void;
   onBookmarkMessage: (messageId: string) => void;
+  onShowMessageInfo: (message: MessageType) => void;
 }
 
-export function MessageList({ messages, selectedChat, currentUser, isAiResponding, onUpdateReaction, onPinMessage, onDeleteMessage, onReplyMessage, onBookmarkMessage }: MessageListProps) {
+export function MessageList({ messages, selectedChat, currentUser, isAiResponding, onUpdateReaction, onPinMessage, onDeleteMessage, onReplyMessage, onBookmarkMessage, onShowMessageInfo }: MessageListProps) {
   const scrollAreaViewportRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -78,6 +79,7 @@ export function MessageList({ messages, selectedChat, currentUser, isAiRespondin
                   onDeleteMessage={onDeleteMessage}
                   onReplyMessage={onReplyMessage}
                   onBookmarkMessage={onBookmarkMessage}
+                  onShowMessageInfo={onShowMessageInfo}
                 />
               ))}
                {isAiResponding && (
