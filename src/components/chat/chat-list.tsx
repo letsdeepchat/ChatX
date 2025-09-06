@@ -101,7 +101,7 @@ export function ChatList({ chats, selectedChat, onSelectChat, onCreateChat, onTo
              <Button variant="ghost" size="icon" className="h-9 w-9" onClick={toggleSidebar}>
                 <Menu size={20} />
             </Button>
-            <h2 className="text-xl font-bold text-primary">Chats</h2>
+            <h2 className="text-xl font-bold">Chats</h2>
         </div>
         <div className="flex items-center gap-1">
             <Button variant="ghost" size="icon" className="h-9 w-9" onClick={() => router.push('/new-group')}>
