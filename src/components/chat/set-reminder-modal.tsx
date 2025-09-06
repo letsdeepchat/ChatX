@@ -13,6 +13,8 @@ import { Button } from "../ui/button";
 import { Calendar } from "../ui/calendar";
 import { useState } from "react";
 import { BellPlus } from "lucide-react";
+import { Input } from "../ui/input";
+import { Label } from "../ui/label";
 
 interface SetReminderModalProps {
   isOpen: boolean;
@@ -20,24 +22,13 @@ interface SetReminderModalProps {
   onSetReminder: (date: Date) => void;
 }
 
-const timeSlots = [
-  "09:00 AM", "12:00 PM", "03:00 PM", "06:00 PM"
-];
-
 export function SetReminderModal({ isOpen, onClose, onSetReminder }: SetReminderModalProps) {
   const [date, setDate] = useState<Date | undefined>(new Date());
-  const [selectedTime, setSelectedTime] = useState<string>("09:00 AM");
+  const [time, setTime] = useState<string>("09:00");
 
   const handleSetReminder = () => {
-    if (date) {
-      const [time, period] = selectedTime.split(" ");
-      let [hours, minutes] = time.split(":").map(Number);
-      if (period === 'PM' && hours < 12) {
-        hours += 12;
-      }
-      if (period === 'AM' && hours === 12) {
-        hours = 0;
-      }
+    if (date && time) {
+      const [hours, minutes] = time.split(":").map(Number);
       
       const newDate = new Date(date);
       newDate.setHours(hours, minutes, 0, 0);
@@ -55,28 +46,26 @@ export function SetReminderModal({ isOpen, onClose, onSetReminder }: SetReminder
             You will be notified at the selected date and time.
           </DialogDescription>
         </DialogHeader>
-        <div className="py-4 flex flex-col items-center">
+        <div className="py-4 flex flex-col items-center gap-4">
             <Calendar
                 mode="single"
                 selected={date}
                 onSelect={setDate}
                 className="rounded-md border"
             />
-            <div className="grid grid-cols-4 gap-2 mt-4 w-full">
-                {timeSlots.map(time => (
-                    <Button 
-                        key={time}
-                        variant={selectedTime === time ? "default" : "outline"}
-                        onClick={() => setSelectedTime(time)}
-                    >
-                        {time}
-                    </Button>
-                ))}
+             <div className="w-full max-w-xs">
+                <Label htmlFor="reminder-time">Time</Label>
+                <Input 
+                    id="reminder-time"
+                    type="time"
+                    value={time}
+                    onChange={(e) => setTime(e.target.value)}
+                />
             </div>
         </div>
         <DialogFooter>
           <Button variant="ghost" onClick={onClose}>Cancel</Button>
-          <Button onClick={handleSetReminder} disabled={!date}>Set Reminder</Button>
+          <Button onClick={handleSetReminder} disabled={!date || !time}>Set Reminder</Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>
