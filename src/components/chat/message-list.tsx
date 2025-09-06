@@ -32,11 +32,11 @@ export function MessageList({ messages, selectedChat, currentUser, isAiRespondin
   const scrollAreaViewportRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    if (scrollAreaViewportRef.current) {
-      setTimeout(() => {
-         scrollAreaViewportRef.current!.scrollTop = scrollAreaViewportRef.current!.scrollHeight;
-      }, 100)
-    }
+    setTimeout(() => {
+      if (scrollAreaViewportRef.current) {
+        scrollAreaViewportRef.current.scrollTop = scrollAreaViewportRef.current.scrollHeight;
+      }
+    }, 100);
   }, [messages, isAiResponding]);
   
   const handlePin = (message: MessageType) => {
