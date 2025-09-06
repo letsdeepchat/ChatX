@@ -20,6 +20,7 @@ import { useState, useRef, useEffect } from "react";
 import { LinkPreviewCard } from "./link-preview-card";
 import remarkGfm from 'remark-gfm';
 import { useToast } from "@/hooks/use-toast";
+import { useRouter } from "next/navigation";
 
 interface MessageProps {
   message: MessageType;
@@ -137,6 +138,7 @@ export function Message({
   onBookmarkMessage,
 }: MessageProps) {
   const [isHovered, setIsHovered] = useState(false);
+  const router = useRouter();
   const { toast } = useToast();
   
   const handleReaction = (emoji: string) => {
@@ -183,6 +185,33 @@ export function Message({
     onReplyMessage(message);
   }
   
+  const handleForward = () => {
+      router.push('/select-chats');
+  }
+
+  const handleShare = async () => {
+      if (navigator.share) {
+          try {
+              await navigator.share({
+                  title: 'Share message from Prototyper',
+                  text: message.text,
+              });
+          } catch (error) {
+              console.error('Error sharing:', error);
+               toast({
+                  title: "Error sharing message",
+                  variant: "destructive",
+                });
+          }
+      } else {
+          handleCopy();
+          toast({
+              title: "Share not supported",
+              description: "Copied message to clipboard instead.",
+            });
+      }
+  }
+
   const showToast = (title: string) => {
     toast({
       title,
@@ -346,7 +375,7 @@ export function Message({
                 <Save className="mr-2 h-4 w-4" />
                 <span>Save as...</span>
               </DropdownMenuItem>
-              <DropdownMenuItem onClick={() => showToast('Forward')}>
+              <DropdownMenuItem onClick={handleForward}>
                 <Forward className="mr-2 h-4 w-4" />
                 <span>Forward</span>
               </DropdownMenuItem>
@@ -367,7 +396,7 @@ export function Message({
                 <span>Select</span>
               </DropdownMenuItem>
               <DropdownMenuSeparator />
-               <DropdownMenuItem onClick={() => showToast('Share')}>
+               <DropdownMenuItem onClick={handleShare}>
                 <Share2 className="mr-2 h-4 w-4" />
                 <span>Share</span>
               </DropdownMenuItem>
