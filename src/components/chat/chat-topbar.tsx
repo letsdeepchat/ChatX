@@ -23,11 +23,11 @@ interface ChatTopbarProps {
   selectedChat: Chat;
   onUserInfoClick: () => void;
   onGroupInfoClick: () => void;
-  onToggleSidebar: () => void;
+  onToggleChatList: () => void;
   isChatListOpen: boolean;
 }
 
-export function ChatTopbar({ selectedChat, onUserInfoClick, onGroupInfoClick, onToggleSidebar, isChatListOpen }: ChatTopbarProps) {
+export function ChatTopbar({ selectedChat, onUserInfoClick, onGroupInfoClick, onToggleChatList, isChatListOpen }: ChatTopbarProps) {
   const [settingsOpen, setSettingsOpen] = React.useState(false);
   const [isSearchVisible, setIsSearchVisible] = React.useState(false);
   const [isCallModalOpen, setIsCallModalOpen] = React.useState(false);
@@ -83,7 +83,7 @@ export function ChatTopbar({ selectedChat, onUserInfoClick, onGroupInfoClick, on
             className="flex items-center gap-3"
           >
             {!isChatListOpen && (
-                <Button variant="ghost" size="icon" className="h-9 w-9" onClick={onToggleSidebar}>
+                <Button variant="ghost" size="icon" className="h-9 w-9 md:hidden" onClick={onToggleChatList}>
                     <Menu size={20} />
                 </Button>
             )}

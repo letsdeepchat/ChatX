@@ -3,7 +3,7 @@
 
 import { useState, useEffect } from "react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Newspaper } from "lucide-react";
+import { Menu, Newspaper } from "lucide-react";
 import { getTopNewsAction, getNewsSummaryAction } from "@/app/actions";
 import type { NewsArticle } from "@/ai/flows/get-top-news";
 import { Skeleton } from "./ui/skeleton";
@@ -15,6 +15,12 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { ScrollArea } from "./ui/scroll-area";
+import { Button } from "./ui/button";
+
+interface ViewProps {
+  isSidebarOpen: boolean;
+  toggleSidebar: () => void;
+}
 
 function NewsSummaryModal({ article, open, onOpenChange }: { article: NewsArticle | null, open: boolean, onOpenChange: (open: boolean) => void }) {
     const [summary, setSummary] = useState('');
@@ -62,7 +68,7 @@ function NewsSummaryModal({ article, open, onOpenChange }: { article: NewsArticl
     )
 }
 
-export function NewsView() {
+export function NewsView({ isSidebarOpen, toggleSidebar }: ViewProps) {
     const [news, setNews] = useState<NewsArticle[]>([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
@@ -99,6 +105,7 @@ export function NewsView() {
             <Card className="w-full max-w-md mx-auto flex flex-col h-[600px]">
                 <CardHeader>
                     <CardTitle className="flex items-center gap-2">
+                        {!isSidebarOpen && <Button variant="ghost" size="icon" onClick={toggleSidebar}><Menu size={20} /></Button>}
                         <Newspaper size={24} />
                         Top 10 News Headlines
                     </CardTitle>
@@ -106,7 +113,7 @@ export function NewsView() {
                         The latest stories from the world of tech and beyond.
                     </CardDescription>
                 </CardHeader>
-                <CardContent className="flex-1 overflow-hidden">
+                <CardContent className="flex-1 overflow-auto">
                    <ScrollArea className="h-full">
                     {loading ? (
                          <ul className="space-y-4 pr-4">

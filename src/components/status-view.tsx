@@ -2,7 +2,7 @@
 "use client";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { CirclePlus, CircleDot } from "lucide-react";
+import { CirclePlus, CircleDot, Menu } from "lucide-react";
 import Image from "next/image";
 import { useAuth } from "@/context/auth-context";
 import { useState } from "react";
@@ -15,9 +15,11 @@ interface StatusViewProps {
     statusUpdates: StatusUpdate[];
     setStatusUpdates: React.Dispatch<React.SetStateAction<StatusUpdate[]>>;
     addStory: (story: Story) => void;
+    isSidebarOpen: boolean;
+    toggleSidebar: () => void;
 }
 
-export function StatusView({ statusUpdates, setStatusUpdates, addStory }: StatusViewProps) {
+export function StatusView({ statusUpdates, setStatusUpdates, addStory, isSidebarOpen, toggleSidebar }: StatusViewProps) {
     const { user } = useAuth();
     const [selectedStatus, setSelectedStatus] = useState<StatusUpdate | null>(null);
     const [addingStory, setAddingStory] = useState(false);
@@ -54,7 +56,8 @@ export function StatusView({ statusUpdates, setStatusUpdates, addStory }: Status
   return (
     <div className="flex h-full w-full">
         <div className="w-1/3 border-r bg-card h-full flex flex-col min-w-[300px] max-w-[400px]">
-            <header className="p-4 border-b h-14 flex items-center">
+            <header className="p-4 border-b h-14 flex items-center gap-2">
+                {!isSidebarOpen && <Button variant="ghost" size="icon" onClick={toggleSidebar}><Menu size={20} /></Button>}
                 <h2 className="text-xl font-bold">Status</h2>
             </header>
             <div className="flex-1 overflow-y-auto">

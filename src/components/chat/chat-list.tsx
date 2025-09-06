@@ -27,9 +27,11 @@ interface ChatListProps {
   onSelectChat: (chat: Chat) => void;
   onCreateChat: (user: User) => void;
   onToggleSidebar: () => void;
+  isSidebarOpen: boolean;
+  toggleSidebar: () => void;
 }
 
-export function ChatList({ chats, selectedChat, onSelectChat, onCreateChat, onToggleSidebar }: ChatListProps) {
+export function ChatList({ chats, selectedChat, onSelectChat, onCreateChat, onToggleSidebar, isSidebarOpen, toggleSidebar }: ChatListProps) {
   const { user } = useAuth();
   const router = useRouter();
   const [activeFilter, setActiveFilter] = useState("All");
@@ -93,7 +95,10 @@ export function ChatList({ chats, selectedChat, onSelectChat, onCreateChat, onTo
     <div className="h-full flex flex-col bg-card border-r">
       <div className="p-4 border-b h-14 flex items-center justify-between">
         <div className="flex items-center gap-2">
-            <Button variant="ghost" size="icon" className="h-9 w-9" onClick={onToggleSidebar}>
+            <Button variant="ghost" size="icon" className="h-9 w-9 md:hidden" onClick={onToggleSidebar}>
+                <Menu size={20} />
+            </Button>
+             <Button variant="ghost" size="icon" className="h-9 w-9" onClick={toggleSidebar}>
                 <Menu size={20} />
             </Button>
             <h2 className="text-xl font-bold text-purple-600">Puplex</h2>

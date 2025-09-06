@@ -3,7 +3,7 @@
 
 import { useEffect, useState } from "react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Hash } from "lucide-react";
+import { Hash, Menu } from "lucide-react";
 import { getTrendingHashtagsAction, getHashtagExplanationAction } from "@/app/actions";
 import { Skeleton } from "@/components/ui/skeleton";
 import type { TrendingHashtag } from "@/ai/flows/get-trending-hashtags";
@@ -16,6 +16,12 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { ScrollArea } from "./ui/scroll-area";
+import { Button } from "./ui/button";
+
+interface ViewProps {
+  isSidebarOpen: boolean;
+  toggleSidebar: () => void;
+}
 
 function HashtagExplanationModal({ hashtag, open, onOpenChange }: { hashtag: TrendingHashtag | null, open: boolean, onOpenChange: (open: boolean) => void }) {
     const [explanation, setExplanation] = useState<ExplainHashtagOutput | null>(null);
@@ -77,7 +83,7 @@ function HashtagExplanationModal({ hashtag, open, onOpenChange }: { hashtag: Tre
 }
 
 
-export function TrendingView() {
+export function TrendingView({ isSidebarOpen, toggleSidebar }: ViewProps) {
   const [hashtags, setHashtags] = useState<TrendingHashtag[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -114,6 +120,7 @@ export function TrendingView() {
       <Card className="w-full max-w-md mx-auto flex flex-col h-[600px]">
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
+            {!isSidebarOpen && <Button variant="ghost" size="icon" onClick={toggleSidebar}><Menu size={20} /></Button>}
             <Hash size={24} />
             Top 10 Trending Hashtags on X
           </CardTitle>
@@ -121,7 +128,7 @@ export function TrendingView() {
             What the world is talking about right now.
           </CardDescription>
         </CardHeader>
-        <CardContent className="flex-1 overflow-hidden">
+        <CardContent className="flex-1 overflow-auto">
           <ScrollArea className="h-full">
             {loading ? (
               <ul className="space-y-4 pr-4">

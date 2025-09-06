@@ -12,6 +12,7 @@ import { TrendingView } from "@/components/trending-view";
 import { NewsView } from "@/components/news-view";
 import type { StatusUpdate, Story } from "@/lib/types";
 import { statusUpdates as initialStatusUpdates } from "@/lib/data";
+import { cn } from "@/lib/utils";
 
 type View = "chats" | "status" | "trending" | "news";
 
@@ -20,6 +21,7 @@ export default function Home() {
   const router = useRouter();
   const [activeView, setActiveView] = useState<View>("chats");
   const [statusUpdates, setStatusUpdates] = useState<StatusUpdate[]>(initialStatusUpdates);
+  const [isSidebarOpen, setIsSidebarOpen] = useState(true);
 
   useEffect(() => {
     if (!loading && !user) {
@@ -69,23 +71,26 @@ export default function Home() {
   }
 
   const renderView = () => {
+    const props = { isSidebarOpen, toggleSidebar: () => setIsSidebarOpen(!isSidebarOpen) };
     switch (activeView) {
       case "chats":
-        return <ChatView />;
+        return <ChatView {...props} />;
       case "status":
-        return <StatusView statusUpdates={statusUpdates} setStatusUpdates={setStatusUpdates} addStory={addStory} />;
+        return <StatusView statusUpdates={statusUpdates} setStatusUpdates={setStatusUpdates} addStory={addStory} {...props} />;
       case "trending":
-        return <TrendingView />;
+        return <TrendingView {...props} />;
       case "news":
-        return <NewsView />;
+        return <NewsView {...props} />;
       default:
-        return <ChatView />;
+        return <ChatView {...props} />;
     }
   };
 
   return (
     <main className="h-dvh w-screen flex p-0 m-0 overflow-hidden bg-background">
-      <MainSidebar activeView={activeView} setActiveView={setActiveView} />
+       <div className={cn("transition-all duration-300 ease-in-out", isSidebarOpen ? "w-16" : "w-0")}>
+         {isSidebarOpen && <MainSidebar activeView={activeView} setActiveView={setActiveView} />}
+      </div>
       <div className="flex-1 h-full flex flex-col">
         {renderView()}
       </div>

@@ -16,7 +16,12 @@ import { cn } from "@/lib/utils";
 
 const URL_REGEX = /https?:\/\/[^\s/$.?#].[^\s]*/gi;
 
-function ChatLayout() {
+interface ChatViewProps {
+  isSidebarOpen: boolean;
+  toggleSidebar: () => void;
+}
+
+function ChatLayout({ isSidebarOpen, toggleSidebar }: ChatViewProps) {
   const [chats, setChats] = React.useState<ChatType[]>(initialChatsData);
   const [selectedChat, setSelectedChat] = React.useState<ChatType | null>(
     chats.find(c => c.id === 'ai-chat') || chats[0] || null
@@ -35,8 +40,8 @@ function ChatLayout() {
     setSelectedChat(chat);
     setIsGroupInfoPanelOpen(false);
     setIsUserInfoPanelOpen(false);
-    if (!isChatListOpen) {
-        setIsChatListOpen(true);
+    if (!isChatListOpen && window.innerWidth < 768) { // Example breakpoint
+        setIsChatListOpen(false);
     }
   };
   
@@ -264,7 +269,9 @@ function ChatLayout() {
           selectedChat={selectedChat}
           onSelectChat={handleSelectChat}
           onCreateChat={handleCreateChat}
-          onToggleSidebar={() => setIsChatListOpen(false)}
+          onToggleSidebar={() => setIsChatListOpen(!isChatListOpen)}
+          isSidebarOpen={isSidebarOpen}
+          toggleSidebar={toggleSidebar}
         />
       </div>
       <div className="flex flex-col flex-1 h-full">
@@ -274,7 +281,7 @@ function ChatLayout() {
                 selectedChat={selectedChat}
                 onUserInfoClick={() => setIsUserInfoPanelOpen(true)}
                 onGroupInfoClick={() => setIsGroupInfoPanelOpen(true)}
-                onToggleSidebar={() => setIsChatListOpen(true)}
+                onToggleChatList={() => setIsChatListOpen(!isChatListOpen)}
                 isChatListOpen={isChatListOpen}
             />
             <div className="flex-1 flex overflow-hidden">
@@ -318,8 +325,8 @@ function ChatLayout() {
   );
 }
 
-export function ChatView() {
+export function ChatView(props: ChatViewProps) {
     return (
-        <ChatLayout />
+        <ChatLayout {...props} />
     );
 }
