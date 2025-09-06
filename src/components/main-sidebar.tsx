@@ -17,8 +17,8 @@ interface MainSidebarProps {
 
 const AppLogo = () => (
     <svg width="32" height="32" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" className="fill-primary">
-        <path d="M50,5 C25.1,5 5,25.1 5,50 C5,74.9 25.1,95 50,95 C74.9,95 95,74.9 95,50 C95,25.1 74.9,5 50,5 Z M40,80 L50,90 L60,80 Z" />
-        <text x="50" y="65" fontFamily="sans-serif" fontSize="45" fontWeight="bold" textAnchor="middle" fill="hsl(var(--primary-foreground))" className="dark:fill-primary-foreground fill-background">१</text>
+        <circle cx="50" cy="50" r="45"/>
+        <text x="50" y="70" fontFamily="sans-serif" fontSize="60" fontWeight="bold" textAnchor="middle" fill="hsl(var(--primary-foreground))" className="dark:fill-primary-foreground fill-background">P</text>
     </svg>
 )
 
