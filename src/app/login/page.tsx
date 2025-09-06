@@ -2,7 +2,7 @@
 "use client";
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
-import { GoogleAuthProvider, signInWithRedirect, RecaptchaVerifier, signInWithPhoneNumber, ConfirmationResult } from "firebase/auth";
+import { GoogleAuthProvider, signInWithPopup, RecaptchaVerifier, signInWithPhoneNumber, ConfirmationResult } from "firebase/auth";
 import { auth } from "@/firebase";
 import { useAuth } from "@/context/auth-context";
 import { Button } from "@/components/ui/button";
@@ -95,8 +95,8 @@ export default function LoginPage() {
     const provider = new GoogleAuthProvider();
     try {
       setError("");
-      await signInWithRedirect(auth, provider);
-      // No need to push to router here, Firebase handles the redirect.
+      await signInWithPopup(auth, provider);
+      // The router.push will be handled by the useEffect after auth state changes
     } catch (error: any) {
       setError(error.message);
       console.error("Error signing in with Google: ", error);
