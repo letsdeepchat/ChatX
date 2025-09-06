@@ -248,6 +248,20 @@ const ChatLayout = React.forwardRef<
     });
     setChats(updatedChats);
   };
+
+  const handleDeleteMessage = (messageId: string) => {
+     if (!selectedChat) return;
+    const updatedChats = chats.map((chat) => {
+      if (chat.id === selectedChat.id) {
+        const updatedMessages = chat.messages.filter((msg) => msg.id !== messageId);
+        const updatedChat = { ...chat, messages: updatedMessages };
+        setSelectedChat(updatedChat);
+        return updatedChat;
+      }
+      return chat;
+    });
+    setChats(updatedChats);
+  };
   
   const handleMemberAction = (userId: string, action: 'remove' | 'mute') => {
     if (!selectedChat || !selectedChat.isGroup) return;
@@ -310,6 +324,7 @@ const ChatLayout = React.forwardRef<
                         isAiResponding={isAiResponding}
                         onUpdateReaction={handleUpdateReaction}
                         onPinMessage={handlePinMessage}
+                        onDeleteMessage={handleDeleteMessage}
                     />
                     <ChatBottombar 
                         onSendMessage={handleSendMessage} 

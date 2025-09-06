@@ -17,9 +17,10 @@ interface MessageListProps {
   isAiResponding: boolean;
   onUpdateReaction: (messageId: string, emoji: string) => void;
   onPinMessage: (message: MessageType) => void;
+  onDeleteMessage: (messageId: string) => void;
 }
 
-export function MessageList({ messages, selectedChat, currentUser, isAiResponding, onUpdateReaction, onPinMessage }: MessageListProps) {
+export function MessageList({ messages, selectedChat, currentUser, isAiResponding, onUpdateReaction, onPinMessage, onDeleteMessage }: MessageListProps) {
   const scrollAreaViewportRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -72,6 +73,7 @@ export function MessageList({ messages, selectedChat, currentUser, isAiRespondin
                   isNextMessageFromSameSender={messages[index+1]?.sender.id === message.sender.id}
                   onUpdateReaction={onUpdateReaction}
                   onPinMessage={handlePin}
+                  onDeleteMessage={onDeleteMessage}
                 />
               ))}
                {isAiResponding && (

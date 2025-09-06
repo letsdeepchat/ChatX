@@ -4,7 +4,7 @@
 import Image from "next/image";
 import { cn } from "@/lib/utils";
 import type { Message as MessageType, User } from "@/lib/types";
-import { Pin, Smile, Play, Pause, MoreVertical, File } from "lucide-react";
+import { Pin, Smile, Play, Pause, MoreVertical, File, Reply, Copy, Save, Forward, Bookmark, Trash2, CheckSquare, Share2, Info } from "lucide-react";
 import { EmojiPicker } from "./emoji-picker";
 import { AnimatePresence, motion } from "framer-motion";
 import {
@@ -12,12 +12,14 @@ import {
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
+  DropdownMenuSeparator
 } from "@/components/ui/dropdown-menu";
 import { Button } from "../ui/button";
 import ReactMarkdown from "react-markdown";
 import { useState, useRef, useEffect } from "react";
 import { LinkPreviewCard } from "./link-preview-card";
 import remarkGfm from 'remark-gfm';
+import { useToast } from "@/hooks/use-toast";
 
 
 interface MessageProps {
@@ -28,6 +30,7 @@ interface MessageProps {
   isNextMessageFromSameSender: boolean;
   onUpdateReaction: (messageId: string, emoji: string) => void;
   onPinMessage: (message: MessageType) => void;
+  onDeleteMessage: (messageId: string) => void;
 }
 
 function VoiceMessagePlayer({ audioSrc, text, isCurrentUser }: { audioSrc: string, text: string, isCurrentUser: boolean }) {
@@ -84,9 +87,12 @@ function AttachmentDisplay({ attachment, attachmentUrl }: { attachment: {name: s
 
     if (isImage && attachmentUrl) {
       return (
-        <div className="relative w-48 h-48 rounded-md overflow-hidden">
+        <a href={attachmentUrl} target="_blank" rel="noopener noreferrer" className="mt-1 block relative w-64 h-64 rounded-md overflow-hidden cursor-pointer group">
             <Image src={attachmentUrl} alt={attachment.name} fill className="object-cover" data-ai-hint="attached image"/>
-        </div>
+            <div className="absolute inset-0 bg-black/20 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+              <p className="text-white text-sm bg-black/50 px-2 py-1 rounded-md">View Image</p>
+            </div>
+        </a>
       )
     }
 
@@ -109,8 +115,11 @@ export function Message({
   isNextMessageFromSameSender,
   onUpdateReaction,
   onPinMessage,
+  onDeleteMessage
 }: MessageProps) {
   const [isHovered, setIsHovered] = useState(false);
+  const { toast } = useToast();
+  
   const handleReaction = (emoji: string) => {
     onUpdateReaction(message.id, emoji);
   };
@@ -118,6 +127,22 @@ export function Message({
   const handlePin = () => {
     onPinMessage(message);
   };
+
+  const handleCopy = () => {
+    navigator.clipboard.writeText(message.text);
+    toast({ title: "Copied to clipboard!" });
+  }
+  
+  const handleDelete = () => {
+    onDeleteMessage(message.id);
+  }
+  
+  const showToast = (title: string) => {
+    toast({
+      title,
+      description: "This feature is coming soon!",
+    });
+  }
   
   const isVoiceMessage = message.text.startsWith("Voice Message") && !!message.audioSrc;
   const isAttachment = !!message.attachment;
@@ -187,7 +212,7 @@ export function Message({
         />
 
         {!isCurrentUser && isGroupMessage && !isNextMessageFromSameSender && (
-          <p className="text-xs font-semibold text-accent-foreground mb-1">
+          <p className="text-xs font-semibold text-purple-400 mb-1">
             {message.sender.name}
           </p>
         )}
@@ -198,8 +223,8 @@ export function Message({
           <AttachmentDisplay attachment={message.attachment!} attachmentUrl={message.attachmentUrl}/>
         ) : (
           <div className={cn(
-            "text-sm prose prose-sm prose-p:before:content-none prose-p:after:content-none prose-p:m-0", 
-            isCurrentUser ? 'prose-user-message' : 'prose-friend-message dark:prose-invert'
+            "text-sm prose prose-p:before:content-none prose-p:after:content-none prose-p:m-0", 
+            isCurrentUser ? 'prose-user-message' : 'prose-friend-message'
           )}>
             <ReactMarkdown remarkPlugins={[remarkGfm]}>{message.text}</ReactMarkdown>
           </div>
@@ -260,9 +285,46 @@ export function Message({
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent>
+              <DropdownMenuItem onClick={() => showToast('Reply')}>
+                <Reply className="mr-2 h-4 w-4" />
+                <span>Reply</span>
+              </DropdownMenuItem>
+              <DropdownMenuItem onClick={handleCopy}>
+                <Copy className="mr-2 h-4 w-4" />
+                <span>Copy</span>
+              </DropdownMenuItem>
+               <DropdownMenuItem onClick={() => showToast('Save as...')}>
+                <Save className="mr-2 h-4 w-4" />
+                <span>Save as...</span>
+              </DropdownMenuItem>
+              <DropdownMenuItem onClick={() => showToast('Forward')}>
+                <Forward className="mr-2 h-4 w-4" />
+                <span>Forward</span>
+              </DropdownMenuItem>
+               <DropdownMenuItem onClick={() => showToast('Keep')}>
+                <Bookmark className="mr-2 h-4 w-4" />
+                <span>Keep</span>
+              </DropdownMenuItem>
               <DropdownMenuItem onClick={handlePin}>
                 <Pin className="mr-2 h-4 w-4" />
                 <span>{message.isPinned ? "Unpin" : "Pin"}</span>
+              </DropdownMenuItem>
+               <DropdownMenuItem onClick={handleDelete}>
+                <Trash2 className="mr-2 h-4 w-4" />
+                <span>Delete for me</span>
+              </DropdownMenuItem>
+               <DropdownMenuItem onClick={() => showToast('Select')}>
+                <CheckSquare className="mr-2 h-4 w-4" />
+                <span>Select</span>
+              </DropdownMenuItem>
+              <DropdownMenuSeparator />
+               <DropdownMenuItem onClick={() => showToast('Share')}>
+                <Share2 className="mr-2 h-4 w-4" />
+                <span>Share</span>
+              </DropdownMenuItem>
+              <DropdownMenuItem onClick={() => showToast('Info')}>
+                <Info className="mr-2 h-4 w-4" />
+                <span>Info</span>
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
