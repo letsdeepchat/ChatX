@@ -20,8 +20,8 @@ export function MainSidebar({ activeView, setActiveView }: MainSidebarProps) {
     const menuItems = [
         { id: "chats", icon: MessageCircle, label: "Chats" },
         { id: "status", icon: CircleDot, label: "Status" },
-        { id: "trending", icon: Users, label: "Communities" },
-        { id: "news", icon: Newspaper, label: "Channels" },
+        { id: "trending", icon: Users, label: "Trends" },
+        { id: "news", icon: Newspaper, label: "News" },
     ];
 
     return (
