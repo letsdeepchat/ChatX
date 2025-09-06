@@ -205,7 +205,7 @@ export function Message({
                   text: message.text,
               });
           } catch (error: any) {
-              if (error.name === 'AbortError') return; // User cancelled the share
+              if (error.name === 'AbortError' || error.name === 'NotAllowedError') return; // User cancelled the share
               console.error('Error sharing:', error);
                toast({
                   title: "Error sharing message",
