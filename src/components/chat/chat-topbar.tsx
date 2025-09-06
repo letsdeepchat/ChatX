@@ -18,6 +18,7 @@ import { AppSettingsModal } from "../app-settings-modal";
 import { AnimatePresence, motion } from "framer-motion";
 import { Input } from "../ui/input";
 import { CallModal } from "../call-modal";
+import { useAuth } from "@/context/auth-context";
 
 interface ChatTopbarProps {
   selectedChat: Chat;
@@ -32,10 +33,11 @@ export function ChatTopbar({ selectedChat, onUserInfoClick, onGroupInfoClick, on
   const [isSearchVisible, setIsSearchVisible] = React.useState(false);
   const [isCallModalOpen, setIsCallModalOpen] = React.useState(false);
   const [callType, setCallType] = React.useState<'audio' | 'video' | null>(null);
+  const { user } = useAuth();
 
 
   const getChatDetails = (chat: Chat) => {
-    const otherUser = chat.users.find((u) => u.id !== "user1");
+    const otherUser = chat.users.find((u) => u.id !== user?.uid);
     return {
       name: chat.isGroup ? chat.groupName : otherUser?.name,
       avatar: chat.isGroup ? chat.groupAvatar : otherUser?.avatar,

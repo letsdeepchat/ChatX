@@ -57,16 +57,17 @@ export default function ProfilePage() {
     if (!loading && !user) {
       router.push("/login");
     } else if (user) {
-      const loggedInUser = users.find(u => u.id === 'user1'); // Mock finding user
+      const loggedInUser = users.find(u => u.id === user.uid);
       const userData = {
-        ...loggedInUser,
+        id: user.uid,
         name: user.displayName || loggedInUser?.name || "",
         avatar: user.photoURL || loggedInUser?.avatar || "",
+        username: loggedInUser?.username || user.uid.substring(0, 8),
       }
       setAppUser(userData as User);
       reset({
-        displayName: user.displayName || loggedInUser?.name || "",
-        username: loggedInUser?.username || ""
+        displayName: userData.name,
+        username: userData.username
       });
     }
   }, [user, loading, router, reset]);
@@ -97,7 +98,7 @@ export default function ProfilePage() {
   const onSubmit = (data: ProfileFormData) => {
     if (!user) return;
     
-    const userIndex = users.findIndex(u => u.id === 'user1');
+    const userIndex = users.findIndex(u => u.id === user.uid);
     if (userIndex !== -1) {
       users[userIndex].name = data.displayName;
       users[userIndex].username = data.username;
@@ -156,8 +157,8 @@ export default function ProfilePage() {
               </Button>
             )}
              <Avatar className="w-24 h-24">
-                <AvatarImage src={user.photoURL || ""} alt={user.displayName || "User"} />
-                <AvatarFallback>{user.displayName?.charAt(0)}</AvatarFallback>
+                <AvatarImage src={appUser.avatar || ""} alt={appUser.name || "User"} />
+                <AvatarFallback>{appUser.name?.charAt(0)}</AvatarFallback>
               </Avatar>
           </CardHeader>
           <CardContent className="space-y-4">

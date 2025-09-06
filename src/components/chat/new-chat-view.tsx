@@ -1,3 +1,4 @@
+
 "use client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -7,6 +8,7 @@ import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import type { User } from "@/lib/types";
+import { useAuth } from "@/context/auth-context";
 
 interface NewChatViewProps {
   onBack: () => void;
@@ -18,10 +20,12 @@ interface NewChatViewProps {
 export function NewChatView({ onBack, onSelectUser, allUsers, frequentlyContacted }: NewChatViewProps) {
     const router = useRouter();
     const [searchQuery, setSearchQuery] = useState("");
+    const { user } = useAuth();
 
-    const filteredUsers = allUsers.filter(user => 
-        user.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        user.username?.toLowerCase().includes(searchQuery.toLowerCase())
+    const filteredUsers = allUsers.filter(u => 
+        u.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        (u.username && u.username.toLowerCase().includes(searchQuery.toLowerCase())) &&
+        u.id !== user?.uid
     );
 
   return (

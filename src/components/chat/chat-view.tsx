@@ -3,7 +3,6 @@
 
 import * as React from "react";
 import type { Chat as ChatType, Message, User, Attachment } from "@/lib/types";
-import { users as allUsers } from "@/lib/data";
 import { ChatList } from "./chat-list";
 import { MessageList } from "./message-list";
 import { ChatTopbar } from "./chat-topbar";
@@ -16,6 +15,7 @@ import { cn } from "@/lib/utils";
 import { useChat } from "@/context/chat-context";
 import { MessageInfoPanel } from "./message-info-panel";
 import { useRouter } from "next/navigation";
+import { useAuth } from "@/context/auth-context";
 
 const URL_REGEX = /https?:\/\/[^\s/$.?#].[^\s]*/gi;
 
@@ -38,8 +38,13 @@ const ChatLayout = React.forwardRef<
     deleteChat
   } = useChat();
 
-  const currentUser = allUsers.find(u => u.id === 'user1')!;
-  const aiUser = allUsers.find(u => u.id === 'ai')!;
+  const { user: currentUser } = useAuth();
+  const { users, aiUser } = useMemo(() => {
+    const allUsers = [...initialUsers];
+    const aiUser = allUsers.find(u => u.id === 'ai');
+    return { users: allUsers, aiUser };
+  }, []);
+
   const [isAiResponding, setIsAiResponding] = React.useState(false);
   const [isGroupInfoPanelOpen, setIsGroupInfoPanelOpen] = React.useState(false);
   const [isUserInfoPanelOpen, setIsUserInfoPanelOpen] = React.useState(false);
@@ -76,6 +81,7 @@ const ChatLayout = React.forwardRef<
   };
   
   const handleCreateChat = (user: User) => {
+    if (!currentUser) return;
     // Check if a chat with this user already exists
     const existingChat = chats.find(chat => !chat.isGroup && chat.users.some(u => u.id === user.id));
     if (existingChat) {
@@ -83,10 +89,16 @@ const ChatLayout = React.forwardRef<
       return;
     }
     
+    const currentUserForChat: User = {
+        id: currentUser.uid,
+        name: currentUser.displayName || 'You',
+        avatar: currentUser.photoURL || '',
+    };
+    
     // Create a new chat
     const newChat: ChatType = {
       id: `chat${Date.now()}`,
-      users: [currentUser, user],
+      users: [currentUserForChat, user],
       messages: [],
       isGroup: false,
     };
@@ -96,7 +108,7 @@ const ChatLayout = React.forwardRef<
   }
 
   const handleSendMessage = async (newMessageText: string, isVoiceMessage?: boolean, attachment?: Attachment) => {
-    if (!selectedChat) return;
+    if (!selectedChat || !currentUser) return;
 
     let audioSrc: string | undefined = undefined;
     let textToSend = newMessageText;
@@ -133,10 +145,15 @@ const ChatLayout = React.forwardRef<
       }
     }
 
+    const sender: User = {
+        id: currentUser.uid,
+        name: currentUser.displayName || 'You',
+        avatar: currentUser.photoURL || '',
+    };
 
     const newMessage: Message = {
       id: `msg${Date.now()}`,
-      sender: currentUser,
+      sender: sender,
       text: textToSend,
       timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
       audioSrc,
@@ -149,7 +166,7 @@ const ChatLayout = React.forwardRef<
     setReplyTo(null);
 
     const isAiChat = selectedChat.users.some(u => u.id === 'ai');
-    if (isAiChat && !attachment) {
+    if (isAiChat && !attachment && aiUser) {
       setIsAiResponding(true);
       
       const currentChat = chats.find(c => c.id === selectedChat.id)!;
@@ -190,8 +207,9 @@ const ChatLayout = React.forwardRef<
   };
   
   const handlePinMessage = (message: Message) => {
+    if (!selectedChat) return;
     const updatedChats = chats.map((chat) => {
-      if (chat.id === selectedChat?.id) {
+      if (chat.id === selectedChat.id) {
         const newPinnedMessage = chat.pinnedMessage?.id === message.id ? undefined : message;
         const updatedChat = {
            ...chat, 
@@ -207,6 +225,7 @@ const ChatLayout = React.forwardRef<
   };
 
   const handleUpdateReaction = (messageId: string, emoji: string) => {
+    if (!currentUser) return;
     const updatedChats = chats.map((chat) => {
       if (chat.id === selectedChat?.id) {
         const updatedMessages = chat.messages.map((msg) => {
@@ -214,22 +233,22 @@ const ChatLayout = React.forwardRef<
             const existingReaction = msg.reactions?.find((r) => r.emoji === emoji);
             let newReactions;
             if (existingReaction) {
-              const userHasReacted = existingReaction.users.some(u => u.id === currentUser.id);
+              const userHasReacted = existingReaction.users.some(u => u.id === currentUser.uid);
               if (userHasReacted) {
                 newReactions = msg.reactions?.map(r => 
                   r.emoji === emoji 
-                  ? { ...r, users: r.users.filter(u => u.id !== currentUser.id) }
+                  ? { ...r, users: r.users.filter(u => u.id !== currentUser.uid) }
                   : r
                 ).filter(r => r.users.length > 0);
               } else {
                 newReactions = msg.reactions?.map(r => 
                   r.emoji === emoji 
-                  ? { ...r, users: [...r.users, {id: currentUser.id, name: currentUser.name}] }
+                  ? { ...r, users: [...r.users, {id: currentUser.uid, name: currentUser.displayName || 'You'}] }
                   : r
                 );
               }
             } else {
-              const newReaction = { emoji, users: [{id: currentUser.id, name: currentUser.name}] };
+              const newReaction = { emoji, users: [{id: currentUser.uid, name: currentUser.displayName || 'You'}] };
               newReactions = [...(msg.reactions || []), newReaction];
             }
             return { ...msg, reactions: newReactions };
@@ -260,8 +279,9 @@ const ChatLayout = React.forwardRef<
   };
 
   const handleBookmarkMessage = (messageId: string) => {
+    if (!selectedChat) return;
     const updatedChats = chats.map((chat) => {
-      if (chat.id === selectedChat?.id) {
+      if (chat.id === selectedChat.id) {
         const updatedMessages = chat.messages.map((msg) => {
           if (msg.id === messageId) {
             return { ...msg, isBookmarked: !msg.isBookmarked };
@@ -363,8 +383,9 @@ const ChatLayout = React.forwardRef<
   }
   
   const handleSetReminder = (messageId: string, reminder: Date) => {
+    if (!selectedChat) return;
     const updatedChats = chats.map((chat) => {
-      if (chat.id === selectedChat?.id) {
+      if (chat.id === selectedChat.id) {
         const updatedMessages = chat.messages.map((msg) => {
           if (msg.id === messageId) {
             return { ...msg, reminder: reminder.toISOString() };
@@ -381,7 +402,7 @@ const ChatLayout = React.forwardRef<
   }
 
   const activeChat = chats.find(chat => chat.id === selectedChat?.id);
-  const otherUser = activeChat?.users.find(u => u.id !== currentUser.id);
+  const otherUser = activeChat?.users.find(u => u.id !== currentUser?.uid);
 
   return (
     <div className="flex h-full w-full">
@@ -400,7 +421,7 @@ const ChatLayout = React.forwardRef<
         />
       </div>
       <div className="flex flex-col flex-1 h-full">
-        {selectedChat && activeChat ? (
+        {selectedChat && activeChat && currentUser ? (
           <>
             <ChatTopbar 
                 selectedChat={selectedChat}
@@ -414,7 +435,11 @@ const ChatLayout = React.forwardRef<
                     <MessageList
                         messages={activeChat.messages}
                         selectedChat={activeChat}
-                        currentUser={currentUser}
+                        currentUser={{
+                            id: currentUser.uid,
+                            name: currentUser.displayName || 'You',
+                            avatar: currentUser.photoURL || '',
+                        }}
                         isAiResponding={isAiResponding}
                         onUpdateReaction={handleUpdateReaction}
                         onPinMessage={handlePinMessage}
@@ -451,7 +476,11 @@ const ChatLayout = React.forwardRef<
                         isOpen={isGroupInfoPanelOpen}
                         onClose={() => setIsGroupInfoPanelOpen(false)}
                         chat={selectedChat}
-                        currentUser={currentUser}
+                        currentUser={{
+                            id: currentUser.uid,
+                            name: currentUser.displayName || 'You',
+                            avatar: currentUser.photoURL || '',
+                        }}
                         onMemberAction={handleMemberAction}
                         onUpdateGroup={updateGroupDetails}
                         onDeleteGroup={handleDeleteGroup}
