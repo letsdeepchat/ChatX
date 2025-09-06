@@ -1,3 +1,4 @@
+
 "use client";
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
@@ -52,13 +53,18 @@ export default function MapPage() {
                     text: 'Here is my current location:',
                     url: locationUrl,
                 });
-            } catch (err) {
-                console.error('Error sharing location:', err);
-                 toast({
-                    title: "Could not share",
-                    description: "An error occurred while trying to share your location.",
-                    variant: "destructive"
-                });
+            } catch (err: any) {
+                if (err.name === 'NotAllowedError' || err.name === 'AbortError') {
+                    // User cancelled the share action, do nothing.
+                    console.log("Share action cancelled by user.");
+                } else {
+                    console.error('Error sharing location:', err);
+                    toast({
+                        title: "Could not share",
+                        description: "An error occurred while trying to share your location.",
+                        variant: "destructive"
+                    });
+                }
             }
         } else {
             // Fallback to clipboard
