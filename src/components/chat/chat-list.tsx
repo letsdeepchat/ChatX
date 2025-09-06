@@ -2,7 +2,7 @@
 "use client";
 import Image from "next/image";
 import { Button } from "@/components/ui/button";
-import { Search, Users, MoreVertical, Star, CheckSquare, LogOut, MessageSquarePlus, UserPlus, Camera } from "lucide-react";
+import { Search, Users, MoreVertical, Star, CheckSquare, LogOut, MessageSquarePlus, UserPlus, Camera, CirclePlus } from "lucide-react";
 import type { Chat, User } from "@/lib/types";
 import { users as allUsers } from "@/lib/data";
 import {
@@ -94,7 +94,7 @@ export function ChatList({ chats, selectedChat, onSelectChat, onCreateChat }: Ch
         <h2 className="text-xl font-bold text-purple-600">Puplex</h2>
         <div className="flex items-center gap-1">
             <Button variant="ghost" size="icon" className="h-9 w-9" onClick={() => router.push('/new-group')}>
-                <Camera size={20} />
+                <CirclePlus size={20} />
             </Button>
             <DropdownMenu>
             <DropdownMenuTrigger asChild>

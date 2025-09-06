@@ -10,6 +10,8 @@ import { ChatView } from "@/components/chat/chat-view";
 import { StatusView } from "@/components/status-view";
 import { TrendingView } from "@/components/trending-view";
 import { NewsView } from "@/components/news-view";
+import type { StatusUpdate, Story } from "@/lib/types";
+import { statusUpdates as initialStatusUpdates } from "@/lib/data";
 
 type View = "chats" | "status" | "trending" | "news";
 
@@ -17,6 +19,7 @@ export default function Home() {
   const { user, loading } = useAuth();
   const router = useRouter();
   const [activeView, setActiveView] = useState<View>("chats");
+  const [statusUpdates, setStatusUpdates] = useState<StatusUpdate[]>(initialStatusUpdates);
 
   useEffect(() => {
     if (!loading && !user) {
@@ -38,12 +41,39 @@ export default function Home() {
     );
   }
 
+  const addStory = (story: Story) => {
+    setStatusUpdates(prevUpdates => {
+      const myStatusIndex = prevUpdates.findIndex(u => u.userId === user.uid);
+      if (myStatusIndex !== -1) {
+        const myNewStatus = { ...prevUpdates[myStatusIndex] };
+        myNewStatus.stories.push(story);
+        myNewStatus.allViewed = false;
+        const newUpdates = [...prevUpdates];
+        newUpdates[myStatusIndex] = myNewStatus;
+        return newUpdates;
+      } else {
+        // No status for user yet, create one
+        const newStatusUpdate: StatusUpdate = {
+          userId: user.uid,
+          user: {
+            id: user.uid,
+            name: user.displayName || 'You',
+            avatar: user.photoURL || '',
+          },
+          stories: [story],
+          allViewed: false,
+        };
+        return [newStatusUpdate, ...prevUpdates];
+      }
+    });
+  }
+
   const renderView = () => {
     switch (activeView) {
       case "chats":
         return <ChatView />;
       case "status":
-        return <StatusView />;
+        return <StatusView statusUpdates={statusUpdates} setStatusUpdates={setStatusUpdates} addStory={addStory} />;
       case "trending":
         return <TrendingView />;
       case "news":

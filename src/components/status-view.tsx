@@ -5,18 +5,22 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { CirclePlus, CircleDot } from "lucide-react";
 import Image from "next/image";
 import { useAuth } from "@/context/auth-context";
-import { statusUpdates as initialStatusUpdates } from "@/lib/data";
 import { useState } from "react";
-import type { StatusUpdate } from "@/lib/types";
+import type { StatusUpdate, Story } from "@/lib/types";
 import { StatusDisplay } from "./status-display";
 import { AnimatePresence, motion } from "framer-motion";
-import { useRouter } from "next/navigation";
+import { AddStory } from "./add-story";
 
-export function StatusView() {
+interface StatusViewProps {
+    statusUpdates: StatusUpdate[];
+    setStatusUpdates: React.Dispatch<React.SetStateAction<StatusUpdate[]>>;
+    addStory: (story: Story) => void;
+}
+
+export function StatusView({ statusUpdates, setStatusUpdates, addStory }: StatusViewProps) {
     const { user } = useAuth();
-    const router = useRouter();
-    const [statusUpdates, setStatusUpdates] = useState(initialStatusUpdates);
     const [selectedStatus, setSelectedStatus] = useState<StatusUpdate | null>(null);
+    const [addingStory, setAddingStory] = useState(false);
 
     const handleSelectStatus = (status: StatusUpdate) => {
         setSelectedStatus(status);
@@ -29,7 +33,21 @@ export function StatusView() {
     };
     
   const handleAddStoryClick = () => {
-    router.push('/new-group');
+    setAddingStory(true);
+  }
+
+  const handleStoryAdded = (story: Story) => {
+      addStory(story);
+      setAddingStory(false);
+  }
+
+
+  if (addingStory) {
+      return (
+        <div className="h-full w-full">
+            <AddStory onStoryAdded={handleStoryAdded} onCancel={() => setAddingStory(false)} />
+        </div>
+      )
   }
 
 
