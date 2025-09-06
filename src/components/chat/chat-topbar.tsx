@@ -3,7 +3,7 @@
 import React from "react";
 import Image from "next/image";
 import { Button } from "@/components/ui/button";
-import { Info, Phone, Search, Video, Settings, User, Lock, MoreVertical, X, Users, Menu } from "lucide-react";
+import { Info, Phone, Search, Video, Settings, User, Lock, MoreVertical, X, Users, Menu, Download } from "lucide-react";
 import type { Chat, User as UserType } from "@/lib/types";
 import { SummaryModal } from "../summary-modal";
 import {
@@ -59,6 +59,26 @@ export function ChatTopbar({ selectedChat, onUserInfoClick, onGroupInfoClick, on
       onUserInfoClick();
     }
   }
+
+  const handleExportChat = () => {
+    const chatContent = selectedChat.messages
+      .map(
+        (msg) =>
+          `[${msg.timestamp}] ${msg.sender.name}:\n${msg.text}`
+      )
+      .join('\n\n');
+
+    const blob = new Blob([chatContent], { type: 'text/plain;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `${details.name}-chat.txt`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+  };
+
 
   return (
     <div className="flex items-center justify-between p-2 h-14 border-b bg-background relative">
@@ -140,6 +160,10 @@ export function ChatTopbar({ selectedChat, onUserInfoClick, onGroupInfoClick, on
                 )}
             </DropdownMenuItem>
             <SummaryModal chatHistory={selectedChat.messages} />
+             <DropdownMenuItem onClick={handleExportChat}>
+                <Download className="mr-2 h-4 w-4" />
+                <span>Export Chat</span>
+            </DropdownMenuItem>
             <AppSettingsModal open={settingsOpen} onOpenChange={setSettingsOpen}>
               <DropdownMenuItem onSelect={(e) => e.preventDefault()}>
                 <Settings className="mr-2 h-4 w-4" />
