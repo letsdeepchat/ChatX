@@ -6,13 +6,13 @@ import { getAuth } from "firebase/auth";
 // Your web app's Firebase configuration
 // For Firebase JS SDK v7.20.0 and later, measurementId is optional
 const firebaseConfig = {
-  apiKey: "AIzaSyCYa56H1RfjOWDHAH83V1Ww8qY9VmW7sEY",
-  authDomain: "perplexum.firebaseapp.com",
-  projectId: "perplexum",
-  storageBucket: "perplexum.firebasestorage.app",
-  messagingSenderId: "6742614557",
-  appId: "1:6742614557:web:4fee1f4dbd285f7cdfdcf4",
-  measurementId: "G-HC5SDTTM19"
+  apiKey: "AIzaSyAYiAQvmzoSlHMhIvtpbRNfv04Ft7Hmml0",
+  authDomain: "anon-chatx.firebaseapp.com",
+  projectId: "anon-chatx",
+  storageBucket: "anon-chatx.firebasestorage.app",
+  messagingSenderId: "13511951625",
+  appId: "1:13511951625:web:0fd5f4fbda4d67e348bfd8",
+  measurementId: "G-1ZJY27Y3GL"
 };
 
 
