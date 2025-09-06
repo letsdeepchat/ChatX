@@ -25,6 +25,8 @@ import { Checkbox } from "../ui/checkbox";
 import {
   Dialog,
   DialogContent,
+  DialogHeader,
+  DialogTitle,
   DialogClose
 } from "@/components/ui/dialog";
 
@@ -50,6 +52,9 @@ function ImageViewerModal({ isOpen, onOpenChange, imageUrl, alt }: { isOpen: boo
   return (
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
       <DialogContent className="p-0 max-w-4xl bg-transparent border-0">
+          <DialogHeader className="sr-only">
+            <DialogTitle>Image Viewer: {alt}</DialogTitle>
+          </DialogHeader>
           <div className="relative aspect-video">
               <Image src={imageUrl} alt={alt} fill className="object-contain" data-ai-hint="full screen image"/>
           </div>
@@ -513,5 +518,3 @@ export function Message({
     </motion.div>
   );
 }
-
-    
