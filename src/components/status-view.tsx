@@ -19,7 +19,7 @@ interface StatusViewProps {
     toggleSidebar: () => void;
 }
 
-export function StatusView({ statusUpdates, setStatusUpdates, addStory, isSidebarOpen, toggleSidebar }: StatusViewProps) {
+export function StatusView({ statusUpdates = [], setStatusUpdates, addStory, isSidebarOpen, toggleSidebar }: StatusViewProps) {
     const { user } = useAuth();
     const [selectedStatus, setSelectedStatus] = useState<StatusUpdate | null>(null);
     const [addingStory, setAddingStory] = useState(false);
