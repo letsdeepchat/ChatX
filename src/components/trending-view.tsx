@@ -111,7 +111,7 @@ export function TrendingView() {
 
   return (
     <div className="flex h-full w-full items-center justify-center bg-background">
-      <Card className="w-full max-w-md mx-auto">
+      <Card className="w-full max-w-md mx-auto flex flex-col h-[600px]">
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <Hash size={24} />
@@ -121,8 +121,8 @@ export function TrendingView() {
             What the world is talking about right now.
           </CardDescription>
         </CardHeader>
-        <CardContent>
-          <ScrollArea className="h-full max-h-[500px]">
+        <CardContent className="flex-1 overflow-hidden">
+          <ScrollArea className="h-full">
             {loading ? (
               <ul className="space-y-4 pr-4">
                 {Array.from({ length: 10 }).map((_, index) => (
