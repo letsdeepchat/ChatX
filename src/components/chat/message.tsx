@@ -79,16 +79,23 @@ function VoiceMessagePlayer({ audioSrc, text, isCurrentUser }: { audioSrc: strin
   )
 }
 
-function AttachmentDisplay({ attachment }: { attachment: {name: string, type: string} }) {
+function AttachmentDisplay({ attachment, attachmentUrl }: { attachment: {name: string, type: string}, attachmentUrl?: string }) {
     const isImage = attachment.type.startsWith('image/');
-    const isVideo = attachment.type.startsWith('video/');
+
+    if (isImage && attachmentUrl) {
+      return (
+        <div className="relative w-48 h-48 rounded-md overflow-hidden">
+            <Image src={attachmentUrl} alt={attachment.name} fill className="object-cover" data-ai-hint="attached image"/>
+        </div>
+      )
+    }
 
     return (
         <div className="flex items-center gap-3 bg-muted/20 p-2 rounded-md">
             <File size={32} className="text-muted-foreground" />
             <div className="flex-1">
                 <p className="text-sm font-medium truncate">{attachment.name}</p>
-                <p className="text-xs text-muted-foreground">{isImage ? "Image" : isVideo ? "Video" : "Document"}</p>
+                <p className="text-xs text-muted-foreground">{attachment.type.startsWith('video/') ? "Video" : "Document"}</p>
             </div>
         </div>
     )
@@ -158,7 +165,8 @@ export function Message({
             : "bg-card text-card-foreground rounded-bl-none",
           isVoiceMessage && "w-80",
           isVoiceMessage && !isCurrentUser && "bg-muted text-muted-foreground",
-          isVoiceMessage && isCurrentUser && "text-primary-foreground"
+          isVoiceMessage && isCurrentUser && "text-primary-foreground",
+          isAttachment && "p-1"
         )}
       >
         <div
@@ -187,7 +195,7 @@ export function Message({
         {isVoiceMessage ? (
           <VoiceMessagePlayer text={message.text} isCurrentUser={isCurrentUser} audioSrc={message.audioSrc!} />
         ) : isAttachment ? (
-          <AttachmentDisplay attachment={message.attachment!} />
+          <AttachmentDisplay attachment={message.attachment!} attachmentUrl={message.attachmentUrl}/>
         ) : (
           <div className={cn(
             "text-sm prose prose-sm prose-p:before:content-none prose-p:after:content-none prose-p:m-0", 

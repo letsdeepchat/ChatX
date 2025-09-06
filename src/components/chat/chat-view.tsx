@@ -100,7 +100,7 @@ const ChatLayout = React.forwardRef<
     });
   }
 
-  const handleSendMessage = async (newMessageText: string, isVoiceMessage?: boolean, attachment?: {name: string, type: string}) => {
+  const handleSendMessage = async (newMessageText: string, isVoiceMessage?: boolean, attachment?: {name: string, type: string, url: string}) => {
     if (!selectedChat) return;
 
     let audioSrc: string | undefined = undefined;
@@ -146,7 +146,8 @@ const ChatLayout = React.forwardRef<
       timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
       audioSrc,
       linkPreview: linkPreviewData,
-      attachment,
+      attachment: attachment ? { name: attachment.name, type: attachment.type } : undefined,
+      attachmentUrl: attachment?.url,
     };
 
     addMessageToChat(selectedChat.id, newMessage);

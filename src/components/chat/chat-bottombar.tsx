@@ -10,7 +10,7 @@ import { Textarea } from "../ui/textarea";
 import { useToast } from "@/hooks/use-toast";
 
 interface ChatBottombarProps {
-  onSendMessage: (message: string, isVoiceMessage?: boolean, attachment?: {name: string, type: string}) => void;
+  onSendMessage: (message: string, isVoiceMessage?: boolean, attachment?: {name: string, type: string, url: string}) => void;
 }
 
 export function ChatBottombar({ onSendMessage }: ChatBottombarProps) {
@@ -117,8 +117,12 @@ export function ChatBottombar({ onSendMessage }: ChatBottombarProps) {
   const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
       const file = event.target.files?.[0];
       if (file) {
-          onSendMessage(`Attached: ${file.name}`, false, {name: file.name, type: file.type });
-          // Reset file input
+          const reader = new FileReader();
+          reader.onload = (e) => {
+              const url = e.target?.result as string;
+              onSendMessage(`Attached: ${file.name}`, false, {name: file.name, type: file.type, url });
+          };
+          reader.readAsDataURL(file);
           if(event.target) event.target.value = '';
       }
   }
