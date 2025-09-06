@@ -186,6 +186,14 @@ export function Message({
   }
   
   const handleForward = () => {
+      // Store the message to be forwarded in sessionStorage
+      const messageToForward = {
+          text: message.text,
+          audioSrc: message.audioSrc,
+          attachment: message.attachment,
+          linkPreview: message.linkPreview
+      };
+      sessionStorage.setItem('forwardMessage', JSON.stringify(messageToForward));
       router.push('/select-chats');
   }
 
@@ -196,7 +204,8 @@ export function Message({
                   title: 'Share message from Prototyper',
                   text: message.text,
               });
-          } catch (error) {
+          } catch (error: any) {
+              if (error.name === 'AbortError') return; // User cancelled the share
               console.error('Error sharing:', error);
                toast({
                   title: "Error sharing message",
