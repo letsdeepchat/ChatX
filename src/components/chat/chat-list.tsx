@@ -15,7 +15,7 @@ import {
 import { useAuth } from "@/context/auth-context";
 import { auth } from "@/firebase";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import { cn } from "@/lib/utils";
 import { Input } from "../ui/input";
 
@@ -35,6 +35,20 @@ export function ChatList({ chats, selectedChat, onSelectChat, onCreateChat }: Ch
 
   const [searchQuery, setSearchQuery] = useState("");
   const [searchResults, setSearchResults] = useState<User[]>([]);
+
+  const filteredChats = useMemo(() => {
+    switch (activeFilter) {
+      case "Unread":
+        return chats.filter(chat => chat.unreadCount && chat.unreadCount > 0);
+      case "Favorites":
+        return chats.filter(chat => chat.isFavorite);
+      case "Groups":
+        return chats.filter(chat => chat.isGroup);
+      case "All":
+      default:
+        return chats;
+    }
+  }, [chats, activeFilter]);
 
   const getChatDetails = (chat: Chat) => {
     const otherUser = chat.users.find((u) => u.id !== "user1"); // Assuming current user is user1
@@ -165,7 +179,7 @@ export function ChatList({ chats, selectedChat, onSelectChat, onCreateChat }: Ch
           </ul>
         ) : (
           <ul className="flex flex-col gap-1 p-2">
-            {chats.map((chat) => {
+            {filteredChats.map((chat) => {
               const details = getChatDetails(chat);
               const lastMessage = chat.messages[chat.messages.length - 1];
               return (

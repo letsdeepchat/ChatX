@@ -1,3 +1,4 @@
+
 import type { User, Chat } from "@/lib/types";
 
 export const users: User[] = [
@@ -24,6 +25,7 @@ export const chats: Chat[] = [
     id: "chat1",
     users: [user1, user2],
     unreadCount: 2,
+    isFavorite: true,
     messages: [
       { id: "msg1", sender: user1, text: "Hey Bob, how's it going?", timestamp: "5m ago" },
       { id: "msg2", sender: user2, text: "Hey! I'm good, just working on the ConnectSphere project. You?", timestamp: "4m ago", reactions: [{emoji: "👍", users: [{id: 'user1', name: 'You'}]}] },

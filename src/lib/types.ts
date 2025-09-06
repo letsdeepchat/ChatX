@@ -1,3 +1,4 @@
+
 import type { StaticImageData } from "next/image";
 
 export type User = {
@@ -39,4 +40,5 @@ export type Chat = {
   dataAiHint?: string;
   pinnedMessage?: Message;
   unreadCount?: number;
+  isFavorite?: boolean;
 };
