@@ -51,8 +51,9 @@ export function MainSidebar({ activeView, setActiveView, onSelectAiChat }: MainS
                                 <Button 
                                     variant={activeView === item.id ? "secondary" : "ghost"} 
                                     size="icon" 
-                                    className="h-10 w-10"
+                                    className="h-10 w-10 data-[state=active]:bg-accent data-[state=active]:text-accent-foreground"
                                     onClick={item.action}
+                                    data-state={activeView === item.id ? 'active' : 'inactive'}
                                 >
                                     <item.icon size={22} />
                                 </Button>
@@ -68,7 +69,7 @@ export function MainSidebar({ activeView, setActiveView, onSelectAiChat }: MainS
                      {bottomItems.map(item => {
                         const content = (
                              <Button 
-                                variant={activeView === item.id ? "secondary" : "ghost"}
+                                variant={"ghost"}
                                 size="icon" 
                                 className="h-10 w-10"
                                 onClick={item.action}
