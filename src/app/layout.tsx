@@ -6,7 +6,7 @@ import { Inter } from 'next/font/google'
 import { AuthProvider } from "@/context/auth-context";
 
 export const metadata: Metadata = {
-  title: "ConnectSphere",
+  title: "Prototyper",
   description: "A modern, secure, and feature-rich chat application.",
 };
 
