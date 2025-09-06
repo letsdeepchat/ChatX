@@ -55,6 +55,7 @@ export function NewChatView({ onBack, onSelectUser, allUsers, frequentlyContacte
                 <p className="font-semibold text-sm">New group</p>
            </li>
             <li
+             onClick={() => router.push('/new-contact')}
              className="flex items-center w-full p-2 rounded-lg gap-4 transition-colors hover:bg-muted cursor-pointer"
            >
                 <div className="w-12 h-12 rounded-full bg-primary flex items-center justify-center">
