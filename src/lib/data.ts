@@ -33,6 +33,12 @@ export const chats: Chat[] = [
       { id: "msg1", sender: user1, text: "Hey Bob, how's it going?", timestamp: "5m ago" },
       { id: "msg2", sender: user2, text: "Hey! I'm good, just working on the ConnectSphere project. You?", timestamp: "4m ago", reactions: [{emoji: "👍", users: [{id: 'user1', name: 'You'}]}] },
       { id: "msg3", sender: user1, text: "Same here! The new UI is looking great. Love the purple.", timestamp: "3m ago" },
+      {
+        id: "msg-code-example",
+        sender: user2,
+        text: "Check out this JavaScript snippet:\n\n```javascript\nfunction greet() {\n  console.log(\"Hello, world!\");\n}\ngreet();\n```",
+        timestamp: "2m ago"
+      }
     ],
   },
   {
