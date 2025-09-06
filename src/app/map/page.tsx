@@ -1,129 +1,143 @@
-
 "use client";
-import { useState, useEffect, useMemo } from "react";
-import { GoogleMap, useLoadScript, MarkerF } from "@react-google-maps/api";
+import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { MainSidebar } from "@/components/main-sidebar";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import { Terminal } from "lucide-react";
+import { Share2, Copy, Loader2 } from "lucide-react";
+import { useToast } from "@/hooks/use-toast";
 
 export default function MapPage() {
     const router = useRouter();
-    const [currentPosition, setCurrentPosition] = useState<{ lat: number; lng: number } | null>(null);
+    const [position, setPosition] = useState<{ lat: number; lng: number } | null>(null);
     const [error, setError] = useState<string | null>(null);
-
-    const apiKey = process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY;
-    const isApiKeyValid = apiKey && apiKey !== "YOUR_GOOGLE_MAPS_API_KEY";
-
-    const { isLoaded, loadError } = useLoadScript({
-        googleMapsApiKey: apiKey!,
-        disabled: !isApiKeyValid,
-    });
+    const [loading, setLoading] = useState(true);
+    const { toast } = useToast();
 
     useEffect(() => {
-        if (isApiKeyValid && navigator.geolocation) {
+        if (navigator.geolocation) {
             navigator.geolocation.getCurrentPosition(
-                (position) => {
-                    setCurrentPosition({
-                        lat: position.coords.latitude,
-                        lng: position.coords.longitude,
+                (pos) => {
+                    setPosition({
+                        lat: pos.coords.latitude,
+                        lng: pos.coords.longitude,
                     });
+                    setLoading(false);
                 },
-                (error) => {
-                    setError(`Error getting location: ${error.message}`);
-                    console.error("Geolocation error:", error);
-                     // Fallback to a default location if user denies permission
-                    setCurrentPosition({ lat: 37.7749, lng: -122.4194 }); 
+                (err) => {
+                    setError(`Permission Denied: ${err.message}. Please enable location services in your browser settings.`);
+                    setLoading(false);
+                },
+                {
+                    enableHighAccuracy: true,
+                    timeout: 10000,
+                    maximumAge: 0,
                 }
             );
-        } else if (isApiKeyValid) {
+        } else {
             setError("Geolocation is not supported by this browser.");
-            // Fallback to a default location
-            setCurrentPosition({ lat: 37.7749, lng: -122.4194 });
+            setLoading(false);
         }
-    }, [isApiKeyValid]);
+    }, []);
 
-    const mapContainerStyle = {
-        width: "100%",
-        height: "100%",
+    const handleShare = async () => {
+        if (!position) return;
+        const locationUrl = `https://www.google.com/maps?q=${position.lat},${position.lng}`;
+
+        if (navigator.share) {
+            try {
+                await navigator.share({
+                    title: 'My Current Location',
+                    text: 'Here is my current location:',
+                    url: locationUrl,
+                });
+            } catch (err) {
+                console.error('Error sharing location:', err);
+                 toast({
+                    title: "Could not share",
+                    description: "An error occurred while trying to share your location.",
+                    variant: "destructive"
+                });
+            }
+        } else {
+            // Fallback to clipboard
+            navigator.clipboard.writeText(locationUrl).then(() => {
+                 toast({
+                    title: "Location Link Copied!",
+                    description: "A link to your location has been copied to the clipboard.",
+                });
+            }, () => {
+                 toast({
+                    title: "Could not copy link",
+                    description: "Failed to copy location link to clipboard.",
+                    variant: "destructive"
+                });
+            });
+        }
     };
-
-    const center = useMemo(() => currentPosition, [currentPosition]);
-
-    const renderMap = () => {
-        if (!isApiKeyValid) {
-            return (
-                <div className="flex items-center justify-center h-full">
-                    <Card className="w-full max-w-lg">
-                        <CardHeader>
-                            <CardTitle>Google Maps Not Configured</CardTitle>
-                            <CardDescription>
-                                To use this feature, you need to provide a Google Maps API key.
-                            </CardDescription>
-                        </CardHeader>
-                        <CardContent>
-                            <Alert>
-                                <Terminal className="h-4 w-4" />
-                                <AlertTitle>Action Required</AlertTitle>
-                                <AlertDescription>
-                                    <p>1. Go to the Google Cloud Console and create a new API key with "Maps JavaScript API" enabled.</p>
-                                    <p>2. Open the `.env` file in your project.</p>
-                                    <p>3. Replace `"YOUR_GOOGLE_MAPS_API_KEY"` with your actual key.</p>
-                                    <p className="mt-2 font-mono bg-muted p-2 rounded-md text-xs">
-                                        NEXT_PUBLIC_GOOGLE_MAPS_API_KEY="YOUR_ACTUAL_API_KEY"
-                                    </p>
-                                </AlertDescription>
-                            </Alert>
-                             <Button onClick={() => router.push('/')} className="mt-4 w-full">Go Back Home</Button>
-                        </CardContent>
-                    </Card>
-                </div>
-            )
-        }
-
-        if (loadError || error) {
-            return (
-                <div className="text-center text-destructive">
-                    <p>Sorry, the map could not be loaded.</p>
-                    <p>{error || loadError?.message}</p>
-                    <Button onClick={() => router.push('/')} className="mt-4">Go Home</Button>
-                </div>
-            )
-        }
-
-        if (!isLoaded || !center) {
-            return <div>Loading Map...</div>;
-        }
-
-        return (
-            <GoogleMap
-                mapContainerStyle={mapContainerStyle}
-                zoom={14}
-                center={center}
-                options={{
-                  disableDefaultUI: true,
-                  zoomControl: true,
-                }}
-            >
-                <MarkerF position={center} />
-            </GoogleMap>
-        );
-    };
+    
+    const handleCopyToClipboard = () => {
+        if (!position) return;
+        const locationText = `Latitude: ${position.lat.toFixed(6)}, Longitude: ${position.lng.toFixed(6)}`;
+         navigator.clipboard.writeText(locationText).then(() => {
+            toast({
+                title: "Coordinates Copied!",
+                description: "Your coordinates have been copied to the clipboard.",
+            });
+        }, () => {
+            toast({
+                title: "Could not copy",
+                description: "Failed to copy coordinates to clipboard.",
+                variant: "destructive"
+            });
+        });
+    }
 
     return (
         <main className="h-dvh w-screen flex p-0 m-0 overflow-hidden bg-background">
             <div className="w-16">
                  <MainSidebar activeView="map" setActiveView={() => {}} onSelectAiChat={() => {}} />
             </div>
-            <div className="flex-1 relative">
-                {!isApiKeyValid && (
-                     <div className="absolute top-4 left-4 z-10">
-                        <Button onClick={() => router.push('/')}>Back to Home</Button>
-                    </div>
-                )}
-                {renderMap()}
+            <div className="flex-1 flex items-center justify-center p-4">
+                 <Card className="w-full max-w-md text-center">
+                    <CardHeader>
+                        <CardTitle>My Location</CardTitle>
+                        <CardDescription>
+                           Your current geographical coordinates.
+                        </CardDescription>
+                    </CardHeader>
+                    <CardContent className="space-y-4">
+                        {loading && (
+                            <div className="flex items-center justify-center h-24">
+                                <Loader2 className="animate-spin h-8 w-8 text-primary" />
+                                <p className="ml-2">Fetching location...</p>
+                            </div>
+                        )}
+                        {error && (
+                            <Alert variant="destructive">
+                                <AlertTitle>Error</AlertTitle>
+                                <AlertDescription>{error}</AlertDescription>
+                            </Alert>
+                        )}
+                        {position && (
+                            <div className="p-4 bg-muted rounded-lg space-y-2">
+                                <div className="flex justify-around text-sm">
+                                    <p><span className="font-semibold">Latitude:</span> {position.lat.toFixed(6)}</p>
+                                    <p><span className="font-semibold">Longitude:</span> {position.lng.toFixed(6)}</p>
+                                </div>
+                                <Button onClick={handleCopyToClipboard} variant="ghost" size="sm">
+                                    <Copy className="mr-2"/>
+                                    Copy Coordinates
+                                </Button>
+                            </div>
+                        )}
+                         <Button onClick={handleShare} disabled={!position || loading} className="w-full">
+                            <Share2 className="mr-2"/>
+                            Share Location
+                        </Button>
+                    </CardContent>
+                 </Card>
             </div>
         </main>
     );
