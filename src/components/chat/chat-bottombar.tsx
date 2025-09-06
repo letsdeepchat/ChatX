@@ -211,7 +211,7 @@ export function ChatBottombar({ onSendMessage }: ChatBottombarProps) {
                  onChange={(e) => setMessage(e.target.value)}
                  onKeyDown={handleKeyPress}
                  placeholder="Type a message"
-                 className="flex-1 bg-background rounded-2xl p-3 pr-12 text-base resize-none max-h-40 overflow-y-hidden"
+                 className="flex-1 bg-background rounded-2xl p-3 pr-12 text-base resize-none max-h-40"
              />
              <div className="absolute right-2 bottom-2 flex items-center">
                 <Popover>

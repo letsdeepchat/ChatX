@@ -191,7 +191,7 @@ export function Message({
           isVoiceMessage && "w-80",
           isVoiceMessage && !isCurrentUser && "bg-muted text-muted-foreground",
           isVoiceMessage && isCurrentUser && "text-primary-foreground",
-          isAttachment && "p-1"
+          (isAttachment && !isVoiceMessage) && "p-1"
         )}
       >
         <div
