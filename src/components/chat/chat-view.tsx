@@ -81,6 +81,9 @@ const ChatLayout = React.forwardRef<
     setChats(prevChats => {
       const newChats = prevChats.map(c => {
         if (c.id === chatId) {
+          // Do not add empty tool responses to chat
+          if (message.sender.id === 'ai' && !message.text) return c;
+
           const newMessages = [...c.messages, message];
           const updatedChat = { ...c, messages: newMessages };
           if (selectedChat?.id === chatId) {
