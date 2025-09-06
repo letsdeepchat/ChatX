@@ -71,7 +71,7 @@ export function MainSidebar({ activeView, setActiveView, onSelectAiChat }: MainS
                              <Button 
                                 variant={activeView === item.id ? "secondary" : "ghost"}
                                 size="icon" 
-                                className="h-10 w-10" 
+                                className="h-10 w-10"
                                 onClick={item.action}
                               >
                                 <item.icon size={22} />
