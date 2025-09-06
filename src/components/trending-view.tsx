@@ -121,8 +121,8 @@ export function TrendingView() {
             What the world is talking about right now.
           </CardDescription>
         </CardHeader>
-        <CardContent className="max-h-[500px]">
-          <ScrollArea className="h-full">
+        <CardContent>
+          <ScrollArea className="h-full max-h-[500px]">
             {loading ? (
               <ul className="space-y-4 pr-4">
                 {Array.from({ length: 10 }).map((_, index) => (

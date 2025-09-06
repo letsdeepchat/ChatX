@@ -106,8 +106,8 @@ export function NewsView() {
                         The latest stories from the world of tech and beyond.
                     </CardDescription>
                 </CardHeader>
-                <CardContent className="max-h-[500px]">
-                   <ScrollArea className="h-full">
+                <CardContent>
+                   <ScrollArea className="h-full max-h-[500px]">
                     {loading ? (
                          <ul className="space-y-4 pr-4">
                             {Array.from({ length: 10 }).map((_, index) => (
