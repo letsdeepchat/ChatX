@@ -25,6 +25,13 @@ export function StatusView() {
             )
         );
     };
+    
+  const handleAddStoryClick = () => {
+    // This would typically open a file picker or camera.
+    // For now, it can just log a message or show an alert.
+    alert("This would open the story creation UI!");
+  }
+
 
   return (
     <div className="flex h-full w-full">
@@ -34,7 +41,7 @@ export function StatusView() {
             </header>
             <div className="flex-1 overflow-y-auto">
                 <div className="p-4">
-                    <div className="flex items-center gap-4 cursor-pointer hover:bg-accent p-2 rounded-lg">
+                    <div className="flex items-center gap-4 cursor-pointer hover:bg-accent p-2 rounded-lg" onClick={handleAddStoryClick}>
                         <div className="relative">
                             <Image src={user?.photoURL || "https://picsum.photos/seed/you/48/48"} alt="My Status" width={48} height={48} className="rounded-full" />
                             <div className="absolute bottom-0 right-0 bg-primary rounded-full p-0.5 border-2 border-card">
