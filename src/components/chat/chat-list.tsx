@@ -58,7 +58,7 @@ export function ChatList({ chats, selectedChat, onSelectChat, onCreateChat, onTo
   }, [chats, activeFilter]);
 
   const getChatDetails = (chat: Chat) => {
-    const otherUser = chat.users.find((u) => u.id !== user?.uid);
+    const otherUser = chat.users.find((u) => u.id !== "user1");
     return {
       name: chat.isGroup ? chat.groupName : otherUser?.name,
       avatar: chat.isGroup ? chat.groupAvatar : otherUser?.avatar,
