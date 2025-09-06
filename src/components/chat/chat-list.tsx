@@ -20,7 +20,6 @@ import { cn } from "@/lib/utils";
 import { Input } from "../ui/input";
 import { ScrollArea, ScrollBar } from "../ui/scroll-area";
 import { NewChatView } from "./new-chat-view";
-import { Avatar, AvatarFallback, AvatarImage } from "../ui/avatar";
 
 
 interface ChatListProps {
