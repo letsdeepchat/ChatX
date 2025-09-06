@@ -105,9 +105,9 @@ export function NewsView({ isSidebarOpen, toggleSidebar }: ViewProps) {
             <Card className="w-full max-w-md mx-auto flex flex-col h-[600px]">
                 <CardHeader className="flex flex-row items-center gap-2">
                     {!isSidebarOpen && <Button variant="ghost" size="icon" onClick={toggleSidebar}><Menu size={20} /></Button>}
-                    <div>
-                        <CardTitle className="flex items-center gap-2">
-                            <Newspaper size={24} />
+                    <div className="flex-1">
+                        <CardTitle className="text-xl font-bold flex items-center gap-2">
+                            <Newspaper size={20} />
                             Top 10 News Headlines
                         </CardTitle>
                         <CardDescription>
