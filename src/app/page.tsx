@@ -10,11 +10,12 @@ import { ChatView } from "@/components/chat/chat-view";
 import { StatusView } from "@/components/status-view";
 import { TrendingView } from "@/components/trending-view";
 import { NewsView } from "@/components/news-view";
+import { MapView } from "@/components/map-view";
 import type { StatusUpdate, Story } from "@/lib/types";
 import { statusUpdates as initialStatusUpdates } from "@/lib/data";
 import { cn } from "@/lib/utils";
 
-type View = "chats" | "status" | "trending" | "news";
+type View = "chats" | "status" | "trending" | "news" | "map";
 
 export default function Home() {
   const { user, loading } = useAuth();
@@ -90,6 +91,8 @@ export default function Home() {
         return <TrendingView {...props} />;
       case "news":
         return <NewsView {...props} />;
+      case "map":
+        return <MapView {...props} />;
       default:
         return <ChatView ref={chatViewRef} {...props} />;
     }

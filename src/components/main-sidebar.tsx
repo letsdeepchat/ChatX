@@ -33,7 +33,7 @@ export function MainSidebar({ activeView, setActiveView, onSelectAiChat }: MainS
     ];
 
     const bottomItems = [
-        { id: "map", icon: MapPin, label: "Map", href: "/map"},
+        { id: "map", icon: MapPin, label: "Map", action: () => setActiveView("map")},
         { id: "ai", icon: BrainCircuit, label: "AI Assistant", action: onSelectAiChat },
         { id: "settings", icon: Settings, label: "Settings", href: "/profile" },
     ];
@@ -68,7 +68,12 @@ export function MainSidebar({ activeView, setActiveView, onSelectAiChat }: MainS
                 <div className="flex flex-col items-center gap-4">
                      {bottomItems.map(item => {
                         const content = (
-                             <Button variant="ghost" size="icon" className="h-10 w-10" onClick={item.action}>
+                             <Button 
+                                variant={activeView === item.id ? "secondary" : "ghost"}
+                                size="icon" 
+                                className="h-10 w-10" 
+                                onClick={item.action}
+                              >
                                 <item.icon size={22} />
                             </Button>
                         );

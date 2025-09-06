@@ -1,17 +1,21 @@
 
 "use client";
+
 import { useState, useEffect } from "react";
-import Image from "next/image";
 import { Button } from "@/components/ui/button";
-import { MainSidebar } from "@/components/main-sidebar";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import { Share2, Copy, Loader2 } from "lucide-react";
+import { Share2, Copy, Loader2, Menu } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { getAddressAction } from "@/app/actions";
 import { Skeleton } from "@/components/ui/skeleton";
 
-export default function MapPage() {
+interface ViewProps {
+  isSidebarOpen: boolean;
+  toggleSidebar: () => void;
+}
+
+export function MapView({ isSidebarOpen, toggleSidebar }: ViewProps) {
     const [position, setPosition] = useState<{ lat: number; lng: number } | null>(null);
     const [address, setAddress] = useState<string | null>(null);
     const [error, setError] = useState<string | null>(null);
@@ -118,13 +122,13 @@ export default function MapPage() {
 
     return (
         <main className="h-dvh w-screen flex p-0 m-0 overflow-hidden bg-background">
-            <div className="w-16">
-                 <MainSidebar activeView="map" setActiveView={() => {}} onSelectAiChat={() => {}} />
-            </div>
             <div className="flex-1 flex items-center justify-center p-4">
                  <Card className="w-full max-w-md text-center">
                     <CardHeader>
-                        <CardTitle>My Location</CardTitle>
+                        <CardTitle className="flex items-center gap-2 justify-center">
+                            {!isSidebarOpen && <Button variant="ghost" size="icon" onClick={toggleSidebar} className="absolute left-4"><Menu size={20} /></Button>}
+                           My Location
+                        </CardTitle>
                         <CardDescription>
                            Your current address based on your geographical coordinates.
                         </CardDescription>
