@@ -11,6 +11,8 @@ interface ChatContextType {
   selectedChat: Chat | null;
   setSelectedChat: React.Dispatch<React.SetStateAction<Chat | null>>;
   addMessageToChat: (chatId: string, message: Message) => void;
+  updateGroupDetails: (chatId: string, newName: string, newAvatar: string) => void;
+  deleteChat: (chatId: string) => void;
 }
 
 const ChatContext = createContext<ChatContextType | undefined>(undefined);
@@ -50,8 +52,32 @@ export const ChatProvider = ({ children }: { children: React.ReactNode }) => {
     });
   }
 
+  const updateGroupDetails = (chatId: string, newName: string, newAvatar: string) => {
+    setChats(prevChats => {
+        const newChats = prevChats.map(c => {
+            if (c.id === chatId && c.isGroup) {
+                const updatedChat = { ...c, groupName: newName, groupAvatar: newAvatar };
+                if (selectedChat?.id === chatId) {
+                    setSelectedChat(updatedChat);
+                }
+                return updatedChat;
+            }
+            return c;
+        });
+        return newChats;
+    });
+  }
+
+  const deleteChat = (chatId: string) => {
+    setChats(prevChats => prevChats.filter(c => c.id !== chatId));
+    if (selectedChat?.id === chatId) {
+        setSelectedChat(chats[0] || null);
+    }
+  }
+
+
   return (
-    <ChatContext.Provider value={{ chats, setChats, selectedChat, setSelectedChat, addMessageToChat }}>
+    <ChatContext.Provider value={{ chats, setChats, selectedChat, setSelectedChat, addMessageToChat, updateGroupDetails, deleteChat }}>
       {children}
     </ChatContext.Provider>
   );

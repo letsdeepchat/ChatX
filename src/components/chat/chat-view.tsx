@@ -33,7 +33,9 @@ const ChatLayout = React.forwardRef<
     setChats, 
     selectedChat, 
     setSelectedChat,
-    addMessageToChat
+    addMessageToChat,
+    updateGroupDetails,
+    deleteChat
   } = useChat();
 
   const currentUser = allUsers.find(u => u.id === 'user1')!;
@@ -297,6 +299,14 @@ const ChatLayout = React.forwardRef<
     }
 
   };
+  
+   const handleDeleteGroup = (chatId: string) => {
+    deleteChat(chatId);
+    toast({
+        title: "Group Deleted",
+        description: "The group has been permanently deleted.",
+    });
+  }
 
   const handleShowMessageInfo = (message: Message) => {
     setSelectedMessageForInfo(message);
@@ -443,6 +453,8 @@ const ChatLayout = React.forwardRef<
                         chat={selectedChat}
                         currentUser={currentUser}
                         onMemberAction={handleMemberAction}
+                        onUpdateGroup={updateGroupDetails}
+                        onDeleteGroup={handleDeleteGroup}
                     />
                 ) : (
                     otherUser && <UserInfoPanel
