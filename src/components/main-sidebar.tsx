@@ -16,8 +16,13 @@ interface MainSidebarProps {
 }
 
 const AppLogo = () => (
-    <svg width="32" height="32" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" className="text-primary">
-        <circle cx="50" cy="50" r="48" fill="currentColor" />
+    <svg width="32" height="32" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+            <clipPath id="chat-cutout">
+                <path d="M0,0 H100 V90 L55,90 L50,98 L45,90 H0 Z" />
+            </clipPath>
+        </defs>
+        <circle cx="50" cy="50" r="48" fill="hsl(var(--primary))" clipPath="url(#chat-cutout)" />
         <text 
             x="50" 
             y="52" 
@@ -27,7 +32,7 @@ const AppLogo = () => (
             textAnchor="middle" 
             className="fill-primary-foreground font-semibold"
         >
-            P
+            १
         </text>
     </svg>
 )
