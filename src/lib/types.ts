@@ -47,8 +47,9 @@ export type Message = {
   attachment?: {
     name: string;
     type: string;
+    url: string;
   };
-  attachmentUrl?: string;
+  replyTo?: Message;
 };
 
 export type Chat = {

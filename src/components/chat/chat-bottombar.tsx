@@ -2,18 +2,21 @@
 "use client";
 import React, { useState, useEffect, useRef } from "react";
 import { Button } from "@/components/ui/button";
-import { Paperclip, Mic, SendHorizonal, Smile, Plus, Camera, File as FileIcon, Image as ImageIcon, Trash, Square } from "lucide-react";
+import { Paperclip, Mic, SendHorizonal, Smile, Plus, Camera, File as FileIcon, Image as ImageIcon, Trash, Square, X } from "lucide-react";
 import { Popover, PopoverContent, PopoverTrigger } from "../ui/popover";
 import { EmojiPicker } from "./emoji-picker";
 import { AnimatePresence, motion } from "framer-motion";
 import { Textarea } from "../ui/textarea";
 import { useToast } from "@/hooks/use-toast";
+import type { Message } from "@/lib/types";
 
 interface ChatBottombarProps {
   onSendMessage: (message: string, isVoiceMessage?: boolean, attachment?: {name: string, type: string, url: string}) => void;
+  replyTo: Message | null;
+  onCancelReply: () => void;
 }
 
-export function ChatBottombar({ onSendMessage }: ChatBottombarProps) {
+export function ChatBottombar({ onSendMessage, replyTo, onCancelReply }: ChatBottombarProps) {
   const [message, setMessage] = useState("");
   const [isRecording, setIsRecording] = useState(false);
   const [recordingTime, setRecordingTime] = useState(0);
@@ -136,13 +139,32 @@ export function ChatBottombar({ onSendMessage }: ChatBottombarProps) {
 
 
   return (
-    <div className="p-4 bg-card flex items-end gap-4 border-t">
-      <input 
+    <div className="p-4 bg-card flex flex-col gap-2 border-t">
+       <input 
         type="file" 
         ref={fileInputRef} 
         onChange={handleFileChange} 
         className="hidden" 
       />
+      <AnimatePresence>
+        {replyTo && (
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -20 }}
+            className="bg-muted p-2 rounded-lg flex justify-between items-center"
+          >
+            <div className="border-l-4 border-primary pl-2">
+                <p className="font-bold text-sm text-primary">Replying to {replyTo.sender.name}</p>
+                <p className="text-xs text-muted-foreground truncate">{replyTo.text}</p>
+            </div>
+            <Button variant="ghost" size="icon" onClick={onCancelReply}>
+                <X size={16} />
+            </Button>
+          </motion.div>
+        )}
+      </AnimatePresence>
+      <div className="flex items-end gap-4">
       <AnimatePresence mode="wait">
         {isRecording || isSendingAudio ? (
           <motion.div
@@ -239,5 +261,6 @@ export function ChatBottombar({ onSendMessage }: ChatBottombarProps) {
         )}
       </AnimatePresence>
     </div>
+   </div>
   );
 }

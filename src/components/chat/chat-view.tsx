@@ -36,6 +36,7 @@ const ChatLayout = React.forwardRef<
   const [isGroupInfoPanelOpen, setIsGroupInfoPanelOpen] = React.useState(false);
   const [isUserInfoPanelOpen, setIsUserInfoPanelOpen] = React.useState(false);
   const [isChatListOpen, setIsChatListOpen] = React.useState(true);
+  const [replyTo, setReplyTo] = React.useState<Message | null>(null);
 
   const { toast } = useToast();
 
@@ -146,11 +147,12 @@ const ChatLayout = React.forwardRef<
       timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
       audioSrc,
       linkPreview: linkPreviewData,
-      attachment: attachment ? { name: attachment.name, type: attachment.type } : undefined,
-      attachmentUrl: attachment?.url,
+      attachment: attachment ? { name: attachment.name, type: attachment.type, url: attachment.url } : undefined,
+      replyTo: replyTo ? { ...replyTo, text: replyTo.text.length > 100 ? `${replyTo.text.substring(0,100)}...` : replyTo.text } : undefined,
     };
 
     addMessageToChat(selectedChat.id, newMessage);
+    setReplyTo(null);
 
     const isAiChat = selectedChat.users.some(u => u.id === 'ai');
     if (isAiChat && !attachment) {
@@ -325,9 +327,12 @@ const ChatLayout = React.forwardRef<
                         onUpdateReaction={handleUpdateReaction}
                         onPinMessage={handlePinMessage}
                         onDeleteMessage={handleDeleteMessage}
+                        onReplyMessage={setReplyTo}
                     />
                     <ChatBottombar 
-                        onSendMessage={handleSendMessage} 
+                        onSendMessage={handleSendMessage}
+                        replyTo={replyTo}
+                        onCancelReply={() => setReplyTo(null)}
                     />
                 </div>
                 {selectedChat.isGroup ? (

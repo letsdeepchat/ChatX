@@ -21,7 +21,6 @@ import { LinkPreviewCard } from "./link-preview-card";
 import remarkGfm from 'remark-gfm';
 import { useToast } from "@/hooks/use-toast";
 
-
 interface MessageProps {
   message: MessageType;
   currentUser: User;
@@ -31,6 +30,7 @@ interface MessageProps {
   onUpdateReaction: (messageId: string, emoji: string) => void;
   onPinMessage: (message: MessageType) => void;
   onDeleteMessage: (messageId: string) => void;
+  onReplyMessage: (message: MessageType) => void;
 }
 
 function VoiceMessagePlayer({ audioSrc, text, isCurrentUser }: { audioSrc: string, text: string, isCurrentUser: boolean }) {
@@ -82,13 +82,14 @@ function VoiceMessagePlayer({ audioSrc, text, isCurrentUser }: { audioSrc: strin
   )
 }
 
-function AttachmentDisplay({ attachment, attachmentUrl }: { attachment: {name: string, type: string}, attachmentUrl?: string }) {
+function AttachmentDisplay({ attachment }: { attachment: {name: string, type: string, url: string} }) {
     const isImage = attachment.type.startsWith('image/');
+    const isVideo = attachment.type.startsWith('video/');
 
-    if (isImage && attachmentUrl) {
+    if (isImage) {
       return (
-        <a href={attachmentUrl} target="_blank" rel="noopener noreferrer" className="mt-1 block relative w-64 h-64 rounded-md overflow-hidden cursor-pointer group">
-            <Image src={attachmentUrl} alt={attachment.name} fill className="object-cover" data-ai-hint="attached image"/>
+        <a href={attachment.url} target="_blank" rel="noopener noreferrer" className="mt-1 block relative w-64 h-64 rounded-md overflow-hidden cursor-pointer group">
+            <Image src={attachment.url} alt={attachment.name} fill className="object-cover" data-ai-hint="attached image"/>
             <div className="absolute inset-0 bg-black/20 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
               <p className="text-white text-sm bg-black/50 px-2 py-1 rounded-md">View Image</p>
             </div>
@@ -96,13 +97,28 @@ function AttachmentDisplay({ attachment, attachmentUrl }: { attachment: {name: s
       )
     }
 
+    if(isVideo) {
+         return (
+            <video src={attachment.url} controls className="mt-1 block w-64 h-64 rounded-md" />
+         )
+    }
+
     return (
         <div className="flex items-center gap-3 bg-muted/20 p-2 rounded-md">
             <File size={32} className="text-muted-foreground" />
             <div className="flex-1">
                 <p className="text-sm font-medium truncate">{attachment.name}</p>
-                <p className="text-xs text-muted-foreground">{attachment.type.startsWith('video/') ? "Video" : "Document"}</p>
+                <p className="text-xs text-muted-foreground">Document</p>
             </div>
+        </div>
+    )
+}
+
+function QuotedMessage({ message }: { message: MessageType }) {
+    return (
+        <div className="bg-background/30 p-2 rounded-md mb-2 border-l-4 border-purple-400">
+            <p className="font-semibold text-xs text-purple-300">{message.sender.name}</p>
+            <p className="text-xs opacity-80 truncate">{message.text}</p>
         </div>
     )
 }
@@ -115,7 +131,8 @@ export function Message({
   isNextMessageFromSameSender,
   onUpdateReaction,
   onPinMessage,
-  onDeleteMessage
+  onDeleteMessage,
+  onReplyMessage
 }: MessageProps) {
   const [isHovered, setIsHovered] = useState(false);
   const { toast } = useToast();
@@ -135,6 +152,10 @@ export function Message({
   
   const handleDelete = () => {
     onDeleteMessage(message.id);
+  }
+
+  const handleReply = () => {
+    onReplyMessage(message);
   }
   
   const showToast = (title: string) => {
@@ -216,11 +237,13 @@ export function Message({
             {message.sender.name}
           </p>
         )}
+        
+        {message.replyTo && <QuotedMessage message={message.replyTo} />}
 
         {isVoiceMessage ? (
           <VoiceMessagePlayer text={message.text} isCurrentUser={isCurrentUser} audioSrc={message.audioSrc!} />
         ) : isAttachment ? (
-          <AttachmentDisplay attachment={message.attachment!} attachmentUrl={message.attachmentUrl}/>
+          <AttachmentDisplay attachment={message.attachment!} />
         ) : (
           <div className={cn(
             "text-sm prose prose-p:before:content-none prose-p:after:content-none prose-p:m-0", 
@@ -285,7 +308,7 @@ export function Message({
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent>
-              <DropdownMenuItem onClick={() => showToast('Reply')}>
+              <DropdownMenuItem onClick={handleReply}>
                 <Reply className="mr-2 h-4 w-4" />
                 <span>Reply</span>
               </DropdownMenuItem>
