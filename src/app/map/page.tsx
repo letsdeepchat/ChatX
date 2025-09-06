@@ -131,7 +131,7 @@ export default function MapPage() {
                                     alt="Map"
                                     fill
                                     className="object-cover"
-                                    data-ai-hint="street map"
+                                    data-ai-hint="world map"
                                />
                                <div className="absolute inset-0 bg-black/50 flex flex-col items-center justify-center text-white p-4">
                                     <h3 className="text-lg font-bold">Current Location</h3>
