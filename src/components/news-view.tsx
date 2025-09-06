@@ -106,7 +106,7 @@ export function NewsView() {
                         The latest stories from the world of tech and beyond.
                     </CardDescription>
                 </CardHeader>
-                <CardContent className="max-h-[500px] overflow-hidden">
+                <CardContent className="max-h-[500px]">
                    <ScrollArea className="h-full">
                     {loading ? (
                          <ul className="space-y-4 pr-4">

@@ -121,7 +121,7 @@ export function TrendingView() {
             What the world is talking about right now.
           </CardDescription>
         </CardHeader>
-        <CardContent className="max-h-[500px] overflow-hidden">
+        <CardContent className="max-h-[500px]">
           <ScrollArea className="h-full">
             {loading ? (
               <ul className="space-y-4 pr-4">
