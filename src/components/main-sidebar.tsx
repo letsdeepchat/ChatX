@@ -33,7 +33,6 @@ export function MainSidebar({ activeView, setActiveView, onSelectAiChat }: MainS
     ];
 
     const bottomItems = [
-        { id: "map", icon: MapPin, label: "Map", href: "/map"},
         { id: "ai", icon: BrainCircuit, label: "AI Assistant", action: onSelectAiChat },
         { id: "settings", icon: Settings, label: "Settings", href: "/profile" },
     ];

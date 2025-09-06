@@ -49,13 +49,10 @@ export default function MapPage() {
             try {
                 await navigator.share({
                     title: 'My Current Location',
-                    text: `Here is my current location: ${position.lat}, ${position.lng}`,
+                    text: 'Here is my current location:',
                     url: locationUrl,
                 });
             } catch (err: any) {
-                 if (err.name === 'AbortError' || err.name === 'NotAllowedError') {
-                   return;
-                }
                 console.error('Error sharing location:', err);
                 toast({
                     title: "Could not share",
@@ -103,7 +100,7 @@ export default function MapPage() {
                     <CardHeader className="text-center">
                         <CardTitle>My Location</CardTitle>
                         <CardDescription>
-                           Your current location based on your geographical coordinates.
+                           Share your current location with your contacts.
                         </CardDescription>
                     </CardHeader>
                     <CardContent className="space-y-4">
@@ -121,10 +118,7 @@ export default function MapPage() {
                         )}
                         {position && (
                             <div className="p-4 border rounded-lg bg-muted/50 text-center">
-                                <div className="relative w-full aspect-video rounded-md overflow-hidden">
-                                     <Image src="https://picsum.photos/seed/map/600/400" alt="Map of location" layout="fill" objectFit="cover" data-ai-hint="world map" />
-                                </div>
-                                <p className="font-mono text-sm mt-4">{position.lat.toFixed(6)}, {position.lng.toFixed(6)}</p>
+                                <p className="font-mono text-sm">{position.lat.toFixed(6)}, {position.lng.toFixed(6)}</p>
                             </div>
                         )}
                          <div className="flex gap-2">
