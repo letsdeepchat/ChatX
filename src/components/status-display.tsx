@@ -20,6 +20,13 @@ export function StatusDisplay({ status, onClose, onNextUser }: StatusDisplayProp
 
   const currentStory = status.stories[currentStoryIndex];
 
+  useEffect(() => {
+    // If there's no current story, or no stories at all, close the display.
+    if (!currentStory) {
+      onClose();
+    }
+  }, [currentStory, onClose]);
+
   const goToNextStory = useCallback(() => {
     if (currentStoryIndex < status.stories.length - 1) {
       setCurrentStoryIndex(prev => prev + 1);
@@ -37,6 +44,8 @@ export function StatusDisplay({ status, onClose, onNextUser }: StatusDisplayProp
   };
 
   useEffect(() => {
+    if (!currentStory) return;
+
     const timer = setInterval(() => {
       setProgress(prev => {
         const newProgress = prev + 100 / (currentStory.duration * 10);
@@ -56,6 +65,10 @@ export function StatusDisplay({ status, onClose, onNextUser }: StatusDisplayProp
     setProgress(0);
   }, [status]);
 
+
+  if (!currentStory) {
+    return null; // Don't render anything if there's no story
+  }
 
   return (
     <div className="h-full w-full bg-black flex items-center justify-center relative">
