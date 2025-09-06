@@ -2,7 +2,6 @@
 "use client";
 
 import * as React from "react";
-import { useMemo } from "react";
 import type { Chat as ChatType, Message, User, Attachment } from "@/lib/types";
 import { ChatList } from "./chat-list";
 import { MessageList } from "./message-list";
@@ -41,7 +40,7 @@ const ChatLayout = React.forwardRef<
   } = useChat();
 
   const { user: currentUser } = useAuth();
-  const { users, aiUser } = useMemo(() => {
+  const { users, aiUser } = React.useMemo(() => {
     const allUsers = [...initialUsers];
     const aiUser = allUsers.find(u => u.id === 'ai');
     return { users: allUsers, aiUser };
@@ -516,4 +515,3 @@ export const ChatView = React.forwardRef<
 ChatView.displayName = "ChatView";
 
     
-
