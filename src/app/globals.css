@@ -85,4 +85,7 @@
     color: #0b0c0c;
     max-width: 65ch;
   }
+  .dark .prose {
+    color: #0b0c0c;
+  }
 }
