@@ -121,7 +121,7 @@ export default function LoginPage() {
       setAuthLoading(true);
       await signInWithRedirect(auth, provider);
       // No need to push to router here, Firebase handles the redirect.
-    } catch (error: any) => {
+    } catch (error: any) {
       setError(error.message);
       setAuthLoading(false);
       console.error("Error signing in with Google: ", error);
