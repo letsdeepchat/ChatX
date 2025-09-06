@@ -6,7 +6,9 @@ import { useChat } from "./chat-context";
 import { useToast } from "@/hooks/use-toast";
 import type { Message } from "@/lib/types";
 
-interface ReminderContextType {}
+interface ReminderContextType {
+    reminders: Message[];
+}
 
 const ReminderContext = createContext<ReminderContextType | undefined>(undefined);
 
@@ -26,36 +28,33 @@ export const ReminderProvider = ({ children }: { children: React.ReactNode }) =>
             let remindersUpdated = false;
 
             const updatedChats = chats.map(chat => {
-                const dueReminders: Message[] = [];
+                let chatWasUpdated = false;
                 const updatedMessages = chat.messages.map(message => {
                     if (message.reminder) {
                         const reminderDate = new Date(message.reminder);
                         if (reminderDate <= now) {
-                            dueReminders.push(message);
+                            const notificationText = `Reminder for your message: "${message.text.substring(0, 30)}..."`;
+                            toast({
+                                title: "🔔 Reminder!",
+                                description: notificationText,
+                            });
+                            if (Notification.permission === 'granted') {
+                                new Notification("🔔 Reminder!", {
+                                    body: notificationText,
+                                    icon: '/logo.svg' 
+                                });
+                            }
+                            remindersUpdated = true;
+                            chatWasUpdated = true;
                             return { ...message, reminder: undefined };
                         }
                     }
                     return message;
                 });
                 
-                if (dueReminders.length > 0) {
-                    remindersUpdated = true;
-                    dueReminders.forEach(message => {
-                        const notificationText = `Reminder for your message: "${message.text.substring(0, 30)}..."`;
-                        toast({
-                            title: "🔔 Reminder!",
-                            description: notificationText,
-                        });
-                        if (Notification.permission === 'granted') {
-                            new Notification("🔔 Reminder!", {
-                                body: notificationText,
-                                icon: '/logo.svg' // You might need to add a logo here
-                            });
-                        }
-                    });
-                    return { ...chat, messages: updatedMessages };
+                if (chatWasUpdated) {
+                   return { ...chat, messages: updatedMessages };
                 }
-
                 return chat;
             });
 
@@ -63,14 +62,14 @@ export const ReminderProvider = ({ children }: { children: React.ReactNode }) =>
                 setChats(updatedChats);
             }
 
-        }, 30000); // Check every 30 seconds
+        }, 10000); // Check every 10 seconds
 
         return () => clearInterval(interval);
     }, [chats, setChats, toast]);
 
 
   return (
-    <ReminderContext.Provider value={{}}>
+    <ReminderContext.Provider value={{ reminders: [] }}>
       {children}
     </ReminderContext.Provider>
   );
