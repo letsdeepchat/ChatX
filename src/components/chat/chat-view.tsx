@@ -2,6 +2,7 @@
 "use client";
 
 import * as React from "react";
+import { useMemo } from "react";
 import type { Chat as ChatType, Message, User, Attachment } from "@/lib/types";
 import { ChatList } from "./chat-list";
 import { MessageList } from "./message-list";
@@ -16,6 +17,7 @@ import { useChat } from "@/context/chat-context";
 import { MessageInfoPanel } from "./message-info-panel";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/context/auth-context";
+import { users as initialUsers } from "@/lib/data";
 
 const URL_REGEX = /https?:\/\/[^\s/$.?#].[^\s]*/gi;
 
@@ -514,3 +516,4 @@ export const ChatView = React.forwardRef<
 ChatView.displayName = "ChatView";
 
     
+
