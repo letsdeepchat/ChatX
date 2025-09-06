@@ -5,18 +5,18 @@ import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import Image from "next/image";
 import { Share2, Copy, Loader2 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
-import { getAddressAction } from "@/app/actions";
+import { getLocationImageAction } from "@/app/actions";
 import { Skeleton } from "@/components/ui/skeleton";
-import Image from "next/image";
 
 export default function MapPage() {
     const [position, setPosition] = useState<{ lat: number; lng: number } | null>(null);
-    const [address, setAddress] = useState<string | null>(null);
     const [error, setError] = useState<string | null>(null);
     const [loading, setLoading] = useState(true);
-    const [addressLoading, setAddressLoading] = useState(false);
+    const [imageLoading, setImageLoading] = useState(false);
+    const [imageUrl, setImageUrl] = useState<string | null>(null);
     const { toast } = useToast();
 
     useEffect(() => {
@@ -29,7 +29,7 @@ export default function MapPage() {
                     };
                     setPosition(coords);
                     setLoading(false);
-                    fetchAddress(coords.lat, coords.lng);
+                    fetchImage(coords.lat, coords.lng);
                 },
                 (err) => {
                     setError(`Permission Denied: ${err.message}. Please enable location services in your browser settings.`);
@@ -47,19 +47,19 @@ export default function MapPage() {
         }
     }, []);
 
-    const fetchAddress = async (lat: number, lng: number) => {
-        setAddressLoading(true);
-        const { address, error } = await getAddressAction(lat, lng);
+    const fetchImage = async (lat: number, lng: number) => {
+        setImageLoading(true);
+        const { imageUrl, error } = await getLocationImageAction(lat, lng);
         if (error) {
             toast({
-                title: "Address Lookup Failed",
+                title: "Image Generation Failed",
                 description: error,
                 variant: "destructive"
             });
         } else {
-            setAddress(address);
+            setImageUrl(imageUrl);
         }
-        setAddressLoading(false);
+        setImageLoading(false);
     }
 
     const handleShare = async () => {
@@ -70,11 +70,11 @@ export default function MapPage() {
             try {
                 await navigator.share({
                     title: 'My Current Location',
-                    text: `Here is my current location: ${address || ''}`,
+                    text: `Here is my current location: ${position.lat}, ${position.lng}`,
                     url: locationUrl,
                 });
             } catch (err: any) {
-                if (err.name === 'AbortError' || err.name === 'NotAllowedError') {
+                 if (err.name === 'AbortError' || err.name === 'NotAllowedError') {
                    return;
                 }
                 console.error('Error sharing location:', err);
@@ -101,16 +101,17 @@ export default function MapPage() {
     };
     
     const handleCopyToClipboard = () => {
-        if (!address) return;
-         navigator.clipboard.writeText(address).then(() => {
+        if (!position) return;
+        const coordinatesText = `${position.lat}, ${position.lng}`;
+         navigator.clipboard.writeText(coordinatesText).then(() => {
             toast({
-                title: "Address Copied!",
-                description: "Your address has been copied to the clipboard.",
+                title: "Coordinates Copied!",
+                description: "Your GPS coordinates have been copied to the clipboard.",
             });
         }, () => {
             toast({
                 title: "Could not copy",
-                description: "Failed to copy address to clipboard.",
+                description: "Failed to copy coordinates to clipboard.",
                 variant: "destructive"
             });
         });
@@ -119,16 +120,16 @@ export default function MapPage() {
     return (
         <main className="h-dvh w-screen flex p-0 m-0 overflow-hidden bg-background">
             <div className="flex-1 flex items-center justify-center p-4">
-                 <Card className="w-full max-w-md text-center">
-                    <CardHeader>
+                 <Card className="w-full max-w-md">
+                    <CardHeader className="text-center">
                         <CardTitle>My Location</CardTitle>
                         <CardDescription>
-                           Your current address based on your geographical coordinates.
+                           Your current location based on your geographical coordinates.
                         </CardDescription>
                     </CardHeader>
                     <CardContent className="space-y-4">
                         {loading && (
-                            <div className="flex items-center justify-center h-24">
+                            <div className="flex items-center justify-center h-48">
                                 <Loader2 className="animate-spin h-8 w-8 text-primary" />
                                 <p className="ml-2">Fetching location...</p>
                             </div>
@@ -140,25 +141,29 @@ export default function MapPage() {
                             </Alert>
                         )}
                         {position && (
-                            <div className="p-4 border rounded-lg bg-muted/50">
-                                {addressLoading ? (
-                                    <div className="space-y-2">
-                                        <Skeleton className="h-5 w-3/4 mx-auto" />
-                                        <Skeleton className="h-4 w-1/2 mx-auto" />
-                                    </div>
-                                ) : (
-                                    <p className="font-semibold text-lg">{address || "Could not determine address."}</p>
-                                )}
+                            <div className="p-4 border rounded-lg bg-muted/50 text-center">
+                                <div className="relative w-full aspect-video rounded-md overflow-hidden mb-4 bg-muted">
+                                    {imageLoading ? (
+                                         <Skeleton className="w-full h-full" />
+                                    ) : imageUrl ? (
+                                        <Image src={imageUrl} alt="Map of location" layout="fill" objectFit="cover" data-ai-hint="satellite map" />
+                                    ): (
+                                         <div className="w-full h-full flex items-center justify-center text-muted-foreground">Could not load map</div>
+                                    )}
+                                </div>
+                                <p className="font-mono text-sm">{position.lat.toFixed(6)}, {position.lng.toFixed(6)}</p>
                             </div>
                         )}
-                         <Button onClick={handleCopyToClipboard} variant="secondary" size="sm" disabled={!address || addressLoading}>
-                            <Copy className="mr-2 h-4 w-4"/>
-                            Copy Address
-                        </Button>
-                         <Button onClick={handleShare} disabled={!position || loading} className="w-full">
-                            <Share2 className="mr-2 h-4 w-4"/>
-                            Share Location Link
-                        </Button>
+                         <div className="flex gap-2">
+                             <Button onClick={handleCopyToClipboard} variant="secondary" className="w-full" disabled={!position}>
+                                <Copy className="mr-2 h-4 w-4"/>
+                                Copy Coordinates
+                            </Button>
+                             <Button onClick={handleShare} disabled={!position || loading} className="w-full">
+                                <Share2 className="mr-2 h-4 w-4"/>
+                                Share Location Link
+                            </Button>
+                        </div>
                     </CardContent>
                  </Card>
             </div>
