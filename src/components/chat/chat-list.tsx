@@ -1,3 +1,4 @@
+
 "use client";
 import Image from "next/image";
 import { Button } from "@/components/ui/button";
@@ -19,6 +20,7 @@ import { cn } from "@/lib/utils";
 import { Input } from "../ui/input";
 import { ScrollArea, ScrollBar } from "../ui/scroll-area";
 import { NewChatView } from "./new-chat-view";
+import { Avatar, AvatarFallback, AvatarImage } from "../ui/avatar";
 
 
 interface ChatListProps {
@@ -219,14 +221,10 @@ export function ChatList({ chats, selectedChat, onSelectChat, onCreateChat, onTo
                         selectedChat?.id === chat.id && 'bg-muted'
                     )}
                   >
-                    <Image
-                      src={details.avatar || ""}
-                      alt={details.name || "avatar"}
-                      width={48}
-                      height={48}
-                      className="rounded-full"
-                      data-ai-hint={details.aiHint}
-                    />
+                    <Avatar className="w-12 h-12">
+                        <AvatarImage src={details.avatar} alt={details.name || "avatar"} data-ai-hint={details.aiHint} />
+                        <AvatarFallback>{details.name?.charAt(0)}</AvatarFallback>
+                    </Avatar>
                     <div className="flex-1 text-left overflow-hidden">
                       <p className="font-semibold truncate text-sm">{details.name}</p>
                       <p className="text-xs text-muted-foreground truncate flex items-center">
