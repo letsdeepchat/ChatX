@@ -50,6 +50,7 @@ export type Message = {
     url: string;
   };
   replyTo?: Message;
+  isBookmarked?: boolean;
 };
 
 export type Chat = {

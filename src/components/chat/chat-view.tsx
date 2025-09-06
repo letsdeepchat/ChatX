@@ -264,6 +264,24 @@ const ChatLayout = React.forwardRef<
     });
     setChats(updatedChats);
   };
+
+  const handleBookmarkMessage = (messageId: string) => {
+    const updatedChats = chats.map((chat) => {
+      if (chat.id === selectedChat?.id) {
+        const updatedMessages = chat.messages.map((msg) => {
+          if (msg.id === messageId) {
+            return { ...msg, isBookmarked: !msg.isBookmarked };
+          }
+          return msg;
+        });
+        const updatedChat = { ...chat, messages: updatedMessages };
+        setSelectedChat(updatedChat);
+        return updatedChat;
+      }
+      return chat;
+    });
+    setChats(updatedChats);
+  };
   
   const handleMemberAction = (userId: string, action: 'remove' | 'mute') => {
     if (!selectedChat || !selectedChat.isGroup) return;
@@ -328,6 +346,7 @@ const ChatLayout = React.forwardRef<
                         onPinMessage={handlePinMessage}
                         onDeleteMessage={handleDeleteMessage}
                         onReplyMessage={setReplyTo}
+                        onBookmarkMessage={handleBookmarkMessage}
                     />
                     <ChatBottombar 
                         onSendMessage={handleSendMessage}

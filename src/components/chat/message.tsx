@@ -31,6 +31,7 @@ interface MessageProps {
   onPinMessage: (message: MessageType) => void;
   onDeleteMessage: (messageId: string) => void;
   onReplyMessage: (message: MessageType) => void;
+  onBookmarkMessage: (messageId: string) => void;
 }
 
 function VoiceMessagePlayer({ audioSrc, text, isCurrentUser }: { audioSrc: string, text: string, isCurrentUser: boolean }) {
@@ -132,7 +133,8 @@ export function Message({
   onUpdateReaction,
   onPinMessage,
   onDeleteMessage,
-  onReplyMessage
+  onReplyMessage,
+  onBookmarkMessage,
 }: MessageProps) {
   const [isHovered, setIsHovered] = useState(false);
   const { toast } = useToast();
@@ -148,6 +150,29 @@ export function Message({
   const handleCopy = () => {
     navigator.clipboard.writeText(message.text);
     toast({ title: "Copied to clipboard!" });
+  }
+
+  const handleBookmark = () => {
+    onBookmarkMessage(message.id);
+    toast({
+      title: message.isBookmarked ? "Bookmark removed" : "Message bookmarked",
+    });
+  }
+
+  const handleSaveAs = () => {
+    const link = document.createElement("a");
+    if (message.attachment) {
+      link.href = message.attachment.url;
+      link.download = message.attachment.name;
+    } else {
+      const blob = new Blob([message.text], { type: "text/plain" });
+      link.href = URL.createObjectURL(blob);
+      link.download = `message-${message.id}.txt`;
+    }
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    toast({ title: "Content saved!" });
   }
   
   const handleDelete = () => {
@@ -261,6 +286,7 @@ export function Message({
              isVoiceMessage && isCurrentUser && "text-primary-foreground/70",
              isVoiceMessage && !isCurrentUser && "text-muted-foreground"
         )}>
+          {message.isBookmarked && <Bookmark size={10} className="flex-shrink-0" />}
           {message.isPinned && <Pin size={10} className="flex-shrink-0" />}
           <span className="text-xs">{message.timestamp}</span>
         </div>
@@ -316,7 +342,7 @@ export function Message({
                 <Copy className="mr-2 h-4 w-4" />
                 <span>Copy</span>
               </DropdownMenuItem>
-               <DropdownMenuItem onClick={() => showToast('Save as...')}>
+               <DropdownMenuItem onClick={handleSaveAs}>
                 <Save className="mr-2 h-4 w-4" />
                 <span>Save as...</span>
               </DropdownMenuItem>
@@ -324,9 +350,9 @@ export function Message({
                 <Forward className="mr-2 h-4 w-4" />
                 <span>Forward</span>
               </DropdownMenuItem>
-               <DropdownMenuItem onClick={() => showToast('Keep')}>
+               <DropdownMenuItem onClick={handleBookmark}>
                 <Bookmark className="mr-2 h-4 w-4" />
-                <span>Keep</span>
+                <span>{message.isBookmarked ? "Unbookmark" : "Bookmark"}</span>
               </DropdownMenuItem>
               <DropdownMenuItem onClick={handlePin}>
                 <Pin className="mr-2 h-4 w-4" />
