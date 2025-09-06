@@ -17,7 +17,7 @@ export default function SelectChatsPage() {
     const { toast } = useToast();
     const [chats] = useState<Chat[]>(initialChatsData);
     const [selectedChats, setSelectedChats] = useState<string[]>([]);
-    const [messageToForward, setMessageToForward] = useState<Omit<Message, 'id' | 'timestamp' | 'sender' | 'reactions'>> | null>(null);
+    const [messageToForward, setMessageToForward] = useState<Omit<Message, 'id' | 'timestamp' | 'sender' | 'reactions'> | null>(null);
 
     useEffect(() => {
         const messageJson = sessionStorage.getItem('forwardMessage');
