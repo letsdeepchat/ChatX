@@ -103,15 +103,17 @@ export function NewsView({ isSidebarOpen, toggleSidebar }: ViewProps) {
     return (
         <div className="flex h-full w-full items-center justify-center bg-background">
             <Card className="w-full max-w-md mx-auto flex flex-col h-[600px]">
-                <CardHeader>
-                    <CardTitle className="flex items-center gap-2">
-                        {!isSidebarOpen && <Button variant="ghost" size="icon" onClick={toggleSidebar}><Menu size={20} /></Button>}
-                        <Newspaper size={24} />
-                        Top 10 News Headlines
-                    </CardTitle>
-                    <CardDescription>
-                        The latest stories from the world of tech and beyond.
-                    </CardDescription>
+                <CardHeader className="flex flex-row items-center gap-2">
+                    {!isSidebarOpen && <Button variant="ghost" size="icon" onClick={toggleSidebar}><Menu size={20} /></Button>}
+                    <div>
+                        <CardTitle className="flex items-center gap-2">
+                            <Newspaper size={24} />
+                            Top 10 News Headlines
+                        </CardTitle>
+                        <CardDescription>
+                            The latest stories from the world of tech and beyond.
+                        </CardDescription>
+                    </div>
                 </CardHeader>
                 <CardContent className="flex-1 overflow-auto">
                    <ScrollArea className="h-full">
