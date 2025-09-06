@@ -93,38 +93,13 @@ const summarizeNewsArticle = ai.defineTool(
     }
 );
 
-
-const assistantPrompt = ai.definePrompt({
-  name: 'assistantPrompt',
-  input: {schema: ChatWithAssistantInputSchema},
-  output: {schema: ChatWithAssistantOutputSchema},
-  tools: [getTrendingHashtags, getTopNews, explainHashtag, summarizeNewsArticle],
-  prompt: `You are a helpful and friendly AI assistant for the ConnectSphere chat app.
-
-You have access to a number of tools to help you answer user questions. Based on the conversation history, you can decide to use one of your tools to get information.
-
-User messages may ask you about trending topics, news, or ask for explanations of hashtags. Use your tools to provide accurate and up-to-date information.
-
-If you don't have a tool to answer a question, just say so.
-
-{{#each history}}
-{{#if (this.role == 'user')}}User: {{this.content}}{{/if}}
-{{#if (this.role == 'model')}}You: {{this.content}}{{/if}}
-{{#if (this.role == 'tool')}}
-Tool: {{this.content.toolRequest.name}}
-Result: {{jsonStringify this.content.toolResponse.output}}
-{{/if}}
-{{/each}}
-You:`,
-});
-
 const chatWithAssistantFlow = ai.defineFlow(
   {
     name: 'chatWithAssistantFlow',
     inputSchema: ChatWithAssistantInputSchema,
     outputSchema: ChatWithAssistantOutputSchema,
   },
-  async input => {
+  async (input) => {
     const llmResponse = await ai.generate({
       model: 'googleai/gemini-2.5-flash',
       prompt: input.history,
@@ -132,32 +107,65 @@ const chatWithAssistantFlow = ai.defineFlow(
     });
 
     const choice = llmResponse.choices[0];
-
-    if (choice.finishReason === 'toolCode') {
-        const toolRequest = choice.message.toolRequest!;
-        const toolResponse = {
-            toolRequest,
-            toolResponse: await Promise.all(toolRequest.input.map(async (input, i) => {
-                const tool = llmResponse.choices[0].message.toolRequest!.tools[i]
-                if (tool.name === 'getTrendingHashtags') {
-                    return { output: await getTrendingHashtags() };
-                }
-                if (tool.name === 'getTopNews') {
-                    return { output: await getTopNews() };
-                }
-                if (tool.name === 'explainHashtag') {
-                    return { output: await explainHashtag(input as ExplainHashtagInput) };
-                }
-                if (tool.name === 'summarizeNewsArticle') {
-                    return { output: await summarizeNewsArticle(input as SummarizeNewsArticleInput) };
-                }
-                return { output: 'Unknown tool' };
-            }))
-        };
-        // We got a tool response, so now we need to make another request to the LLM with the tool's response
-        return chatWithAssistant({ history: [...input.history, { role: 'model', content: '' }, { role: 'tool', content: toolResponse as any }] });
+    
+    if (choice.finishReason === 'toolCode' && choice.message.toolRequest) {
+      const toolRequest = choice.message.toolRequest;
+      
+      const toolResponses = await Promise.all(
+        toolRequest.tools.map(async (tool) => {
+          console.log('Executing tool:', tool.name, 'with input:', tool.input);
+          switch (tool.name) {
+            case 'getTrendingHashtags':
+              return {
+                toolRequest: toolRequest,
+                toolResponse: { name: tool.name, output: await getTrendingHashtags() },
+              };
+            case 'getTopNews':
+              return {
+                toolRequest: toolRequest,
+                toolResponse: { name: tool.name, output: await getTopNews() },
+              };
+            case 'explainHashtag':
+              return {
+                toolRequest: toolRequest,
+                toolResponse: {
+                  name: tool.name,
+                  output: await explainHashtag(tool.input as ExplainHashtagInput),
+                },
+              };
+            case 'summarizeNewsArticle':
+              return {
+                toolRequest: toolRequest,
+                toolResponse: {
+                  name: tool.name,
+                  output: await summarizeNewsArticle(tool.input as SummarizeNewsArticleInput),
+                },
+              };
+            default:
+              return {
+                toolRequest: toolRequest,
+                toolResponse: { name: tool.name, output: 'Unknown tool' },
+              };
+          }
+        })
+      );
+      
+      const newHistory = [
+        ...input.history,
+        choice.message,
+        ...toolResponses.map(tr => ({
+            role: 'tool' as const,
+            content: {
+                name: tr.toolResponse.name,
+                output: tr.toolResponse.output
+            }
+        }))
+      ];
+      
+      // We got a tool response, so now we need to make another request to the LLM with the tool's response
+      return chatWithAssistant({ history: newHistory as any });
     } else {
-        return { response: choice.message.content as string };
+      return { response: choice.message.content as string };
     }
   }
 );
