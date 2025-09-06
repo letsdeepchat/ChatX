@@ -135,17 +135,56 @@ export function ChatBottombar({ onSendMessage, replyTo, onCancelReply, isSelecti
   }
   
   const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
-      const file = event.target.files?.[0];
-      if (file) {
-          const reader = new FileReader();
-          reader.onload = (e) => {
-              const url = e.target?.result as string;
-              onSendMessage(`Attached: ${file.name}`, false, {name: file.name, type: file.type, url });
+    const file = event.target.files?.[0];
+    if (file) {
+      // Check if the file is an image
+      if (file.type.startsWith('image/')) {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          const img = document.createElement('img');
+          img.onload = () => {
+            const canvas = document.createElement('canvas');
+            const MAX_WIDTH = 800;
+            const MAX_HEIGHT = 800;
+            let width = img.width;
+            let height = img.height;
+
+            if (width > height) {
+              if (width > MAX_WIDTH) {
+                height *= MAX_WIDTH / width;
+                width = MAX_WIDTH;
+              }
+            } else {
+              if (height > MAX_HEIGHT) {
+                width *= MAX_HEIGHT / height;
+                height = MAX_HEIGHT;
+              }
+            }
+            canvas.width = width;
+            canvas.height = height;
+            const ctx = canvas.getContext('2d');
+            ctx?.drawImage(img, 0, 0, width, height);
+
+            // Get the data URL with compression (JPEG format, 70% quality)
+            const dataUrl = canvas.toDataURL('image/jpeg', 0.7);
+            onSendMessage(`Attached: ${file.name}`, false, { name: file.name, type: 'image/jpeg', url: dataUrl });
           };
-          reader.readAsDataURL(file);
-          if(event.target) event.target.value = '';
+          img.src = e.target?.result as string;
+        };
+        reader.readAsDataURL(file);
+      } else {
+        // For non-image files, send as is
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          const url = e.target?.result as string;
+          onSendMessage(`Attached: ${file.name}`, false, { name: file.name, type: file.type, url });
+        };
+        reader.readAsDataURL(file);
       }
-  }
+
+      if (event.target) event.target.value = '';
+    }
+  };
   
    const handleCameraClick = () => {
     toast({
@@ -319,3 +358,5 @@ export function ChatBottombar({ onSendMessage, replyTo, onCancelReply, isSelecti
    </div>
   );
 }
+
+    
