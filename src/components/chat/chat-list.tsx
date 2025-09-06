@@ -149,7 +149,7 @@ export function ChatList({ chats, selectedChat, onSelectChat, onCreateChat, onTo
              <ScrollArea className="w-full whitespace-nowrap">
                 <div className="flex items-center gap-2 pb-2">
                     {filters.map(filter => (
-                        <Button key={filter} variant={activeFilter === filter ? 'secondary': 'ghost'} size="sm" className="rounded-full h-8 px-3" onClick={() => setActiveFilter(filter)}>
+                        <Button key={filter} variant={activeFilter === filter ? 'secondary': 'ghost'} size="sm" className="rounded-full h-8 px-3 data-[state=active]:bg-accent data-[state=active]:text-accent-foreground" onClick={() => setActiveFilter(filter)} data-state={activeFilter === filter ? 'active' : 'inactive'}>
                             {filter}
                         </Button>
                     ))}
