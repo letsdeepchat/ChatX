@@ -4,6 +4,7 @@ import { summarizeChatHistory } from "@/ai/flows/summarize-chat-history";
 import { chatWithAssistant } from "@/ai/flows/assistant-chat";
 import { textToSpeech } from "@/ai/flows/text-to-speech";
 import { unfurlLink } from "@/ai/flows/unfurl-link";
+import { getTrendingHashtags } from "@/ai/flows/get-trending-hashtags";
 import { z } from "zod";
 
 const summarySchema = z.object({
@@ -79,5 +80,16 @@ export async function getLinkPreviewAction(url: string) {
     console.error('Error in getLinkPreviewAction:', error);
     const errorMessage = error.message || "An unknown error occurred during link preview generation.";
     return { preview: null, error: `Sorry, I couldn't generate a link preview: ${errorMessage}` };
+  }
+}
+
+export async function getTrendingHashtagsAction() {
+  try {
+    const result = await getTrendingHashtags();
+    return { hashtags: result.hashtags, error: null };
+  } catch (error: any) {
+    console.error('Error in getTrendingHashtagsAction:', error);
+    const errorMessage = error.message || "An unknown error occurred while fetching trending topics.";
+    return { hashtags: [], error: `Sorry, I couldn't fetch trending topics: ${errorMessage}` };
   }
 }
