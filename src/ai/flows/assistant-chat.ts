@@ -1,3 +1,4 @@
+
 'use server';
 
 /**
@@ -102,69 +103,66 @@ const chatWithAssistantFlow = ai.defineFlow(
   async (input) => {
     const llmResponse = await ai.generate({
       model: 'googleai/gemini-2.5-flash',
+      system: "You are a friendly and helpful assistant, like the one in WhatsApp. Be conversational, use emojis, and keep your answers concise.",
       prompt: input.history,
       tools: [getTrendingHashtags, getTopNews, explainHashtag, summarizeNewsArticle],
     });
 
     const choice = llmResponse.choices[0];
     
+    // Check if the model wants to call a tool
     if (choice.finishReason === 'toolCode' && choice.message.toolRequest) {
       const toolRequest = choice.message.toolRequest;
       
       const toolResponses = await Promise.all(
         toolRequest.tools.map(async (tool) => {
           console.log('Executing tool:', tool.name, 'with input:', tool.input);
-          switch (tool.name) {
-            case 'getTrendingHashtags':
-              return {
-                toolRequest: toolRequest,
-                toolResponse: { name: tool.name, output: await getTrendingHashtags() },
-              };
-            case 'getTopNews':
-              return {
-                toolRequest: toolRequest,
-                toolResponse: { name: tool.name, output: await getTopNews() },
-              };
-            case 'explainHashtag':
-              return {
-                toolRequest: toolRequest,
-                toolResponse: {
-                  name: tool.name,
-                  output: await explainHashtag(tool.input as ExplainHashtagInput),
-                },
-              };
-            case 'summarizeNewsArticle':
-              return {
-                toolRequest: toolRequest,
-                toolResponse: {
-                  name: tool.name,
-                  output: await summarizeNewsArticle(tool.input as SummarizeNewsArticleInput),
-                },
-              };
-            default:
-              return {
-                toolRequest: toolRequest,
-                toolResponse: { name: tool.name, output: 'Unknown tool' },
-              };
+          const toolResponse = {
+            toolRequest: toolRequest,
+            toolResponse: { name: tool.name, output: '' as any },
+          };
+
+          try {
+            switch (tool.name) {
+              case 'getTrendingHashtags':
+                toolResponse.toolResponse.output = await getTrendingHashtags();
+                break;
+              case 'getTopNews':
+                toolResponse.toolResponse.output = await getTopNews();
+                break;
+              case 'explainHashtag':
+                toolResponse.toolResponse.output = await explainHashtag(tool.input as ExplainHashtagInput);
+                break;
+              case 'summarizeNewsArticle':
+                 toolResponse.toolResponse.output = await summarizeNewsArticle(tool.input as SummarizeNewsArticleInput);
+                break;
+              default:
+                 toolResponse.toolResponse.output = { error: 'Unknown tool' };
+            }
+          } catch(e) {
+             toolResponse.toolResponse.output = { error: `Tool ${tool.name} failed with error: ${(e as Error).message}` };
           }
+          return toolResponse;
         })
       );
       
-      const newHistory = [
+      const historyWithToolRequest = [
         ...input.history,
         choice.message,
+      ];
+      
+      const historyWithToolResponse = [
+        ...historyWithToolRequest,
         ...toolResponses.map(tr => ({
             role: 'tool' as const,
-            content: {
-                name: tr.toolResponse.name,
-                output: tr.toolResponse.output
-            }
+            content: tr.toolResponse
         }))
       ];
       
       // We got a tool response, so now we need to make another request to the LLM with the tool's response
-      return chatWithAssistant({ history: newHistory as any });
+      return chatWithAssistant({ history: historyWithToolResponse as any });
     } else {
+      // The model provided a direct text response
       return { response: choice.message.content as string };
     }
   }
