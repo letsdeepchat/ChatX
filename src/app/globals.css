@@ -1,3 +1,4 @@
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -81,16 +82,49 @@
     @apply bg-background text-foreground;
     font-size: var(--font-size-base);
   }
-  .prose-user-message {
-    color: #0b0c0c;
+  .prose {
+    max-width: 65ch;
   }
+
+  /* User (current user) message styles */
+  .prose-user-message {
+    color: hsl(var(--primary-foreground));
+  }
+  .prose-user-message pre {
+    @apply bg-black/20 text-white rounded-md p-3;
+  }
+  .prose-user-message code {
+    @apply text-white;
+  }
+  .prose-user-message code::before,
+  .prose-user-message code::after {
+    content: '';
+  }
+  .dark .prose-user-message pre {
+    @apply bg-black/50;
+  }
+
+  /* Friend (other user) message styles */
   .prose-friend-message {
     color: hsl(var(--card-foreground));
+  }
+  .prose-friend-message pre {
+    @apply bg-muted text-muted-foreground rounded-md p-3;
+  }
+  .prose-friend-message code {
+    @apply text-muted-foreground;
+  }
+  .prose-friend-message code::before,
+  .prose-friend-message code::after {
+    content: '';
   }
   .dark .prose-friend-message {
      color: hsl(var(--foreground));
   }
-  .prose {
-    max-width: 65ch;
+  .dark .prose-friend-message pre {
+      @apply bg-background text-foreground/80;
+  }
+  .dark .prose-friend-message code {
+      @apply text-foreground/80;
   }
 }

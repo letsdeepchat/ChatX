@@ -123,7 +123,7 @@ function formatBytes(bytes: number, decimals = 2) {
 }
 
 
-function AttachmentDisplay({ attachment }: { attachment: Attachment }) {
+function AttachmentDisplay({ attachment, isCurrentUser }: { attachment: Attachment, isCurrentUser: boolean }) {
     const [isImageViewerOpen, setIsImageViewerOpen] = useState(false);
     const isImage = attachment.type.startsWith('image/');
     const isVideo = attachment.type.startsWith('video/');
@@ -137,7 +137,7 @@ function AttachmentDisplay({ attachment }: { attachment: Attachment }) {
                   <p className="text-white text-sm bg-black/50 px-2 py-1 rounded-md">View Image</p>
                 </div>
             </div>
-            {attachment.size && <p className="text-xs text-muted-foreground mt-1">{formatBytes(attachment.size)}</p>}
+            {attachment.size && <p className={cn("text-xs mt-1", isCurrentUser ? 'text-primary-foreground/70' : 'text-muted-foreground')}>{formatBytes(attachment.size)}</p>}
             <ImageViewerModal isOpen={isImageViewerOpen} onOpenChange={setIsImageViewerOpen} imageUrl={attachment.url} alt={attachment.name} />
         </>
       )
@@ -147,7 +147,7 @@ function AttachmentDisplay({ attachment }: { attachment: Attachment }) {
          return (
             <div className="mt-1">
                 <video src={attachment.url} controls className="block w-64 h-auto rounded-md" />
-                {attachment.size && <p className="text-xs text-muted-foreground mt-1">{formatBytes(attachment.size)}</p>}
+                {attachment.size && <p className={cn("text-xs mt-1", isCurrentUser ? 'text-primary-foreground/70' : 'text-muted-foreground')}>{formatBytes(attachment.size)}</p>}
             </div>
          )
     }
@@ -403,7 +403,7 @@ export function Message({
         {isVoiceMessage ? (
           <VoiceMessagePlayer text={message.text} isCurrentUser={isCurrentUser} audioSrc={message.audioSrc!} />
         ) : isAttachment ? (
-          <AttachmentDisplay attachment={message.attachment!} />
+          <AttachmentDisplay attachment={message.attachment!} isCurrentUser={isCurrentUser}/>
         ) : (
           <div className={cn(
             "text-sm prose prose-p:before:content-none prose-p:after:content-none prose-p:m-0", 
@@ -420,7 +420,7 @@ export function Message({
              isCurrentUser ? "text-primary-foreground/70" : "text-muted-foreground/70",
              isVoiceMessage && isCurrentUser && "text-primary-foreground/70",
              isVoiceMessage && !isCurrentUser && "text-muted-foreground",
-             isAttachment && "hidden"
+             (isAttachment && !isVoiceMessage) && "hidden"
         )}>
           {message.isBookmarked && <Bookmark size={10} className="flex-shrink-0" />}
           {message.isPinned && <Pin size={10} className="flex-shrink-0" />}
