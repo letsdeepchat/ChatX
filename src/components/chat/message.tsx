@@ -364,7 +364,7 @@ export function Message({
         <div className={cn("w-8 h-8 flex-shrink-0", isSelectionMode && "ml-8")}>
           {!isNextMessageFromSameSender && (
             <Image
-              src={message.sender.avatar}
+              src={message.sender.avatar || "/placeholder.jpg"}
               alt={message.sender.name}
               width={32}
               height={32}
@@ -539,7 +539,7 @@ export function Message({
         <div className={cn("w-8 h-8 flex-shrink-0", isSelectionMode && "mr-8")}>
           {!isNextMessageFromSameSender && (
             <Image
-              src={message.sender.avatar}
+              src={message.sender.avatar || "/placeholder.jpg"}
               alt={message.sender.name}
               width={32}
               height={32}
