@@ -2,6 +2,7 @@
 "use client";
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
+import Image from "next/image";
 import { Button } from "@/components/ui/button";
 import { MainSidebar } from "@/components/main-sidebar";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -54,9 +55,7 @@ export default function MapPage() {
                     url: locationUrl,
                 });
             } catch (err: any) {
-                // Check if the user cancelled the share action.
                 if (err.name === 'AbortError' || err.name === 'NotAllowedError') {
-                   // Do nothing if user cancels.
                    return;
                 }
                 console.error('Error sharing location:', err);
@@ -67,7 +66,6 @@ export default function MapPage() {
                 });
             }
         } else {
-            // Fallback to clipboard for browsers that don't support Web Share API
             navigator.clipboard.writeText(locationUrl).then(() => {
                  toast({
                     title: "Location Link Copied!",
@@ -115,7 +113,7 @@ export default function MapPage() {
                     </CardHeader>
                     <CardContent className="space-y-4">
                         {loading && (
-                            <div className="flex items-center justify-center h-24">
+                            <div className="flex items-center justify-center h-48">
                                 <Loader2 className="animate-spin h-8 w-8 text-primary" />
                                 <p className="ml-2">Fetching location...</p>
                             </div>
@@ -127,20 +125,30 @@ export default function MapPage() {
                             </Alert>
                         )}
                         {position && (
-                            <div className="p-4 bg-muted rounded-lg space-y-2">
-                                <div className="flex justify-around text-sm">
-                                    <p><span className="font-semibold">Latitude:</span> {position.lat.toFixed(6)}</p>
-                                    <p><span className="font-semibold">Longitude:</span> {position.lng.toFixed(6)}</p>
-                                </div>
-                                <Button onClick={handleCopyToClipboard} variant="ghost" size="sm">
-                                    <Copy className="mr-2"/>
-                                    Copy Coordinates
-                                </Button>
+                            <div className="relative w-full aspect-video rounded-lg overflow-hidden border">
+                               <Image 
+                                    src="https://picsum.photos/seed/map/600/400"
+                                    alt="Map"
+                                    fill
+                                    className="object-cover"
+                                    data-ai-hint="street map"
+                               />
+                               <div className="absolute inset-0 bg-black/50 flex flex-col items-center justify-center text-white p-4">
+                                    <h3 className="text-lg font-bold">Current Location</h3>
+                                    <div className="text-center text-sm mt-2">
+                                        <p><span className="font-semibold">Latitude:</span> {position.lat.toFixed(6)}</p>
+                                        <p><span className="font-semibold">Longitude:</span> {position.lng.toFixed(6)}</p>
+                                    </div>
+                                    <Button onClick={handleCopyToClipboard} variant="secondary" size="sm" className="mt-4">
+                                        <Copy className="mr-2"/>
+                                        Copy Coordinates
+                                    </Button>
+                               </div>
                             </div>
                         )}
                          <Button onClick={handleShare} disabled={!position || loading} className="w-full">
                             <Share2 className="mr-2"/>
-                            Share Location
+                            Share Location Link
                         </Button>
                     </CardContent>
                  </Card>
