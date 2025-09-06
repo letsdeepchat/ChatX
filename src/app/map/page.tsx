@@ -155,11 +155,11 @@ export default function MapPage() {
                             </div>
                         )}
                          <Button onClick={handleCopyToClipboard} variant="secondary" size="sm" disabled={!address || addressLoading}>
-                            <Copy className="mr-2"/>
+                            <Copy className="mr-2 h-4 w-4"/>
                             Copy Address
                         </Button>
                          <Button onClick={handleShare} disabled={!position || loading} className="w-full">
-                            <Share2 className="mr-2"/>
+                            <Share2 className="mr-2 h-4 w-4"/>
                             Share Location Link
                         </Button>
                     </CardContent>
