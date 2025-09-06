@@ -54,20 +54,20 @@ export default function MapPage() {
                     url: locationUrl,
                 });
             } catch (err: any) {
-                if (err.name === 'NotAllowedError' || err.name === 'AbortError') {
-                    // User cancelled the share action, do nothing.
-                    console.log("Share action cancelled by user.");
-                } else {
-                    console.error('Error sharing location:', err);
-                    toast({
-                        title: "Could not share",
-                        description: "An error occurred while trying to share your location.",
-                        variant: "destructive"
-                    });
+                // Check if the user cancelled the share action.
+                if (err.name === 'AbortError') {
+                   // Do nothing if user cancels.
+                   return;
                 }
+                console.error('Error sharing location:', err);
+                toast({
+                    title: "Could not share",
+                    description: "An error occurred while trying to share your location.",
+                    variant: "destructive"
+                });
             }
         } else {
-            // Fallback to clipboard
+            // Fallback to clipboard for browsers that don't support Web Share API
             navigator.clipboard.writeText(locationUrl).then(() => {
                  toast({
                     title: "Location Link Copied!",
