@@ -16,24 +16,13 @@ interface MainSidebarProps {
 }
 
 const AppLogo = () => (
-    <svg width="32" height="32" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
-        <defs>
-            <clipPath id="chat-cutout">
-                <path d="M0,0 H100 V90 L55,90 L50,98 L45,90 H0 Z" />
-            </clipPath>
-        </defs>
-        <circle cx="50" cy="50" r="48" fill="hsl(var(--primary))" clipPath="url(#chat-cutout)" />
-        <text 
-            x="50" 
-            y="52" 
-            fontFamily="sans-serif" 
-            fontSize="50" 
-            dy=".3em"
-            textAnchor="middle" 
-            className="fill-primary-foreground font-semibold"
-        >
-            १
+    <svg width="32" height="32" viewBox="0 0 120 40" xmlns="http://www.w3.org/2000/svg" className="fill-primary">
+        <text x="0" y="30" fontFamily="sans-serif" fontSize="28" fontWeight="bold">
+            Purpl
         </text>
+        <path d="M78 5 C 73 5, 70 8, 70 13 C 70 18, 73 21, 78 21 C 83 21, 86 18, 86 13 C 86 8, 83 5, 78 5 M 78 8 C 81.3 8, 84 10.3, 84 13 C 84 15.7, 81.3 18, 78 18 C 74.7 18, 72 15.7, 72 13 C 72 10.3, 74.7 8, 78 8"/>
+        <path d="M85 5 H 105 V 25 H 95 L 90 32 L 85 25 H 80 C 80 25, 82 23, 85 20 V 5"/>
+
     </svg>
 )
 
