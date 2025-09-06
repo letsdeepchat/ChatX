@@ -11,7 +11,7 @@ import { ThemeToggle } from "./theme-toggle";
 
 interface MainSidebarProps {
     activeView: string;
-    setActiveView: (view: "chats" | "status" | "trending" | "news") => void;
+    setActiveView: (view: "chats" | "status" | "trending" | "news" | "map") => void;
     onSelectAiChat: () => void;
 }
 
@@ -26,11 +26,18 @@ export function MainSidebar({ activeView, setActiveView, onSelectAiChat }: MainS
     const { user } = useAuth();
 
     const menuItems = [
-        { id: "chats", icon: MessageCircle, label: "Chats" },
-        { id: "status", icon: CircleDot, label: "Status" },
-        { id: "trending", icon: Users, label: "Trends" },
-        { id: "news", icon: Newspaper, label: "News" },
+        { id: "chats", icon: MessageCircle, label: "Chats", action: () => setActiveView("chats") },
+        { id: "status", icon: CircleDot, label: "Status", action: () => setActiveView("status") },
+        { id: "trending", icon: Users, label: "Trends", action: () => setActiveView("trending") },
+        { id: "news", icon: Newspaper, label: "News", action: () => setActiveView("news") },
     ];
+
+    const bottomItems = [
+        { id: "map", icon: MapPin, label: "Map", href: "/map"},
+        { id: "ai", icon: BrainCircuit, label: "AI Assistant", action: onSelectAiChat },
+        { id: "settings", icon: Settings, label: "Settings", href: "/profile" },
+    ];
+
 
     return (
         <TooltipProvider>
@@ -39,14 +46,14 @@ export function MainSidebar({ activeView, setActiveView, onSelectAiChat }: MainS
                     <div className="h-10 w-10 flex items-center justify-center">
                         <AppLogo />
                     </div>
-                    {menuItems.map(item => (
+                     {menuItems.map(item => (
                         <Tooltip key={item.id}>
                             <TooltipTrigger asChild>
                                 <Button 
                                     variant={activeView === item.id ? "secondary" : "ghost"} 
                                     size="icon" 
                                     className="h-10 w-10"
-                                    onClick={() => setActiveView(item.id as any)}
+                                    onClick={item.action}
                                 >
                                     <item.icon size={22} />
                                 </Button>
@@ -59,40 +66,23 @@ export function MainSidebar({ activeView, setActiveView, onSelectAiChat }: MainS
                     <ThemeToggle />
                 </div>
                 <div className="flex flex-col items-center gap-4">
-                     <Tooltip>
-                        <TooltipTrigger asChild>
-                           <Link href="/map">
-                            <Button variant="ghost" size="icon" className="h-10 w-10">
-                                <MapPin size={22} />
+                     {bottomItems.map(item => {
+                        const content = (
+                             <Button variant="ghost" size="icon" className="h-10 w-10" onClick={item.action}>
+                                <item.icon size={22} />
                             </Button>
-                           </Link>
-                        </TooltipTrigger>
-                        <TooltipContent side="right">
-                            <p>Map</p>
-                        </TooltipContent>
-                     </Tooltip>
-                      <Tooltip>
-                        <TooltipTrigger asChild>
-                            <Button variant="ghost" size="icon" className="h-10 w-10" onClick={onSelectAiChat}>
-                                <BrainCircuit size={22} />
-                            </Button>
-                        </TooltipTrigger>
-                        <TooltipContent side="right">
-                            <p>AI Assistant</p>
-                        </TooltipContent>
-                     </Tooltip>
-                     <Tooltip>
-                         <TooltipTrigger asChild>
-                             <Link href="/profile">
-                                <Button variant="ghost" size="icon" className="h-10 w-10">
-                                    <Settings size={22} />
-                                </Button>
-                            </Link>
-                         </TooltipTrigger>
-                         <TooltipContent side="right">
-                            <p>Settings</p>
-                        </TooltipContent>
-                     </Tooltip>
+                        );
+                        return (
+                            <Tooltip key={item.id}>
+                                <TooltipTrigger asChild>
+                                   {item.href ? <Link href={item.href}>{content}</Link> : content}
+                                </TooltipTrigger>
+                                <TooltipContent side="right">
+                                    <p>{item.label}</p>
+                                </TooltipContent>
+                            </Tooltip>
+                        )
+                     })}
                      <Link href="/profile">
                         <Avatar className="w-10 h-10 cursor-pointer">
                             <AvatarImage src={user?.photoURL || ""} alt={user?.displayName || "User"} />
