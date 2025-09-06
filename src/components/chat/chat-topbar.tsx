@@ -3,7 +3,7 @@
 import React from "react";
 import Image from "next/image";
 import { Button } from "@/components/ui/button";
-import { Info, Phone, Search, Video, Settings, User, Lock, MoreVertical, X, Users } from "lucide-react";
+import { Info, Phone, Search, Video, Settings, User, Lock, MoreVertical, X, Users, Menu } from "lucide-react";
 import type { Chat, User as UserType } from "@/lib/types";
 import { SummaryModal } from "../summary-modal";
 import {
@@ -23,9 +23,11 @@ interface ChatTopbarProps {
   selectedChat: Chat;
   onUserInfoClick: () => void;
   onGroupInfoClick: () => void;
+  onToggleSidebar: () => void;
+  isChatListOpen: boolean;
 }
 
-export function ChatTopbar({ selectedChat, onUserInfoClick, onGroupInfoClick }: ChatTopbarProps) {
+export function ChatTopbar({ selectedChat, onUserInfoClick, onGroupInfoClick, onToggleSidebar, isChatListOpen }: ChatTopbarProps) {
   const [settingsOpen, setSettingsOpen] = React.useState(false);
   const [isSearchVisible, setIsSearchVisible] = React.useState(false);
   const [isCallModalOpen, setIsCallModalOpen] = React.useState(false);
@@ -80,6 +82,11 @@ export function ChatTopbar({ selectedChat, onUserInfoClick, onGroupInfoClick }: 
             exit={{ opacity: 0, x: -20 }}
             className="flex items-center gap-3"
           >
+            {!isChatListOpen && (
+                <Button variant="ghost" size="icon" className="h-9 w-9" onClick={onToggleSidebar}>
+                    <Menu size={20} />
+                </Button>
+            )}
             <button onClick={handleContactClick} className="flex items-center gap-3">
               <Image
                 src={details.avatar || ""}

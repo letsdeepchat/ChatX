@@ -12,6 +12,7 @@ import { getAssistantResponse, getAudioAction, getLinkPreviewAction } from "@/ap
 import { useToast } from "@/hooks/use-toast";
 import { GroupInfoPanel } from "./group-info-panel";
 import { UserInfoPanel } from "./user-info-panel";
+import { cn } from "@/lib/utils";
 
 const URL_REGEX = /https?:\/\/[^\s/$.?#].[^\s]*/gi;
 
@@ -26,6 +27,7 @@ function ChatLayout() {
   const [isAiResponding, setIsAiResponding] = React.useState(false);
   const [isGroupInfoPanelOpen, setIsGroupInfoPanelOpen] = React.useState(false);
   const [isUserInfoPanelOpen, setIsUserInfoPanelOpen] = React.useState(false);
+  const [isChatListOpen, setIsChatListOpen] = React.useState(true);
 
   const { toast } = useToast();
 
@@ -33,6 +35,9 @@ function ChatLayout() {
     setSelectedChat(chat);
     setIsGroupInfoPanelOpen(false);
     setIsUserInfoPanelOpen(false);
+    if (!isChatListOpen) {
+        setIsChatListOpen(true);
+    }
   };
   
   const handleCreateChat = (user: User) => {
@@ -250,12 +255,16 @@ function ChatLayout() {
 
   return (
     <div className="flex h-full w-full">
-      <div className="w-1/4 min-w-[300px] max-w-[400px]">
+      <div className={cn(
+        "w-1/4 min-w-[300px] max-w-[400px] transition-all duration-300 ease-in-out",
+        !isChatListOpen && "-ml-[400px]"
+      )}>
         <ChatList
           chats={chats}
           selectedChat={selectedChat}
           onSelectChat={handleSelectChat}
           onCreateChat={handleCreateChat}
+          onToggleSidebar={() => setIsChatListOpen(false)}
         />
       </div>
       <div className="flex flex-col flex-1 h-full">
@@ -263,8 +272,10 @@ function ChatLayout() {
           <>
             <ChatTopbar 
                 selectedChat={selectedChat}
-                onGroupInfoClick={() => setIsGroupInfoPanelOpen(true)}
                 onUserInfoClick={() => setIsUserInfoPanelOpen(true)}
+                onGroupInfoClick={() => setIsGroupInfoPanelOpen(true)}
+                onToggleSidebar={() => setIsChatListOpen(true)}
+                isChatListOpen={isChatListOpen}
             />
             <div className="flex-1 flex overflow-hidden">
                 <div className="flex-1 flex flex-col">

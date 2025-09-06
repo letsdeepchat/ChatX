@@ -2,7 +2,7 @@
 "use client";
 import Image from "next/image";
 import { Button } from "@/components/ui/button";
-import { Search, Users, MoreVertical, Star, CheckSquare, LogOut, MessageSquarePlus, UserPlus, Camera, CirclePlus } from "lucide-react";
+import { Search, Users, MoreVertical, Star, CheckSquare, LogOut, MessageSquarePlus, UserPlus, Camera, CirclePlus, Menu } from "lucide-react";
 import type { Chat, User } from "@/lib/types";
 import { users as allUsers } from "@/lib/data";
 import {
@@ -26,9 +26,10 @@ interface ChatListProps {
   selectedChat: Chat | null;
   onSelectChat: (chat: Chat) => void;
   onCreateChat: (user: User) => void;
+  onToggleSidebar: () => void;
 }
 
-export function ChatList({ chats, selectedChat, onSelectChat, onCreateChat }: ChatListProps) {
+export function ChatList({ chats, selectedChat, onSelectChat, onCreateChat, onToggleSidebar }: ChatListProps) {
   const { user } = useAuth();
   const router = useRouter();
   const [activeFilter, setActiveFilter] = useState("All");
@@ -91,7 +92,12 @@ export function ChatList({ chats, selectedChat, onSelectChat, onCreateChat }: Ch
   return (
     <div className="h-full flex flex-col bg-card border-r">
       <div className="p-4 border-b h-14 flex items-center justify-between">
-        <h2 className="text-xl font-bold text-purple-600">Puplex</h2>
+        <div className="flex items-center gap-2">
+            <Button variant="ghost" size="icon" className="h-9 w-9" onClick={onToggleSidebar}>
+                <Menu size={20} />
+            </Button>
+            <h2 className="text-xl font-bold text-purple-600">Puplex</h2>
+        </div>
         <div className="flex items-center gap-1">
             <Button variant="ghost" size="icon" className="h-9 w-9" onClick={() => router.push('/new-group')}>
                 <CirclePlus size={20} />
