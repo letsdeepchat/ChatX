@@ -2,7 +2,7 @@
 "use client";
 
 import * as React from "react";
-import type { Chat as ChatType, Message, User } from "@/lib/types";
+import type { Chat as ChatType, Message, User, Attachment } from "@/lib/types";
 import { users as allUsers } from "@/lib/data";
 import { ChatList } from "./chat-list";
 import { MessageList } from "./message-list";
@@ -93,7 +93,7 @@ const ChatLayout = React.forwardRef<
     setSelectedChat(newChat);
   }
 
-  const handleSendMessage = async (newMessageText: string, isVoiceMessage?: boolean, attachment?: {name: string, type: string, url: string}) => {
+  const handleSendMessage = async (newMessageText: string, isVoiceMessage?: boolean, attachment?: Attachment) => {
     if (!selectedChat) return;
 
     let audioSrc: string | undefined = undefined;
@@ -139,7 +139,7 @@ const ChatLayout = React.forwardRef<
       timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
       audioSrc,
       linkPreview: linkPreviewData,
-      attachment: attachment ? { name: attachment.name, type: attachment.type, url: attachment.url } : undefined,
+      attachment: attachment ? { name: attachment.name, type: attachment.type, url: attachment.url, size: attachment.size } : undefined,
       replyTo: replyTo ? { ...replyTo, text: replyTo.text.length > 100 ? `${replyTo.text.substring(0,100)}...` : replyTo.text } : undefined,
     };
 
@@ -452,3 +452,5 @@ export const ChatView = React.forwardRef<
     return <ChatLayout {...props} ref={ref} />;
 });
 ChatView.displayName = "ChatView";
+
+    

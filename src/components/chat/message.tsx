@@ -3,7 +3,7 @@
 
 import Image from "next/image";
 import { cn } from "@/lib/utils";
-import type { Message as MessageType, User } from "@/lib/types";
+import type { Message as MessageType, User, Attachment } from "@/lib/types";
 import { Pin, Smile, Play, Pause, MoreVertical, File, Reply, Copy, Save, Forward, Bookmark, Trash2, CheckSquare, Share2, Info, CheckCircle2, Circle, X } from "lucide-react";
 import { EmojiPicker } from "./emoji-picker";
 import { AnimatePresence, motion } from "framer-motion";
@@ -113,7 +113,17 @@ function VoiceMessagePlayer({ audioSrc, text, isCurrentUser }: { audioSrc: strin
   )
 }
 
-function AttachmentDisplay({ attachment }: { attachment: {name: string, type: string, url: string} }) {
+function formatBytes(bytes: number, decimals = 2) {
+    if (bytes === 0) return '0 Bytes';
+    const k = 1024;
+    const dm = decimals < 0 ? 0 : decimals;
+    const sizes = ['Bytes', 'KB', 'MB', 'GB', 'TB'];
+    const i = Math.floor(Math.log(bytes) / Math.log(k));
+    return parseFloat((bytes / Math.pow(k, i)).toFixed(dm)) + ' ' + sizes[i];
+}
+
+
+function AttachmentDisplay({ attachment }: { attachment: Attachment }) {
     const [isImageViewerOpen, setIsImageViewerOpen] = useState(false);
     const isImage = attachment.type.startsWith('image/');
     const isVideo = attachment.type.startsWith('video/');
@@ -121,12 +131,13 @@ function AttachmentDisplay({ attachment }: { attachment: {name: string, type: st
     if (isImage) {
       return (
         <>
-            <div onClick={() => setIsImageViewerOpen(true)} className="mt-1 block relative w-64 h-64 rounded-md overflow-hidden cursor-pointer group">
-                <Image src={attachment.url} alt={attachment.name} fill className="object-cover" data-ai-hint="attached image"/>
+            <div onClick={() => setIsImageViewerOpen(true)} className="mt-1 block relative w-64 h-auto rounded-md overflow-hidden cursor-pointer group">
+                <Image src={attachment.url} alt={attachment.name} width={256} height={256} className="object-cover" data-ai-hint="attached image"/>
                 <div className="absolute inset-0 bg-black/20 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
                   <p className="text-white text-sm bg-black/50 px-2 py-1 rounded-md">View Image</p>
                 </div>
             </div>
+            {attachment.size && <p className="text-xs text-muted-foreground mt-1">{formatBytes(attachment.size)}</p>}
             <ImageViewerModal isOpen={isImageViewerOpen} onOpenChange={setIsImageViewerOpen} imageUrl={attachment.url} alt={attachment.name} />
         </>
       )
@@ -134,16 +145,19 @@ function AttachmentDisplay({ attachment }: { attachment: {name: string, type: st
 
     if(isVideo) {
          return (
-            <video src={attachment.url} controls className="mt-1 block w-64 h-64 rounded-md" />
+            <div className="mt-1">
+                <video src={attachment.url} controls className="block w-64 h-auto rounded-md" />
+                {attachment.size && <p className="text-xs text-muted-foreground mt-1">{formatBytes(attachment.size)}</p>}
+            </div>
          )
     }
 
     return (
-        <a href={attachment.url} target="_blank" rel="noopener noreferrer" download={attachment.name} className="mt-1 flex items-center gap-3 bg-muted/20 p-2 rounded-md hover:bg-muted/40 transition-colors">
-            <File size={32} className="text-muted-foreground" />
-            <div className="flex-1">
+        <a href={attachment.url} target="_blank" rel="noopener noreferrer" download={attachment.name} className="mt-1 flex items-center gap-3 bg-muted/20 p-2 rounded-md hover:bg-muted/40 transition-colors max-w-xs">
+            <File size={32} className="text-muted-foreground flex-shrink-0" />
+            <div className="flex-1 overflow-hidden">
                 <p className="text-sm font-medium truncate">{attachment.name}</p>
-                <p className="text-xs text-muted-foreground">Document</p>
+                {attachment.size && <p className="text-xs text-muted-foreground">{formatBytes(attachment.size)}</p>}
             </div>
         </a>
     )
@@ -355,7 +369,7 @@ export function Message({
           isVoiceMessage && "w-80",
           isVoiceMessage && !isCurrentUser && "bg-muted text-muted-foreground",
           isVoiceMessage && isCurrentUser && "text-primary-foreground",
-          (isAttachment && !isVoiceMessage) && "p-1",
+          (isAttachment && !isVoiceMessage) && "p-1 bg-transparent shadow-none",
            isSelected && "bg-blue-500/30"
         )}
         onClick={() => isSelectionMode && onSelectMessage(message)}
@@ -367,7 +381,7 @@ export function Message({
               ? "-right-2 bg-primary"
               : isVoiceMessage ? "-left-2 bg-muted" : "-left-2 bg-card",
             {
-              hidden: isNextMessageFromSameSender,
+              hidden: isNextMessageFromSameSender || isAttachment,
             },
             isSelected && (isCurrentUser ? "bg-blue-500/30 -right-2" : "bg-blue-500/30 -left-2")
           )}
@@ -405,7 +419,8 @@ export function Message({
             "flex items-center gap-1.5 mt-1 justify-end",
              isCurrentUser ? "text-primary-foreground/70" : "text-muted-foreground/70",
              isVoiceMessage && isCurrentUser && "text-primary-foreground/70",
-             isVoiceMessage && !isCurrentUser && "text-muted-foreground"
+             isVoiceMessage && !isCurrentUser && "text-muted-foreground",
+             isAttachment && "hidden"
         )}>
           {message.isBookmarked && <Bookmark size={10} className="flex-shrink-0" />}
           {message.isPinned && <Pin size={10} className="flex-shrink-0" />}
@@ -518,3 +533,5 @@ export function Message({
     </motion.div>
   );
 }
+
+    

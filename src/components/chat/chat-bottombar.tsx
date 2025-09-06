@@ -21,9 +21,10 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog"
 import { buttonVariants } from "../ui/button";
+import type { Attachment } from "@/lib/types";
 
 interface ChatBottombarProps {
-  onSendMessage: (message: string, isVoiceMessage?: boolean, attachment?: {name: string, type: string, url: string}) => void;
+  onSendMessage: (message: string, isVoiceMessage?: boolean, attachment?: Attachment) => void;
   replyTo: Message | null;
   onCancelReply: () => void;
   isSelectionMode: boolean;
@@ -137,7 +138,6 @@ export function ChatBottombar({ onSendMessage, replyTo, onCancelReply, isSelecti
   const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
     if (file) {
-      // Check if the file is an image
       if (file.type.startsWith('image/')) {
         const reader = new FileReader();
         reader.onload = (e) => {
@@ -165,19 +165,22 @@ export function ChatBottombar({ onSendMessage, replyTo, onCancelReply, isSelecti
             const ctx = canvas.getContext('2d');
             ctx?.drawImage(img, 0, 0, width, height);
 
-            // Get the data URL with compression (JPEG format, 70% quality)
             const dataUrl = canvas.toDataURL('image/jpeg', 0.7);
-            onSendMessage(`Attached: ${file.name}`, false, { name: file.name, type: 'image/jpeg', url: dataUrl });
+            
+            // Calculate size of the data URL
+            const head = 'data:image/jpeg;base64,';
+            const size = Math.round(((dataUrl.length - head.length) * 3) / 4);
+
+            onSendMessage(`Attached: ${file.name}`, false, { name: file.name, type: 'image/jpeg', url: dataUrl, size });
           };
           img.src = e.target?.result as string;
         };
         reader.readAsDataURL(file);
       } else {
-        // For non-image files, send as is
         const reader = new FileReader();
         reader.onload = (e) => {
           const url = e.target?.result as string;
-          onSendMessage(`Attached: ${file.name}`, false, { name: file.name, type: file.type, url });
+          onSendMessage(`Attached: ${file.name}`, false, { name: file.name, type: file.type, url, size: file.size });
         };
         reader.readAsDataURL(file);
       }
@@ -358,5 +361,7 @@ export function ChatBottombar({ onSendMessage, replyTo, onCancelReply, isSelecti
    </div>
   );
 }
+
+    
 
     

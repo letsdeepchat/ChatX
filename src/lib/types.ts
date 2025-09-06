@@ -35,6 +35,13 @@ export type LinkPreview = {
   imageUrl?: string;
 }
 
+export type Attachment = {
+  name: string;
+  type: string;
+  url: string;
+  size?: number;
+};
+
 export type Message = {
   id: string;
   sender: User;
@@ -44,11 +51,7 @@ export type Message = {
   isPinned?: boolean;
   audioSrc?: string;
   linkPreview?: LinkPreview;
-  attachment?: {
-    name: string;
-    type: string;
-    url: string;
-  };
+  attachment?: Attachment;
   replyTo?: Message;
   isBookmarked?: boolean;
 };
@@ -66,3 +69,5 @@ export type Chat = {
   unreadCount?: number;
   isFavorite?: boolean;
 };
+
+    
