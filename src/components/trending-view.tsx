@@ -116,8 +116,8 @@ export function TrendingView({ isSidebarOpen, toggleSidebar }: ViewProps) {
   }
 
   return (
-    <div className="flex h-full w-full items-center justify-center bg-background">
-      <Card className="w-full max-w-md mx-auto flex flex-col h-[600px]">
+    <div className="flex h-full w-full items-center justify-center bg-background p-4">
+      <Card className="w-full max-w-md h-full flex flex-col">
         <CardHeader className="flex flex-row items-center gap-2">
             {!isSidebarOpen && <Button variant="ghost" size="icon" onClick={toggleSidebar}><Menu size={20} /></Button>}
             <div className="flex-1">

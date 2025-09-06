@@ -122,8 +122,8 @@ export default function ProfilePage() {
 
   if (loading || !user || !appUser) {
     return (
-      <div className="flex items-center justify-center min-h-screen bg-background">
-        <Card className="w-full max-w-sm">
+      <div className="flex items-center justify-center min-h-screen bg-background p-4">
+        <Card className="w-full max-w-md">
           <CardHeader className="items-center text-center">
             <Skeleton className="w-24 h-24 rounded-full" />
             <div className="space-y-2 mt-4">
@@ -141,9 +141,9 @@ export default function ProfilePage() {
   }
 
   return (
-    <div className="flex items-center justify-center min-h-screen bg-background">
-      <form onSubmit={handleSubmit(onSubmit)}>
-        <Card className="w-full max-w-sm">
+    <div className="flex items-center justify-center min-h-screen bg-background p-4">
+      <form onSubmit={handleSubmit(onSubmit)} className="w-full max-w-md">
+        <Card>
           <CardHeader className="items-center text-center relative">
             {!isEditing && (
               <Button 
