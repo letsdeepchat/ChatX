@@ -81,4 +81,8 @@
     @apply bg-background text-foreground;
     font-size: var(--font-size-base);
   }
+  .prose {
+    color: #0b0c0c;
+    max-width: 65ch;
+  }
 }
