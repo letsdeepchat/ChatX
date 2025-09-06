@@ -1,9 +1,11 @@
+
 import type { Metadata } from "next";
 import "./globals.css";
 import { Toaster } from "@/components/ui/toaster";
 import { ThemeProvider } from "@/components/theme-provider";
 import { Inter } from 'next/font/google'
 import { AuthProvider } from "@/context/auth-context";
+import { ChatProvider } from "@/context/chat-context";
 
 export const metadata: Metadata = {
   title: "Prototyper",
@@ -26,7 +28,9 @@ export default function RootLayout({
       <body className="font-body antialiased">
         <ThemeProvider>
           <AuthProvider>
-            {children}
+            <ChatProvider>
+              {children}
+            </ChatProvider>
           </AuthProvider>
           <Toaster />
         </ThemeProvider>

@@ -3,7 +3,7 @@
 
 import * as React from "react";
 import type { Chat as ChatType, Message, User } from "@/lib/types";
-import { chats as initialChatsData, users as allUsers } from "@/lib/data";
+import { users as allUsers } from "@/lib/data";
 import { ChatList } from "./chat-list";
 import { MessageList } from "./message-list";
 import { ChatTopbar } from "./chat-topbar";
@@ -13,6 +13,7 @@ import { useToast } from "@/hooks/use-toast";
 import { GroupInfoPanel } from "./group-info-panel";
 import { UserInfoPanel } from "./user-info-panel";
 import { cn } from "@/lib/utils";
+import { useChat } from "@/context/chat-context";
 
 const URL_REGEX = /https?:\/\/[^\s/$.?#].[^\s]*/gi;
 
@@ -25,11 +26,14 @@ const ChatLayout = React.forwardRef<
   { selectAiChat: () => void },
   ChatViewProps
 >(({ isSidebarOpen, toggleSidebar }, ref) => {
-  const [chats, setChats] = React.useState<ChatType[]>(initialChatsData);
-  const [selectedChat, setSelectedChat] = React.useState<ChatType | null>(
-    chats.find(c => c.id === 'ai-chat') || chats[0] || null
-  );
-  
+  const { 
+    chats,
+    setChats, 
+    selectedChat, 
+    setSelectedChat,
+    addMessageToChat
+  } = useChat();
+
   const currentUser = allUsers.find(u => u.id === 'user1')!;
   const aiUser = allUsers.find(u => u.id === 'ai')!;
   const [isAiResponding, setIsAiResponding] = React.useState(false);
@@ -76,29 +80,6 @@ const ChatLayout = React.forwardRef<
     
     setChats(prev => [newChat, ...prev]);
     setSelectedChat(newChat);
-  }
-
-  const addMessageToChat = (chatId: string, message: Message) => {
-    setChats(prevChats => {
-      const newChats = prevChats.map(c => {
-        if (c.id === chatId) {
-          // Do not add empty tool responses to chat
-          if (message.sender.id === 'ai' && !message.text) return c;
-
-          const newMessages = [...c.messages, message];
-          const updatedChat = { ...c, messages: newMessages };
-          if (selectedChat?.id === chatId) {
-            setSelectedChat(updatedChat);
-          }
-          return updatedChat;
-        }
-        return c;
-      });
-      const updatedChatIndex = newChats.findIndex(c => c.id === chatId);
-      if (updatedChatIndex === -1) return newChats;
-      const updatedChat = newChats.splice(updatedChatIndex, 1)[0];
-      return [updatedChat, ...newChats];
-    });
   }
 
   const handleSendMessage = async (newMessageText: string, isVoiceMessage?: boolean, attachment?: {name: string, type: string, url: string}) => {

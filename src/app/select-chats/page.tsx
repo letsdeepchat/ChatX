@@ -3,28 +3,29 @@
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
-import { chats as initialChatsData } from "@/lib/data";
-import type { Chat, Message } from "@/lib/types";
+import { useEffect, useState, useContext } from "react";
+import type { Chat, Message, User } from "@/lib/types";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import Image from "next/image";
 import { Checkbox } from "@/components/ui/checkbox";
 import { useToast } from "@/hooks/use-toast";
 import { ArrowLeft, Send } from "lucide-react";
+import { useChat } from "@/context/chat-context";
+import { useAuth } from "@/context/auth-context";
 
 export default function SelectChatsPage() {
     const router = useRouter();
     const { toast } = useToast();
-    const [chats] = useState<Chat[]>(initialChatsData);
+    const { chats, addMessageToChat } = useChat();
+    const { user: currentUser } = useAuth();
     const [selectedChats, setSelectedChats] = useState<string[]>([]);
-    const [messageToForward, setMessageToForward] = useState<Omit<Message, 'id' | 'timestamp' | 'sender' | 'reactions'> | null>(null);
+    const [messageToForward, setMessageToForward] = useState<Omit<Message, 'id' | 'timestamp' | 'sender' | 'reactions' | 'replyTo'> | null>(null);
 
     useEffect(() => {
         const messageJson = sessionStorage.getItem('forwardMessage');
         if (messageJson) {
             setMessageToForward(JSON.parse(messageJson));
         } else {
-            // If no message is being forwarded, maybe redirect back or show an error
             toast({
                 title: "No message to forward",
                 description: "Please select a message to forward first.",
@@ -52,18 +53,28 @@ export default function SelectChatsPage() {
     };
 
     const handleForward = () => {
-        if (!messageToForward || selectedChats.length === 0) return;
+        if (!messageToForward || selectedChats.length === 0 || !currentUser) return;
         
-        // In a real app, you'd call a server action here to send the message
-        // to the selected chats. For now, we'll simulate it with a toast.
-        console.log("Forwarding message:", messageToForward, "to chats:", selectedChats);
+        const forwardedMessage: Omit<Message, 'id'> = {
+            ...messageToForward,
+            sender: {
+                id: currentUser.uid,
+                name: currentUser.displayName || 'You',
+                avatar: currentUser.photoURL || '',
+            },
+            timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+        };
+
+        selectedChats.forEach(chatId => {
+            addMessageToChat(chatId, { ...forwardedMessage, id: `msg${Date.now()}-${chatId}` });
+        });
 
         toast({
             title: `Message forwarded to ${selectedChats.length} chat(s).`,
         });
 
         sessionStorage.removeItem('forwardMessage');
-        router.back();
+        router.push('/');
     }
 
   return (
