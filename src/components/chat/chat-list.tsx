@@ -134,7 +134,7 @@ export function ChatList({ chats, selectedChat, onSelectChat, onCreateChat }: Ch
               />
           </div>
           {!searchQuery && (
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-2 flex-wrap">
               {filters.map(filter => (
                   <Button key={filter} variant={activeFilter === filter ? 'secondary': 'ghost'} size="sm" className="rounded-full h-8 px-3" onClick={() => setActiveFilter(filter)}>
                       {filter}
