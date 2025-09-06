@@ -198,27 +198,52 @@ export function Message({
   }
 
   const handleShare = async () => {
-      if (navigator.share) {
-          try {
-              await navigator.share({
-                  title: 'Share message from Prototyper',
-                  text: message.text,
-              });
-          } catch (error: any) {
-              if (error.name === 'AbortError' || error.name === 'NotAllowedError') return; // User cancelled the share
-              console.error('Error sharing:', error);
-               toast({
-                  title: "Error sharing message",
-                  variant: "destructive",
-                });
-          }
-      } else {
-          handleCopy();
-          toast({
-              title: "Share not supported",
-              description: "Copied message to clipboard instead.",
-            });
+    if (!navigator.share) {
+      handleCopy();
+      toast({
+        title: "Share not supported",
+        description: "Copied message to clipboard instead.",
+      });
+      return;
+    }
+
+    const shareData: ShareData = {
+      title: 'Share message from Prototyper',
+      text: message.text,
+    };
+    
+    const fileSourceUrl = message.attachment?.url || message.audioSrc;
+    if (fileSourceUrl) {
+      try {
+        const response = await fetch(fileSourceUrl);
+        const blob = await response.blob();
+        const fileName = message.attachment?.name || 'shared-file';
+        const file = new File([blob], fileName, { type: blob.type });
+        
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          shareData.files = [file];
+        }
+      } catch (error) {
+        console.error("Error fetching file for sharing:", error);
+        toast({
+          title: "Could not share file",
+          description: "There was an issue preparing the file for sharing.",
+          variant: "destructive"
+        });
+        return;
       }
+    }
+    
+    try {
+      await navigator.share(shareData);
+    } catch (error: any) {
+      if (error.name === 'AbortError' || error.name === 'NotAllowedError') return;
+      console.error('Error sharing:', error);
+      toast({
+        title: "Error sharing message",
+        variant: "destructive",
+      });
+    }
   }
 
   const showToast = (title: string) => {
