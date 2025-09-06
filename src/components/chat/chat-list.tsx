@@ -91,7 +91,7 @@ export function ChatList({ chats, selectedChat, onSelectChat, onCreateChat }: Ch
   return (
     <div className="h-full flex flex-col bg-card border-r">
       <div className="p-4 border-b h-14 flex items-center justify-between">
-        <h2 className="text-xl font-bold">Chats</h2>
+        <h2 className="text-xl font-bold">Puplex</h2>
         <div className="flex items-center gap-1">
             <Button variant="ghost" size="icon" className="h-9 w-9" onClick={() => router.push('/new-group')}>
                 <MessageSquarePlus size={20} />
