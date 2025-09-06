@@ -1,4 +1,3 @@
-
 "use client";
 import Image from "next/image";
 import { Button } from "@/components/ui/button";
@@ -19,6 +18,7 @@ import { useState, useMemo } from "react";
 import { cn } from "@/lib/utils";
 import { Input } from "../ui/input";
 import { ScrollArea, ScrollBar } from "../ui/scroll-area";
+import { NewChatView } from "./new-chat-view";
 
 
 interface ChatListProps {
@@ -36,6 +36,7 @@ export function ChatList({ chats, selectedChat, onSelectChat, onCreateChat, onTo
   const router = useRouter();
   const [activeFilter, setActiveFilter] = useState("All");
   const filters = ["All", "Unread", "Favorites", "Groups"];
+  const [isNewChatViewOpen, setIsNewChatViewOpen] = useState(false);
 
   const [searchQuery, setSearchQuery] = useState("");
   const [searchResults, setSearchResults] = useState<User[]>([]);
@@ -89,6 +90,18 @@ export function ChatList({ chats, selectedChat, onSelectChat, onCreateChat, onTo
     onCreateChat(userToConnect);
     setSearchQuery('');
     setSearchResults([]);
+    setIsNewChatViewOpen(false);
+  }
+
+  if (isNewChatViewOpen) {
+    return (
+      <NewChatView 
+        onBack={() => setIsNewChatViewOpen(false)}
+        onSelectUser={handleConnect}
+        allUsers={allUsers.filter(u => u.id !== user?.uid)}
+        frequentlyContacted={chats.map(chat => chat.users.find(u => u.id !== user?.uid)).filter(Boolean) as User[]}
+      />
+    )
   }
 
   return (
@@ -104,7 +117,7 @@ export function ChatList({ chats, selectedChat, onSelectChat, onCreateChat, onTo
             <h2 className="text-xl font-bold">Chats</h2>
         </div>
         <div className="flex items-center gap-1">
-            <Button variant="ghost" size="icon" className="h-9 w-9" onClick={() => router.push('/new-group')}>
+            <Button variant="ghost" size="icon" className="h-9 w-9" onClick={() => setIsNewChatViewOpen(true)}>
                 <CirclePlus size={20} />
             </Button>
             <DropdownMenu>
