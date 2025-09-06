@@ -21,9 +21,13 @@ interface MessageListProps {
   onReplyMessage: (message: MessageType) => void;
   onBookmarkMessage: (messageId: string) => void;
   onShowMessageInfo: (message: MessageType) => void;
+  isSelectionMode: boolean;
+  selectedMessages: MessageType[];
+  onSelectMessage: (message: MessageType) => void;
+  onStartSelection: (message: MessageType) => void;
 }
 
-export function MessageList({ messages, selectedChat, currentUser, isAiResponding, onUpdateReaction, onPinMessage, onDeleteMessage, onReplyMessage, onBookmarkMessage, onShowMessageInfo }: MessageListProps) {
+export function MessageList({ messages, selectedChat, currentUser, isAiResponding, onUpdateReaction, onPinMessage, onDeleteMessage, onReplyMessage, onBookmarkMessage, onShowMessageInfo, isSelectionMode, selectedMessages, onSelectMessage, onStartSelection }: MessageListProps) {
   const scrollAreaViewportRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -80,6 +84,10 @@ export function MessageList({ messages, selectedChat, currentUser, isAiRespondin
                   onReplyMessage={onReplyMessage}
                   onBookmarkMessage={onBookmarkMessage}
                   onShowMessageInfo={onShowMessageInfo}
+                  isSelectionMode={isSelectionMode}
+                  isSelected={selectedMessages.some(m => m.id === message.id)}
+                  onSelectMessage={onSelectMessage}
+                  onStartSelection={onStartSelection}
                 />
               ))}
                {isAiResponding && (

@@ -15,6 +15,7 @@ import { UserInfoPanel } from "./user-info-panel";
 import { cn } from "@/lib/utils";
 import { useChat } from "@/context/chat-context";
 import { MessageInfoPanel } from "./message-info-panel";
+import { useRouter } from "next/navigation";
 
 const URL_REGEX = /https?:\/\/[^\s/$.?#].[^\s]*/gi;
 
@@ -44,8 +45,14 @@ const ChatLayout = React.forwardRef<
   const [selectedMessageForInfo, setSelectedMessageForInfo] = React.useState<Message | null>(null);
   const [isChatListOpen, setIsChatListOpen] = React.useState(true);
   const [replyTo, setReplyTo] = React.useState<Message | null>(null);
+  
+  const [isSelectionMode, setIsSelectionMode] = React.useState(false);
+  const [selectedMessages, setSelectedMessages] = React.useState<Message[]>([]);
+
 
   const { toast } = useToast();
+  const router = useRouter();
+
 
   React.useImperativeHandle(ref, () => ({
     selectAiChat: () => {
@@ -296,6 +303,55 @@ const ChatLayout = React.forwardRef<
     setIsMessageInfoPanelOpen(true);
   }
 
+  const handleSelectMessage = (message: Message) => {
+    setSelectedMessages(prev => {
+        const isSelected = prev.some(m => m.id === message.id);
+        if (isSelected) {
+            const newSelected = prev.filter(m => m.id !== message.id);
+            if (newSelected.length === 0) {
+                setIsSelectionMode(false);
+            }
+            return newSelected;
+        } else {
+            return [...prev, message];
+        }
+    });
+  }
+
+  const handleStartSelection = (message: Message) => {
+    setIsSelectionMode(true);
+    setSelectedMessages([message]);
+  }
+
+  const handleCancelSelection = () => {
+    setIsSelectionMode(false);
+    setSelectedMessages([]);
+  }
+
+  const handleDeleteSelected = () => {
+    if (!selectedChat) return;
+
+    const selectedIds = selectedMessages.map(m => m.id);
+    const updatedChats = chats.map(chat => {
+      if (chat.id === selectedChat.id) {
+        const updatedMessages = chat.messages.filter(msg => !selectedIds.includes(msg.id));
+        const updatedChat = { ...chat, messages: updatedMessages };
+        setSelectedChat(updatedChat);
+        return updatedChat;
+      }
+      return chat;
+    });
+    setChats(updatedChats);
+    handleCancelSelection();
+  }
+
+  const handleForwardSelected = () => {
+      const messageToForward = selectedMessages.map(m => m.text).join('\n\n');
+      sessionStorage.setItem('forwardMessage', JSON.stringify({ text: messageToForward }));
+      router.push('/select-chats');
+      handleCancelSelection();
+  }
+
   const activeChat = chats.find(chat => chat.id === selectedChat?.id);
   const otherUser = activeChat?.users.find(u => u.id !== currentUser.id);
 
@@ -338,11 +394,20 @@ const ChatLayout = React.forwardRef<
                         onReplyMessage={setReplyTo}
                         onBookmarkMessage={handleBookmarkMessage}
                         onShowMessageInfo={handleShowMessageInfo}
+                        isSelectionMode={isSelectionMode}
+                        selectedMessages={selectedMessages}
+                        onSelectMessage={handleSelectMessage}
+                        onStartSelection={handleStartSelection}
                     />
                     <ChatBottombar 
                         onSendMessage={handleSendMessage}
                         replyTo={replyTo}
                         onCancelReply={() => setReplyTo(null)}
+                        isSelectionMode={isSelectionMode}
+                        selectedMessages={selectedMessages}
+                        onCancelSelection={handleCancelSelection}
+                        onDeleteSelected={handleDeleteSelected}
+                        onForwardSelected={handleForwardSelected}
                     />
                 </div>
                 {isMessageInfoPanelOpen && selectedMessageForInfo ? (

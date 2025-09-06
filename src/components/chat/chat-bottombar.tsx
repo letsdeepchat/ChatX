@@ -2,21 +2,38 @@
 "use client";
 import React, { useState, useEffect, useRef } from "react";
 import { Button } from "@/components/ui/button";
-import { Paperclip, Mic, SendHorizonal, Smile, Plus, Camera, File as FileIcon, Image as ImageIcon, Trash, Square, X } from "lucide-react";
+import { Paperclip, Mic, SendHorizonal, Smile, Plus, Camera, File as FileIcon, Image as ImageIcon, Trash, Square, X, Forward } from "lucide-react";
 import { Popover, PopoverContent, PopoverTrigger } from "../ui/popover";
 import { EmojiPicker } from "./emoji-picker";
 import { AnimatePresence, motion } from "framer-motion";
 import { Textarea } from "../ui/textarea";
 import { useToast } from "@/hooks/use-toast";
 import type { Message } from "@/lib/types";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog"
+import { buttonVariants } from "../ui/button";
 
 interface ChatBottombarProps {
   onSendMessage: (message: string, isVoiceMessage?: boolean, attachment?: {name: string, type: string, url: string}) => void;
   replyTo: Message | null;
   onCancelReply: () => void;
+  isSelectionMode: boolean;
+  selectedMessages: Message[];
+  onCancelSelection: () => void;
+  onDeleteSelected: () => void;
+  onForwardSelected: () => void;
 }
 
-export function ChatBottombar({ onSendMessage, replyTo, onCancelReply }: ChatBottombarProps) {
+export function ChatBottombar({ onSendMessage, replyTo, onCancelReply, isSelectionMode, selectedMessages, onCancelSelection, onDeleteSelected, onForwardSelected }: ChatBottombarProps) {
   const [message, setMessage] = useState("");
   const [isRecording, setIsRecording] = useState(false);
   const [recordingTime, setRecordingTime] = useState(0);
@@ -136,6 +153,44 @@ export function ChatBottombar({ onSendMessage, replyTo, onCancelReply }: ChatBot
       description: "Camera functionality will be available in a future update.",
     });
   };
+
+  if (isSelectionMode) {
+    const numSelected = selectedMessages.length;
+    return (
+        <div className="p-4 bg-card flex flex-col gap-2 border-t">
+             <div className="flex items-center justify-between">
+                <Button variant="ghost" onClick={onCancelSelection}>Cancel</Button>
+                <p className="font-bold">{numSelected} selected</p>
+                <div className="flex items-center gap-2">
+                    <Button variant="ghost" size="icon" onClick={onForwardSelected} disabled={numSelected === 0}>
+                        <Forward size={20} />
+                    </Button>
+                    <AlertDialog>
+                      <AlertDialogTrigger asChild>
+                         <Button variant="ghost" size="icon" disabled={numSelected === 0}>
+                            <Trash size={20} />
+                        </Button>
+                      </AlertDialogTrigger>
+                      <AlertDialogContent>
+                        <AlertDialogHeader>
+                          <AlertDialogTitle>Delete {numSelected} message{numSelected > 1 && 's'}?</AlertDialogTitle>
+                          <AlertDialogDescription>
+                            This action cannot be undone.
+                          </AlertDialogDescription>
+                        </AlertDialogHeader>
+                        <AlertDialogFooter>
+                          <AlertDialogCancel>Cancel</AlertDialogCancel>
+                          <AlertDialogAction onClick={onDeleteSelected} className={buttonVariants({ variant: "destructive" })}>
+                            Delete
+                          </AlertDialogAction>
+                        </AlertDialogFooter>
+                      </AlertDialogContent>
+                    </AlertDialog>
+                </div>
+            </div>
+        </div>
+    )
+  }
 
 
   return (

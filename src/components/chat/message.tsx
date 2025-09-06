@@ -4,7 +4,7 @@
 import Image from "next/image";
 import { cn } from "@/lib/utils";
 import type { Message as MessageType, User } from "@/lib/types";
-import { Pin, Smile, Play, Pause, MoreVertical, File, Reply, Copy, Save, Forward, Bookmark, Trash2, CheckSquare, Share2, Info } from "lucide-react";
+import { Pin, Smile, Play, Pause, MoreVertical, File, Reply, Copy, Save, Forward, Bookmark, Trash2, CheckSquare, Share2, Info, CheckCircle2, Circle } from "lucide-react";
 import { EmojiPicker } from "./emoji-picker";
 import { AnimatePresence, motion } from "framer-motion";
 import {
@@ -21,6 +21,7 @@ import { LinkPreviewCard } from "./link-preview-card";
 import remarkGfm from 'remark-gfm';
 import { useToast } from "@/hooks/use-toast";
 import { useRouter } from "next/navigation";
+import { Checkbox } from "../ui/checkbox";
 
 interface MessageProps {
   message: MessageType;
@@ -34,6 +35,10 @@ interface MessageProps {
   onReplyMessage: (message: MessageType) => void;
   onBookmarkMessage: (messageId: string) => void;
   onShowMessageInfo: (message: MessageType) => void;
+  isSelectionMode: boolean;
+  isSelected: boolean;
+  onSelectMessage: (message: MessageType) => void;
+  onStartSelection: (message: MessageType) => void;
 }
 
 function VoiceMessagePlayer({ audioSrc, text, isCurrentUser }: { audioSrc: string, text: string, isCurrentUser: boolean }) {
@@ -138,6 +143,10 @@ export function Message({
   onReplyMessage,
   onBookmarkMessage,
   onShowMessageInfo,
+  isSelectionMode,
+  isSelected,
+  onSelectMessage,
+  onStartSelection
 }: MessageProps) {
   const [isHovered, setIsHovered] = useState(false);
   const router = useRouter();
@@ -259,6 +268,10 @@ export function Message({
     onShowMessageInfo(message);
   }
   
+  const handleSelect = () => {
+    onStartSelection(message);
+  }
+
   const isVoiceMessage = message.text.startsWith("Voice Message") && !!message.audioSrc;
   const isAttachment = !!message.attachment;
 
@@ -277,14 +290,23 @@ export function Message({
         },
       }}
       className={cn(
-          "flex items-start gap-3 group",
+          "flex items-start gap-3 group relative",
           isCurrentUser && "justify-end"
       )}
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
     >
+        {isSelectionMode && (
+             <div className={cn("absolute top-1/2 -translate-y-1/2 flex items-center justify-center", isCurrentUser ? "left-0" : "right-0")}>
+                <Checkbox 
+                    className="w-5 h-5" 
+                    checked={isSelected} 
+                    onCheckedChange={() => onSelectMessage(message)}
+                />
+            </div>
+        )}
       {!isCurrentUser && (
-        <div className="w-8 h-8 flex-shrink-0">
+        <div className={cn("w-8 h-8 flex-shrink-0", isSelectionMode && "ml-8")}>
           {!isNextMessageFromSameSender && (
             <Image
               src={message.sender.avatar}
@@ -306,8 +328,10 @@ export function Message({
           isVoiceMessage && "w-80",
           isVoiceMessage && !isCurrentUser && "bg-muted text-muted-foreground",
           isVoiceMessage && isCurrentUser && "text-primary-foreground",
-          (isAttachment && !isVoiceMessage) && "p-1"
+          (isAttachment && !isVoiceMessage) && "p-1",
+           isSelected && "bg-blue-500/30"
         )}
+        onClick={() => isSelectionMode && onSelectMessage(message)}
       >
         <div
           className={cn(
@@ -317,7 +341,8 @@ export function Message({
               : isVoiceMessage ? "-left-2 bg-muted" : "-left-2 bg-card",
             {
               hidden: isNextMessageFromSameSender,
-            }
+            },
+            isSelected && (isCurrentUser ? "bg-blue-500/30 -right-2" : "bg-blue-500/30 -left-2")
           )}
           style={{
             clipPath: isCurrentUser
@@ -388,7 +413,8 @@ export function Message({
         <div
           className={cn(
             "absolute top-1/2 -translate-y-1/2 opacity-0 group-hover:opacity-100 transition-opacity flex items-center",
-            isCurrentUser ? "-left-24" : "-right-24"
+            isCurrentUser ? "-left-24" : "-right-24",
+            isSelectionMode && "hidden"
           )}
         >
           <EmojiPicker onSelect={handleReaction}>
@@ -431,7 +457,7 @@ export function Message({
                 <Trash2 className="mr-2 h-4 w-4" />
                 <span>Delete for me</span>
               </DropdownMenuItem>
-               <DropdownMenuItem onClick={() => showToast('Select')}>
+               <DropdownMenuItem onClick={handleSelect}>
                 <CheckSquare className="mr-2 h-4 w-4" />
                 <span>Select</span>
               </DropdownMenuItem>
@@ -449,7 +475,7 @@ export function Message({
         </div>
       </div>
        {isCurrentUser && (
-        <div className="w-8 h-8 flex-shrink-0">
+        <div className={cn("w-8 h-8 flex-shrink-0", isSelectionMode && "mr-8")}>
           {!isNextMessageFromSameSender && (
             <Image
               src={message.sender.avatar}
